@@ -35,13 +35,13 @@ const stall =
 ;
 
 /// Plays a story of one file, which changes.
-const Stall = struct {
+pub const Stall = struct {
     bench: Bench,
     temporary: testing.TmpDir,
     path: []const u8,
     scene: Scene,
 
-    fn init(play: *Stall, text: []const u8) !void {
+    pub fn init(play: *Stall, text: []const u8) !void {
         try play.bench.init();
         errdefer play.bench.deinit();
         play.temporary = testing.tmpDir(.{});
@@ -55,7 +55,7 @@ const Stall = struct {
         try play.bench.rest();
     }
 
-    fn deinit(play: *Stall) void {
+    pub fn deinit(play: *Stall) void {
         play.bench.deinit();
         play.temporary.cleanup();
     }
@@ -65,33 +65,33 @@ const Stall = struct {
     }
 
     /// Has `order` done.
-    fn do(play: *Stall, order: boundary.Play) !void {
+    pub fn do(play: *Stall, order: boundary.Play) !void {
         play.send(order);
         try play.bench.work();
         try play.look();
     }
 
-    fn type_line(play: *Stall, line: []const u8) !void {
+    pub fn type_line(play: *Stall, line: []const u8) !void {
         try play.do(.{ .order = .command, .words = .of(line) });
     }
 
-    fn pick(play: *Stall, number: u32) !void {
+    pub fn pick(play: *Stall, number: u32) !void {
         try play.do(.{ .order = .pick, .number = number, .seen = play.scene.number });
     }
 
     /// Gives the story another text.
-    fn change(play: *Stall, text: []const u8) !void {
+    pub fn change(play: *Stall, text: []const u8) !void {
         play.bench.service.desk.put(play.path, text);
         try play.bench.rest();
     }
 
     /// Takes the newest scene, if there is one.
-    fn look(play: *Stall) !void {
+    pub fn look(play: *Stall) !void {
         if (play.bench.service.stand.receive()) |scene| play.scene = scene;
         try testing.expect(play.scene.number > 0);
     }
 
-    fn expect(play: *Stall, expected: []const u8) !void {
+    pub fn expect(play: *Stall, expected: []const u8) !void {
         try play.look();
         try testing.expectEqualStrings(expected, try play.shown());
     }
@@ -105,7 +105,7 @@ const Stall = struct {
 
     /// Writes the scene, a row as `kind line:column name: (tone) text #tag <span>`, with a `*`
     /// before what is new.
-    fn shown(play: *Stall) ![]const u8 {
+    pub fn shown(play: *Stall) ![]const u8 {
         const scene = &play.scene;
         var text: std.Io.Writer.Allocating = .init(play.bench.arena.allocator());
         const out = &text.writer;

@@ -253,6 +253,7 @@ test {
     _ = @import("service/desk.zig");
     _ = @import("service/outbox.zig");
     _ = @import("service/player_test.zig");
+    _ = @import("service/beginnings_test.zig");
     _ = @import("service/stage.zig");
     _ = @import("service/stand.zig");
     _ = @import("service/service_test.zig");

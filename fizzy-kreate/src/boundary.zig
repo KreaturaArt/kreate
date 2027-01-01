@@ -184,6 +184,15 @@ pub const Order = enum(u8) {
     pick,
     /// Does a command of the console (spec §11.4.3).
     command,
+    /// Begins anew with the commands in the words, a line each.
+    begin,
+    /// Begins anew with what stands in the file at the path in the words, at the line `number`,
+    /// from 0: an answer line's event, or an area.
+    begin_at,
+    /// Plays the session again in the language whose code is the words.
+    speak,
+    /// Plays the session again with `number` as its seed.
+    seed,
     /// Forgets the story.
     close,
 };
@@ -266,6 +275,32 @@ pub const PlayRows = extern struct {
     }
 };
 
+/// An answer line of the story's (spec §8.7).
+pub const Event = extern struct {
+    /// What it listens for: `use(fair.fenn, .herring)`.
+    text: Bytes = .empty,
+    /// The areas that it reaches: `fair.quarrel, fair.fenn_stall`.
+    areas: Bytes = .empty,
+    /// The level that has it, or empty.
+    level: Bytes = .empty,
+    /// The commands that play it, for `Order.begin`: a level, and the event, which is the last.
+    /// Empty for one that the story has no item for.
+    opening: Bytes = .empty,
+    /// Where it is written, as in `Row`.
+    path: Bytes = .empty,
+    line: u32 = 0,
+    column: u32 = 0,
+};
+
+pub const Events = extern struct {
+    first: [*]const Event = &.{},
+    len: u64 = 0,
+
+    pub fn slice(events: Events) []const Event {
+        return events.first[0..@intCast(events.len)];
+    }
+};
+
 pub const PlayState = enum(u8) {
     /// No story plays.
     closed,
@@ -282,10 +317,15 @@ pub const PlayState = enum(u8) {
 pub const Scene = extern struct {
     rows: PlayRows = .{},
     options: PlayRows = .{},
+    events: Events = .{},
     /// Why the story that plays is an older one, or why none plays, and where that is.
     trouble: Row = .{},
     /// The folder or the script of the story.
     story: Bytes = .empty,
+    /// The codes of the languages that the story is written in and translated to, each with a
+    /// newline after it, and the one that it is played in.
+    languages: Bytes = .empty,
+    language: Bytes = .empty,
     /// Another one for each scene.
     number: u64 = 0,
     turns_count: u32 = 0,
@@ -293,6 +333,12 @@ pub const Scene = extern struct {
     waiting_count: u32 = 0,
     /// How often the session was played again as the story changed, which makes rows new.
     replays_count: u32 = 0,
+    /// What the story's random numbers come from, if the writer chose one.
+    seed: i32 = 0,
+    has_seed: bool = false,
+    /// The story has an area that a reader starts in.
+    has_start: bool = false,
+    is_right_to_left: bool = false,
     state: PlayState = .closed,
     /// The first rows went, as there were too many.
     is_cut: bool = false,
@@ -363,5 +409,6 @@ comptime {
     assert(@sizeOf(Span) == 24);
     assert(@sizeOf(PlayRow) == 112);
     assert(@sizeOf(Play) == 32);
-    assert(@sizeOf(Scene) == 152);
+    assert(@sizeOf(Event) == 88);
+    assert(@sizeOf(Scene) == 208);
 }

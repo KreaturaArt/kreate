@@ -38,11 +38,10 @@ const Part = struct {
     /// kreate. The language server is for one that asked for it (`-Dlsp`), as an editor's plugin
     /// that has the server in its own process does (fizzy-kreate).
     fn is_internal(part: Part, serves_editors: bool) bool {
-        if (std.mem.eql(u8, part.name, "lsp_server")) return !serves_editors;
-        for ([_][]const u8{ "core", "cli" }) |name| {
-            if (std.mem.eql(u8, part.name, name)) return true;
+        for ([_][]const u8{ "lsp_server", "cli" }) |name| {
+            if (std.mem.eql(u8, part.name, name)) return !serves_editors;
         }
-        return false;
+        return std.mem.eql(u8, part.name, "core");
     }
 };
 

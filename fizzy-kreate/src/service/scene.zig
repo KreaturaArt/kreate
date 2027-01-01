@@ -6,6 +6,7 @@ const assert = std.debug.assert;
 const kreate = @import("kreate");
 const boundary = @import("../boundary.zig");
 const board = @import("board.zig");
+const events = @import("events.zig");
 const marks_module = @import("marks.zig");
 const Link = @import("stage.zig").Link;
 const Player = @import("player.zig").Player;
@@ -19,6 +20,8 @@ const Spans = boundary.Spans;
 const Rows = Sheet(PlayRow);
 const Failure = error{NoRoom};
 const path_bytes_max = @import("desk.zig").path_bytes_max;
+/// The codes of more languages than a story may have.
+const codes_bytes_max = 1024;
 
 /// The scene in `memory`, without the oldest rows if there isn't the room for them.
 pub fn make(player: *const Player, memory: []align(8) u8) Scene {
@@ -54,7 +57,8 @@ fn fill(player: *const Player, memory: []align(8) u8, first: u32) Failure!Scene 
         .text = try rows.copy(trouble.text()),
         .kind = .failure,
     };
-    if (player.take == null) return scene;
+    const take = player.take orelse return scene;
+    try set_story(player, take.story_of(), &rows, &scene);
     for (player.page.list()[first..]) |*row| try add_row(player, &rows, row);
     const rows_count = rows.count;
     try add_options(player, &rows);
@@ -62,6 +66,27 @@ fn fill(player: *const Player, memory: []align(8) u8, first: u32) Failure!Scene 
     scene.rows = .{ .first = all.ptr, .len = rows_count };
     scene.options = .{ .first = all[rows_count..].ptr, .len = rows.count - rows_count };
     return scene;
+}
+
+/// What the writer can choose from.
+fn set_story(
+    player: *const Player,
+    story: *const kreate.Story,
+    rows: *Rows,
+    scene: *Scene,
+) Failure!void {
+    const linked = story.linked;
+    scene.events = try events.list(rows, player.link.?, player.root());
+    scene.has_start = linked.start() != null;
+    scene.has_seed = player.seed != null;
+    scene.seed = player.seed orelse 0;
+    const source = kreate.languages.source_code(linked);
+    scene.language = try rows.copy(kreate.languages.code_of(story) orelse source);
+    scene.is_right_to_left = kreate.languages.direction_of(story) == .right_to_left;
+    var buffer: [codes_bytes_max]u8 = undefined;
+    var codes: std.Io.Writer = .fixed(&buffer);
+    for (linked.languages) |*language| codes.print("{s}\n", .{language.text()}) catch break;
+    scene.languages = try rows.copy(codes.buffered());
 }
 
 fn add_row(player: *const Player, rows: *Rows, row: *const kreate.page.Row) Failure!void {

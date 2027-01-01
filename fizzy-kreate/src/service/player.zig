@@ -10,6 +10,7 @@ const kreate = @import("kreate");
 const boundary = @import("../boundary.zig");
 const board = @import("board.zig");
 const Clerk = @import("clerk.zig").Clerk;
+const events = @import("events.zig");
 const Marks = @import("marks.zig").Marks;
 const scene_module = @import("scene.zig");
 const stage = @import("stage.zig");
@@ -21,6 +22,11 @@ const PlayState = boundary.PlayState;
 const Take = stage.Take;
 const Writer = std.Io.Writer;
 const play_again = kreate.console_replay.play_again;
+
+/// The longest code of a language.
+const code_bytes_max = 16;
+/// Of what there is to say of a language's files, the first lines.
+const pack_remarks_max = 20;
 
 const too_long_text = "the session is too long to be played again: begin anew";
 
@@ -81,6 +87,11 @@ pub const Player = struct {
     /// Of the last scene.
     number: u64,
     replays_count: u32,
+    /// What each playing of the session begins with, and which isn't a part of it: the seed of
+    /// the random numbers, and the language, empty for the one the story is written in.
+    seed: ?i32,
+    language_memory: [code_bytes_max]u8,
+    language_len: u32,
     marks: Marks,
     session: kreate.session.Session,
     page: kreate.page.Page,
@@ -108,6 +119,8 @@ pub const Player = struct {
         player.take = null;
         player.link = null;
         player.trouble.clear();
+        player.seed = null;
+        player.language_len = 0;
         player.marks.clear();
         player.session.init();
         player.page.clear();
@@ -130,6 +143,14 @@ pub const Player = struct {
         if (!player.is_behind(clerk)) return false;
         player.show(clerk);
         return true;
+    }
+
+    /// Reads the languages' files again if the one at `path` is one of them, which changed.
+    pub fn hear(player: *Player, path: []const u8) void {
+        if (player.language_len == 0 or player.root_len == 0) return;
+        var buffer: [2 * path_bytes_max]u8 = undefined;
+        const folder = board.join(&buffer, player.root(), "l10n") orelse return;
+        if (std.mem.startsWith(u8, path, folder)) player.link_seen = null;
     }
 
     /// Forgets the story, whose server is gone.
@@ -167,7 +188,11 @@ pub const Player = struct {
                     unreachable;
                 _ = take.console.run_line(line) catch unreachable;
             },
-            .command => player.type_line(words),
+            .command => player.type_command(words),
+            .begin => player.begin_with(words),
+            .begin_at => player.begin_at(words, play.number),
+            .speak => player.speak(words),
+            .seed => player.set_seed(@bitCast(play.number)),
         }
     }
 
@@ -304,7 +329,9 @@ pub const Player = struct {
     /// Plays the session again on the story of `files`, or begins one.
     fn play_files(player: *Player, files: []const kreate.File) void {
         if (player.session.full) return player.trouble.set(too_long_text);
-        const link = Link.link_files(files) catch |failure| return player.tell_failure(failure);
+        const link = Link.link_files(player.io, player.story_path(), files) catch |failure| {
+            return player.tell_failure(failure);
+        };
         const take = player.new_take(link) catch |failure| {
             link.close();
             return player.tell_failure(failure);
@@ -316,20 +343,65 @@ pub const Player = struct {
             player.link.?.close();
             player.link = link;
             player.take = take;
-            player.page.clear();
-            // There may have been no area to start in.
-            if (player.session.played + player.session.waiting_count() == 0) return player.begin();
-            play_again(take.console, 0, .all) catch unreachable;
+            const is_replay = player.commands_count() > 0;
+            player.replay(0);
+            if (!is_replay) return;
             player.marks.is_fresh = true;
             player.replays_count +%= 1;
         } else {
             player.link = link;
             player.take = take;
+            player.page.clear();
+            player.dress();
             player.begin();
         }
     }
 
-    fn new_take(player: *Player, link: *const Link) stage.Error!*Take {
+    /// Plays the session on the fresh story, but for its last turns, or begins one where there
+    /// is none, as there may have been no area to start in.
+    fn replay(player: *Player, turns_fewer: u32) void {
+        player.page.clear();
+        player.dress();
+        if (player.commands_count() == 0) return player.begin();
+        play_again(player.take.?.console, turns_fewer, .all) catch unreachable;
+    }
+
+    /// Of the session, with those that wait.
+    fn commands_count(player: *const Player) u32 {
+        return player.session.played + player.session.waiting_count();
+    }
+
+    /// Gives the fresh story its seed and its language.
+    fn dress(player: *Player) void {
+        const console = player.take.?.console;
+        assert(player.page.rows_count == 0);
+        {
+            console.session = null;
+            console.page = null;
+            defer console.session = &player.session;
+            defer console.page = &player.page;
+            var buffer: [32]u8 = undefined;
+            if (player.seed) |seed| {
+                const line = std.fmt.bufPrint(&buffer, "seed {d}", .{seed}) catch unreachable;
+                _ = console.run_line(line) catch unreachable;
+            }
+            const code = player.language();
+            if (code.len > 0) {
+                const line = std.fmt.bufPrint(&buffer, "language {s}", .{code}) catch
+                    unreachable;
+                _ = console.run_line(line) catch unreachable;
+            }
+        }
+        if (player.language_len == 0) return;
+        var said = std.mem.tokenizeScalar(u8, player.link.?.said.written(), '\n');
+        for (0..pack_remarks_max) |_| console.remark(said.next() orelse return);
+    }
+
+    fn language(player: *const Player) []const u8 {
+        return player.language_memory[0..player.language_len];
+    }
+
+    fn new_take(player: *Player, link: *Link) stage.Error!*Take {
         return Take.set_up(link, &.{
             .io = player.io,
             .path = player.story_path(),
@@ -349,7 +421,6 @@ pub const Player = struct {
         };
         player.take.?.strike();
         player.take = take;
-        player.page.clear();
         return true;
     }
 
@@ -361,11 +432,72 @@ pub const Player = struct {
         if (!has_start and !player.session.full and player.session.turns_count() > 1) {
             return player.go_back(1);
         }
+        if (player.clear_session()) player.begin();
+    }
+
+    /// Whether there is a fresh story, and a session without commands.
+    fn clear_session(player: *Player) bool {
         // A change may have waited for a session that can be played again.
         if (player.session.full) player.link_seen = null;
-        if (!player.renew()) return;
+        if (!player.renew()) return false;
         player.session.init();
-        player.begin();
+        player.page.clear();
+        player.dress();
+        return true;
+    }
+
+    /// Begins anew with the commands `lines`, a line each.
+    fn begin_with(player: *Player, lines: []const u8) void {
+        if (!player.clear_session()) return;
+        var commands = std.mem.tokenizeScalar(u8, lines, '\n');
+        while (commands.next()) |line| player.type_line(line);
+    }
+
+    /// Begins anew with what the line of a script stands for.
+    fn begin_at(player: *Player, path: []const u8, line: u32) void {
+        const console = player.take.?.console;
+        const story = player.take.?.story_of();
+        const file = for (story.linked.files, 0..) |*file, index| {
+            var buffer: [2 * path_bytes_max]u8 = undefined;
+            const joined = board.join(&buffer, player.root(), file.path) orelse continue;
+            if (std.mem.eql(u8, joined, path)) break @as(u32, @intCast(index));
+        } else return console.remark("the file isn't one of the story that plays");
+        var opening: events.Opening = .empty;
+        switch (events.opening_at(story, file, line + 1, &opening)) {
+            .found => player.begin_with(opening.lines()),
+            .nothing => |why| console.remark(why),
+        }
+    }
+
+    /// Plays the session again in the language `code`, one of the story's.
+    fn speak(player: *Player, code: []const u8) void {
+        const linked = player.take.?.story_of().linked;
+        if (code.len > code_bytes_max or !kreate.languages.has(linked, code)) return;
+        const is_source = std.mem.eql(u8, code, kreate.languages.source_code(linked));
+        const len_before = player.language_len;
+        const memory_before = player.language_memory;
+        player.language_len = if (is_source) 0 else @intCast(code.len);
+        @memcpy(player.language_memory[0..player.language_len], code[0..player.language_len]);
+        if (player.play_over()) return;
+        player.language_memory = memory_before;
+        player.language_len = len_before;
+    }
+
+    fn set_seed(player: *Player, seed: i32) void {
+        const seed_before = player.seed;
+        player.seed = seed;
+        if (!player.play_over()) player.seed = seed_before;
+    }
+
+    /// Plays the whole session again on a fresh story of the same link; whether it could.
+    fn play_over(player: *Player) bool {
+        if (player.session.full) {
+            player.take.?.console.remark(too_long_text);
+            return false;
+        }
+        if (!player.renew()) return false;
+        player.replay(0);
+        return true;
     }
 
     /// Starts the fresh story where a reader starts it.
@@ -386,8 +518,24 @@ pub const Player = struct {
         if (player.session.full) return console.remark(too_long_text);
         const played = player.session.turns_count();
         if (turns_count >= played or !player.renew()) return;
-        play_again(player.take.?.console, played - turns_count, .all) catch unreachable;
+        player.replay(played - turns_count);
         assert(player.session.turns_count() <= turns_count);
+    }
+
+    /// Does what the writer typed. The seed and the language are the whole session's.
+    fn type_command(player: *Player, line: []const u8) void {
+        var words = std.mem.tokenizeAny(u8, line, " \t");
+        const name = words.next() orelse return;
+        const argument = words.next() orelse return player.type_line(line);
+        const is_alone = words.next() == null;
+        if (is_alone and std.mem.eql(u8, name, "seed")) {
+            if (std.fmt.parseInt(i32, argument, 10)) |seed| return player.set_seed(seed) else |_| {}
+        }
+        const linked = player.take.?.story_of().linked;
+        if (is_alone and std.mem.eql(u8, name, "language")) {
+            if (kreate.languages.has(linked, argument)) return player.speak(argument);
+        }
+        player.type_line(line);
     }
 
     /// Does a line of the console's. What it only says as text is told as remarks.

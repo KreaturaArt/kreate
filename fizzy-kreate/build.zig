@@ -66,6 +66,7 @@ fn add_service(
         .imports = &.{
             .{ .name = "lsp_server", .module = kreate.module("lsp_server") },
             .{ .name = "kreate", .module = kreate.module("kreate") },
+            .{ .name = "kreate_cli", .module = kreate.module("cli") },
         },
         // A library has it, and so has a thread in fizzy's process.
         .pic = true,

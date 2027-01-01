@@ -6,6 +6,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate = @import("kreate");
+const cli = @import("kreate_cli");
 
 const Allocator = std.mem.Allocator;
 const Arena = std.heap.ArenaAllocator;
@@ -25,14 +26,20 @@ pub const Link = struct {
     linking: kreate.Linking,
     /// Of each of the linked story's files.
     texts: []const Text,
+    /// The languages' packs, made once they are asked for from the files on the disk.
+    shelf: cli.PackShelf,
+    context: cli.Context,
+    /// What the shelf says of them.
+    said: std.Io.Writer.Allocating,
 
-    /// Links copies of `files`, which link.
-    pub fn link_files(files: []const File) Error!*Link {
+    /// Links copies of `files`, which link, of the story at `path`: a folder or a script.
+    pub fn link_files(io: std.Io, path: []const u8, files: []const File) Error!*Link {
         assert(files.len > 0);
         const pages = std.heap.page_allocator;
         const link = try pages.create(Link);
         link.arena = .init(pages);
         errdefer link.close();
+        link.said = .init(std.heap.smp_allocator);
         const arena = link.arena.allocator();
         const copies = try arena.alloc(File, files.len);
         for (copies, files) |*copy, file| copy.* = .{
@@ -47,10 +54,20 @@ pub const Link = struct {
             if (file.kind == .script) text.starts = try line_starts(arena, text.bytes);
         }
         link.texts = texts;
+        link.context = .{
+            .io = io,
+            .arena = arena,
+            .gpa = std.heap.smp_allocator,
+            .cwd = .cwd(),
+            .out = &link.said.writer,
+            .err = &link.said.writer,
+        };
+        link.shelf = try .init(&link.context, try arena.dupe(u8, path), &link.linking);
         return link;
     }
 
     pub fn close(link: *Link) void {
+        link.said.deinit();
         var arena = link.arena;
         arena.deinit();
         std.heap.page_allocator.destroy(link);
@@ -140,7 +157,7 @@ pub const Take = struct {
     console: *Console,
 
     /// A fresh story of `link`, which outlives it.
-    pub fn set_up(link: *const Link, setting: *const Setting) Error!*Take {
+    pub fn set_up(link: *Link, setting: *const Setting) Error!*Take {
         const pages = std.heap.page_allocator;
         const take = try pages.create(Take);
         take.arena = .init(pages);
@@ -156,6 +173,7 @@ pub const Take = struct {
             .folder = .of(setting.io, .cwd(), setting.path, arena),
             // A save holds less than the story's memory.
             .saved = try arena.alloc(u8, story_bytes),
+            .packs = link.shelf.source(),
             .session = setting.session,
             .page = setting.page,
             .out = setting.out,

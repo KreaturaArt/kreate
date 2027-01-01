@@ -331,6 +331,7 @@ pub const Clerk = struct {
         var paths = std.mem.splitScalar(u8, news.paths, '\n');
         while (paths.next()) |path| {
             if (path.len == 0 or count == changes_max) break;
+            clerk.player.hear(path);
             const start = uris.end;
             wire.write_uri(&uris, path) catch break;
             changes[count] = .{ .uri = uris.buffered()[start..] };
