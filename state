@@ -4445,7 +4445,7 @@ issue 30efb370-cae2-414f-9a09-c2c3b0825ead 402 7435162736
 issue 0bb21e83-88e2-4330-b72d-584458515b28 403 7435163200
  title dc732666f779f7c455959e31d17ad567
  body eb5d4a44033414b9343e87b505f23a96
- state open
+ state closed completed
  labels bug compiler priority:high status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
