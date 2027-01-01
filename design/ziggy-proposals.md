@@ -204,7 +204,8 @@ should agree.
 
 **For kreate** (issue d46bcc1), on untranslated fields only: a default on a field marked
 `text`, `plural`, `template`, `area` or `character` is a link error, so translations and
-the host's paths stay where the data file writes them.
+the host's paths stay where the data file writes them. Nor does kreate take a string or a
+list as a default, as a decode's memory is sized by the document's bytes (spec decision 87).
 
 1. Spec §3.6.4: a left-out field with a default reads as its default. A story reads it as
    any other value, with none of the run-time errors of reading a `null`.

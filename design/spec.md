@@ -566,10 +566,10 @@ an item reads its own entry (rule 2).
 
    A document may leave that field out, and it then reads as its default: a value like one
    written there, so `outcome.cost_gold` is 0, never a `null` that fails at run time. A written
-   `null` is still an error where the field isn't `?T`. A default is what a document may write
-   for the field, `null`, a truth value, a number, a string, a union's case (`.shop(2)`) or a
-   list of those (`[.moth]`), but holds no struct or map. It is checked as a written value of the
-   field's type is, when the schema is read: a default that doesn't fit, or is outside the
+   `null` is still an error where the field isn't `?T`. A default is `null`, a truth value, a
+   number, an item (`.moth`) or a union's case (`.shop(2)`) whose value is one of those: kreate
+   takes no string, list, struct or map as a default, so a decode needs no memory for one
+   (§11.3.4). It is checked as a written value of the field's type is, when the schema is read: a default that doesn't fit, or is outside the
    field's `range`, is a link error at the default; an item a default names is checked at the
    link, as a written one is. A default on a field marked `text`, `plural`, `template`, `area`
    or `character` is a link error, so translated texts and the host's paths stand where the
@@ -2663,8 +2663,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       into fixed buffers, and checks it against its schema: a field the schema and the type
       don't agree on is a decode error naming both. A field the document leaves out takes the
       schema's default (§3.6.4); a Zig field may give none of its own, and one that gives one
-      must give the schema's, or none for a list or a union's case with a value, as a decode
-      can't tell those apart. A `kreate: area` field, or such a map's key
+      must give the schema's, or none for a union's case with a value, as a decode can't tell
+      those apart. A `kreate: area` field, or such a map's key
       in a `kreate_data.KeyedEntry`, decodes into an enum of the core's, the bindings' `Area` for
       one, or as text. It needs no story, so a core loads and
       tests its content without one. Such a core decodes the same bytes it gives the story,
@@ -4419,9 +4419,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     marked `text`, `plural`, `template`, `area` or `character` is a link error, which may be
     lifted later, as that only accepts more. The samples leave out the zeros that mean none and
     the `.none` abilities; weights, rarities and kreate's own tool files write every value.
-    Where nothing was said: a default holds no struct or map, as the fork's; a core's Zig type
-    may leave a default out, and one it gives must equal the schema's, as Ziggy's type checker
-    wants, but for a list or a union's case with a value, where it gives none.
+    Decided with it: kreate takes no string or list as a default, as the memory of a decode
+    is sized by the document's bytes and a default's would come again in every entry that
+    leaves it out; nor a struct or a map, as the fork takes none. Where nothing was said: a
+    core's Zig type may leave a default out, and one it gives must equal the schema's, as
+    Ziggy's type checker wants, but for a union's case with a value, where it gives none.
 
 ---
 
