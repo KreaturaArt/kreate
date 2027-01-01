@@ -4059,7 +4059,7 @@ issue 1b489c57-a7d6-4da2-ad43-64dc70fcdb8e 372 7428448040
 issue 72b6fdb7-bcff-4535-8845-91b039eddcc7 373 7428448576
  title f4951ac1b1c0cdcf760fcfde0eaefd2b
  body 6c3ca37fb881032c7ea92671dac86c3b
- state open
+ state closed completed
  labels cli compiler runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
