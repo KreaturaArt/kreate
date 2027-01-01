@@ -3780,7 +3780,7 @@ issue 40da190d-58fa-44af-a140-30d64d1ad8de 341 7428434178
 issue c53d7dc7-940d-4d7d-a122-8edb077a95a2 342 7428434605
  title c7e13d1daf5177c6f02b19a8c34c6340
  body 81938f06ba7916d6fa73778d4286cc1c
- state open
+ state closed completed
  labels cli status:in-progress tree-sitter
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
