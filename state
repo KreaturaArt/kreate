@@ -3771,7 +3771,7 @@ issue 907eb393-5ff9-4f65-a083-fbc8970a4f95 340 7428433693
 issue 40da190d-58fa-44af-a140-30d64d1ad8de 341 7428434178
  title 1d768ad962b1095a4497851f26b5ece4
  body e06d3d2f92115c53509cf92548c34b44
- state open
+ state closed completed
  labels cli status:ready
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
