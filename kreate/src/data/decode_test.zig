@@ -20,6 +20,7 @@ const Fixture = struct {
     declarations: [32]schema_module.Declaration = undefined,
     members: [128]schema_module.Member = undefined,
     types: [128]schema_module.Type = undefined,
+    default_nodes: [64]document_module.Node = undefined,
     output: [4096]u8 = undefined,
     diagnostic: Diagnostic = .{},
     items: []const Items = &.{},
@@ -36,6 +37,7 @@ const Fixture = struct {
             .declarations = &fixture.declarations,
             .members = &fixture.members,
             .types = &fixture.types,
+            .default_nodes = &fixture.default_nodes,
         }, &fixture.output, &fixture.diagnostic);
     }
 
@@ -471,4 +473,84 @@ test "ea8ee8b: a core's type reaches as many types as the table holds, without a
     try testing.expectEqual(1, decoded.bits_1);
     try testing.expectEqual(1, decoded.bits_255);
     try testing.expectEqual(0, decode_module.output_bytes_max_of_source(Wide, ""));
+}
+
+const defaults_schema =
+    \\$ = {:}Outcome
+    \\struct Outcome {
+    \\    cost_gold: int = 0,
+    \\    gain_gold: int = 5,
+    \\    ratio: float = 0.5,
+    \\    lit: bool = true,
+    \\    bonus: ?int = 3,
+    \\    reward: Reward = .nothing,
+    \\    special: Reward = .gold(.some(2)),
+    \\    union Reward { nothing, curse, gold: Amount }
+    \\    union Amount { some: int }
+    \\}
+;
+
+const Reward = union(enum) {
+    nothing,
+    curse,
+    gold: union(enum) { some: i32 },
+};
+
+test "a field the document leaves out takes the schema's default" {
+    const Outcome = struct {
+        cost_gold: i32,
+        gain_gold: u8 = 5,
+        ratio: f32,
+        lit: bool = true,
+        bonus: ?i64,
+        reward: Reward,
+        special: Reward,
+    };
+    var fixture: Fixture = .{};
+    const outcomes = try fixture.run([]const Entry(Outcome), defaults_schema,
+        \\{ "a": .{}, "b": .{ .cost_gold = 10, .bonus = null, .reward = .curse, .lit = false } }
+    );
+    try testing.expectEqual(2, outcomes.len);
+    const left_out = outcomes[0].value;
+    try testing.expectEqual(0, left_out.cost_gold);
+    try testing.expectEqual(5, left_out.gain_gold);
+    try testing.expectEqual(0.5, left_out.ratio);
+    try testing.expect(left_out.lit);
+    try testing.expectEqual(3, left_out.bonus.?);
+    try testing.expectEqual(Reward.nothing, left_out.reward);
+    try testing.expectEqual(2, left_out.special.gold.some);
+    const written = outcomes[1].value;
+    try testing.expectEqual(10, written.cost_gold);
+    try testing.expectEqual(null, written.bonus);
+    try testing.expectEqual(Reward.curse, written.reward);
+    try testing.expect(!written.lit);
+}
+
+test "a Zig field's own default must be the schema's" {
+    var fixture: Fixture = .{};
+    const cases = .{
+        .{ struct { cost_gold: i32 = 1 }, "the Zig field decode_test", "has a default that " ++
+            "differs from the schema's '0'" },
+        .{ struct { ratio: f64 = 0.25 }, "", "differs from the schema's '0.5'" },
+        .{ struct { lit: bool = false }, "", "differs from the schema's 'true'" },
+        .{ struct { bonus: ?i64 = null }, "", "differs from the schema's '3'" },
+        .{ struct { reward: Reward = .curse }, "", "differs from the schema's '.nothing'" },
+        .{ struct { special: Reward = .nothing }, "", "which a decode can't compare with the " ++
+            "schema's '.gold(.some(2))': give none" },
+    };
+    inline for (cases) |case| {
+        const message = fixture.message([]const Entry(case[0]), defaults_schema, "{}");
+        try testing.expect(std.mem.startsWith(u8, message, case[1]));
+        try testing.expect(std.mem.endsWith(u8, message, case[2]));
+    }
+    const Same = struct { cost_gold: u16 = 0, ratio: f32 = 0.5, reward: Reward = .nothing };
+    try testing.expectEqualStrings("", fixture.message([]const Entry(Same), defaults_schema, "{}"));
+}
+
+test "a default that the Zig type can't hold is an error at the schema" {
+    var fixture: Fixture = .{};
+    const schema = "$ = A struct A { big: int = 300 }";
+    const message = fixture.message(struct { big: u8 }, schema, ".{}");
+    try testing.expect(message.len > 0);
+    try testing.expectEqualStrings("test.ziggy-schema", fixture.diagnostic.path);
 }

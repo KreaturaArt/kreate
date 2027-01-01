@@ -16,6 +16,9 @@ const items_module = @import("items.zig");
 const type_table = @import("type_table.zig");
 const Kind = type_table.Kind;
 const Diagnostic = @import("diagnostic.zig").Diagnostic;
+const document_module = @import("document.zig");
+const Document = document_module.Document;
+const values = @import("values.zig");
 
 const Pair = struct {
     type_id: u16,
@@ -78,6 +81,17 @@ const Walk = struct {
         assert(walk.pending < pairs_max);
         walk.stack[walk.pending] = pair;
         walk.pending += 1;
+    }
+
+    fn fail_at(
+        walk: *Walk,
+        offset: u32,
+        comptime format: []const u8,
+        arguments: anytype,
+    ) error{TypeMismatch} {
+        assert(offset < walk.schema.source.len);
+        walk.diagnostic.set(walk.path, walk.schema.source, offset, format, arguments);
+        return error.TypeMismatch;
     }
 
     fn fail(
@@ -204,12 +218,76 @@ fn agree_struct(
                 name,
             });
         }
+        if (comptime attrs.defaultValue(Field)) |own| {
+            if (schema.default_value(member)) |value| {
+                try agree_default(Field, own, walk, @typeName(T), member, value);
+            }
+        }
         try walk.add(.{
             .type_id = comptime type_table.id_of(table, Field),
             .schema_type = member_type,
             .marker = schema.members[member].marker,
         });
     }
+}
+
+/// A Zig field's own default is the schema's, the default node `value` of the field `member`
+/// (spec §11.3.4), or the field gives none where a decode can't tell: a union's case with a
+/// value, an item's place.
+fn agree_default(
+    comptime Field: type,
+    own: Field,
+    walk: *Walk,
+    owner: []const u8,
+    member: u32,
+    value: u32,
+) error{TypeMismatch}!void {
+    const schema = walk.schema;
+    const empty: Document = .{ .source = schema.source, .nodes = &.{} };
+    const document = schema.read_defaults(empty);
+    assert(document_module.is_default(value));
+    const is_optional = @typeInfo(Field) == .optional;
+    const Child = if (is_optional) @typeInfo(Field).optional.child else Field;
+    const same: ?bool = if (is_optional) same: {
+        if (document.node(value).tag == .null) break :same own == null;
+        const written = own orelse break :same false;
+        break :same same_value(Child, written, &document, value);
+    } else same_value(Child, own, &document, value);
+    const text = schema.default_text(member).?;
+    const offset = schema.members[member].default.start;
+    const name = schema.member_name(member);
+    if (same == null) return walk.fail_at(offset, "the Zig field {s}.{s} gives a default of " ++
+        "its own, which a decode can't compare with the schema's '{s}': give none", .{
+        owner,
+        name,
+        text,
+    });
+    if (!same.?) return walk.fail_at(offset, "the Zig field {s}.{s} has a default that " ++
+        "differs from the schema's '{s}'", .{ owner, name, text });
+}
+
+/// Whether `own` is the value at the default node `value`, or null where that can't be told.
+fn same_value(comptime Child: type, own: Child, document: *const Document, value: u32) ?bool {
+    const found = document.node(value);
+    const text = document.text(value);
+    assert(found.tag != .null);
+    return switch (comptime type_table.kind_of(Child)) {
+        .int => if (found.tag == .integer)
+            @as(i128, values.parse_integer(text).?) == @as(i128, own)
+        else
+            null,
+        .float => @as(Child, @floatCast(values.parse_float(text))) == own,
+        .bool => (found.tag == .true) == own,
+        .@"enum" => if (found.tag == .@"enum")
+            std.mem.eql(u8, @tagName(own), document.name(value))
+        else
+            null,
+        .tagged_union => if (found.tag == .@"enum")
+            std.mem.eql(u8, @tagName(std.meta.activeTag(own)), document.name(value))
+        else
+            null,
+        else => null,
+    };
 }
 
 /// Every case of the schema's union is a tag of the Zig enum or a field of the Zig union, with

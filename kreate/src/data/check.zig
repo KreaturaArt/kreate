@@ -332,7 +332,7 @@ const Checker = struct {
         const nodes = document.nodes;
         const first = schema.declarations[declaration].first_member;
         for (schema.members_of(declaration), first..) |member, member_index| {
-            if (schema.types[member.type].optional) continue;
+            if (schema.types[member.type].optional or member.default.is_given()) continue;
             if (schema.may_be_left_out(@intCast(member_index))) continue;
             const name = schema.member_name(@intCast(member_index));
             var child = found.first_child;

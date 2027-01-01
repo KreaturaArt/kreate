@@ -107,12 +107,15 @@ pub fn decode_checked(
     diagnostic: *Diagnostic,
 ) Error!T {
     try agree(T, checked.schema, checked.items, checked.schema_path, diagnostic);
+    // A field the document leaves out reads as its default (spec §3.6.4).
+    const document = checked.schema.read_defaults(checked.document.*);
     var decoder: Decoder = .{
-        .document = checked.document,
+        .document = &document,
         .schema = checked.schema,
         .items = checked.items,
         .output = .init(output),
         .path = checked.document_path,
+        .schema_path = checked.schema_path,
         .diagnostic = diagnostic,
     };
     var result: T = undefined;
@@ -201,6 +204,8 @@ const Decoder = struct {
     items: []const Items,
     output: std.heap.FixedBufferAllocator,
     path: []const u8,
+    /// Where an error in a default stands.
+    schema_path: []const u8,
     diagnostic: *Diagnostic,
     stack: core.BoundedStack(Frame, stack_capacity) = .{},
 
@@ -215,8 +220,10 @@ const Decoder = struct {
             .schema_type = decoder.schema.root_type,
         });
         // A node takes a frame of its own, one in an optional, one as an element or entry, and
-        // one for each field of its struct, written or not.
-        const steps_max = @as(u64, decoder.document.nodes.len) * (3 + comptime fields_max(table));
+        // one for each field of its struct, written or not; a field left out, its default's.
+        const document = decoder.document;
+        const nodes: u64 = document.nodes.len * (1 + document.defaults.len);
+        const steps_max = nodes * (3 + comptime fields_max(table));
         var steps: u64 = 0;
         while (decoder.stack.pop()) |frame| : (steps += 1) {
             assert(steps < steps_max);
@@ -227,7 +234,7 @@ const Decoder = struct {
     }
 
     fn push(decoder: *Decoder, frame: Frame) void {
-        assert(frame.node < decoder.document.nodes.len);
+        assert(decoder.document.has_node(frame.node));
         assert(frame.schema_type < decoder.schema.types.len);
         // The checked document nests no deeper than the stack holds.
         decoder.stack.push(frame) catch unreachable;
@@ -316,8 +323,13 @@ const Decoder = struct {
         comptime format: []const u8,
         arguments: anytype,
     ) error{DocumentInvalid} {
-        const offset = decoder.document.node(index).start;
-        decoder.diagnostic.set(decoder.path, decoder.document.source, offset, format, arguments);
+        const document = decoder.document;
+        const offset = document.node(index).start;
+        // A default stands in the schema.
+        const in_schema = document_module.is_default(index);
+        const path = if (in_schema) decoder.schema_path else decoder.path;
+        const source = if (in_schema) document.defaults_source else document.source;
+        decoder.diagnostic.set(path, source, offset, format, arguments);
         return error.DocumentInvalid;
     }
 };
@@ -369,7 +381,7 @@ fn decode_value(
     const target: *Z = @ptrCast(@alignCast(frame.destination));
     const index = frame.node;
     const document = decoder.document;
-    assert(index < document.nodes.len);
+    assert(document.has_node(index));
     const node = document.node(index);
     switch (comptime type_table.kind_of(Z)) {
         .bool => target.* = node.tag == .true,
@@ -575,9 +587,10 @@ fn decode_enum_entry(
     });
 }
 
-/// The struct's field number `frame.index`: its value from the document, or else its default
-/// or null (the agreement check proved one of them exists where the schema marks it optional),
-/// or else an empty list. The next field follows in its own frame.
+/// The struct's field number `frame.index`: its value from the document, or else the schema's
+/// default, or else the Zig field's default or null (the agreement check proved one of them
+/// exists where the schema marks it optional), or else an empty list. The next field follows
+/// in its own frame.
 fn decode_field(
     comptime table: []const type,
     comptime Z: type,
@@ -598,10 +611,12 @@ fn decode_field(
     const declaration = schema.types[frame.schema_type].child;
     inline for (info.field_names, info.field_types, info.field_attrs, 0..) |name, Field, attrs, i| {
         if (frame.index == i) {
-            const value = document.find_field(frame.node, name);
+            // The agreement check found the field in the schema.
+            const member = schema.find_member(declaration, name).?;
+            const written = document.find_field(frame.node, name);
+            const default = schema.default_value(member) orelse no_node;
+            const value = if (written == no_node) default else written;
             if (value != no_node and document.node(value).tag != .null) {
-                // The agreement check found the field in the schema.
-                const member = schema.find_member(declaration, name).?;
                 decoder.push(.{
                     .kind = .value,
                     .type_id = comptime type_table.id_of(table, Field),
@@ -610,10 +625,13 @@ fn decode_field(
                     .schema_type = schema.members[member].type,
                     .member = member,
                 });
-            } else if (comptime attrs.defaultValue(Field)) |default| {
-                @field(target.*, name) = default;
+            } else if (written != no_node and @typeInfo(Field) == .optional) {
+                // A written `null` is null, whatever the defaults.
+                if (comptime @typeInfo(Field) != .optional) unreachable;
+                @field(target.*, name) = null;
+            } else if (comptime attrs.defaultValue(Field)) |own| {
+                @field(target.*, name) = own;
             } else {
-                const member = schema.find_member(declaration, name).?;
                 if (schema.types[schema.members[member].type].optional) {
                     if (comptime @typeInfo(Field) != .optional) unreachable;
                     @field(target.*, name) = null;
