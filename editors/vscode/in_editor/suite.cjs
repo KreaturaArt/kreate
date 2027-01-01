@@ -241,15 +241,17 @@ const tests = {
   native: storyTests,
   folders: {
     "each folder has its story": async () => {
-      const [stair, cabin] = workspace.workspaceFolders.map(({ uri }) => uri.path);
+      // Windows has a path in more than one case, so VS Code says which folder a file is in.
+      const isIn = (uri, index) => workspace.getWorkspaceFolder(uri)?.index === index;
+      const [stair, cabin] = [0, 1];
       const document = await open("**/depths.krt");
-      assert.ok(document.uri.path.startsWith(stair));
+      assert.ok(isIn(document.uri, stair));
       const place = placeOf(document, "choose_card(", 2);
       assert.equal(await definitionOf(document, place), "story.krt:73");
       const [found] = await ask("vscode.executeDefinitionProvider", document, place);
-      assert.ok((found.targetUri ?? found.uri).path.startsWith(stair));
+      assert.ok(isIn(found.targetUri ?? found.uri, stair));
       const others = (await workspace.findFiles("**/*.krt"))
-        .filter(({ path }) => path.startsWith(cabin));
+        .filter((uri) => isIn(uri, cabin));
       assert.ok(others.length > 0);
       const other = await workspace.openTextDocument(others[0]);
       const symbols = await ask("vscode.executeDocumentSymbolProvider", other);
