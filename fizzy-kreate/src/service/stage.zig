@@ -7,6 +7,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const kreate = @import("kreate");
 const cli = @import("kreate_cli");
+const facts_module = @import("facts.zig");
 
 const Allocator = std.mem.Allocator;
 const Arena = std.heap.ArenaAllocator;
@@ -24,6 +25,10 @@ pub const Error = error{
 pub const Link = struct {
     arena: Arena,
     linking: kreate.Linking,
+    /// Another one for each link.
+    number: u64,
+    /// What a story of it holds.
+    facts: []const facts_module.Known,
     /// Of each of the linked story's files.
     texts: []const Text,
     /// The languages' packs, made once they are asked for from the files on the disk.
@@ -33,7 +38,12 @@ pub const Link = struct {
     said: std.Io.Writer.Allocating,
 
     /// Links copies of `files`, which link, of the story at `path`: a folder or a script.
-    pub fn link_files(io: std.Io, path: []const u8, files: []const File) Error!*Link {
+    pub fn link_files(
+        io: std.Io,
+        path: []const u8,
+        files: []const File,
+        number: u64,
+    ) Error!*Link {
         assert(files.len > 0);
         const pages = std.heap.page_allocator;
         const link = try pages.create(Link);
@@ -48,6 +58,8 @@ pub const Link = struct {
         };
         link.linking = try link_copies(arena, copies);
         const linked = link.linking.linked orelse return error.StoryBroken;
+        link.number = number;
+        link.facts = try facts_module.list(arena, &link.linking);
         const texts = try arena.alloc(Text, linked.files.len);
         for (texts, linked.files) |*text, file| {
             text.* = .{ .bytes = bytes_of(copies, file.path), .starts = &.{} };
@@ -155,6 +167,7 @@ pub const Setting = struct {
 pub const Take = struct {
     arena: Arena,
     console: *Console,
+    changes: facts_module.Changes,
 
     /// A fresh story of `link`, which outlives it.
     pub fn set_up(link: *Link, setting: *const Setting) Error!*Take {
@@ -174,6 +187,7 @@ pub const Take = struct {
             // A save holds less than the story's memory.
             .saved = try arena.alloc(u8, story_bytes),
             .packs = link.shelf.source(),
+            .linking = link.linking,
             .session = setting.session,
             .page = setting.page,
             .out = setting.out,
@@ -183,6 +197,7 @@ pub const Take = struct {
             return error.StoryBroken;
         console.attach();
         take.console = console;
+        take.changes = try .init(arena, link.facts.len);
         return take;
     }
 

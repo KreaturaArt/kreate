@@ -7,6 +7,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate = @import("kreate");
+const Asks = @import("asks.zig").Asks;
 const boundary = @import("../boundary.zig");
 const board = @import("board.zig");
 const Clerk = @import("clerk.zig").Clerk;
@@ -83,6 +84,9 @@ pub const Player = struct {
     /// What plays: both or none.
     link: ?*Link,
     take: ?*Take,
+    /// How many links it made, which numbers them.
+    links_count: u64,
+    asks: Asks,
     trouble: Trouble,
     /// Of the last scene.
     number: u64,
@@ -107,6 +111,8 @@ pub const Player = struct {
         player.io = io;
         player.link = null;
         player.take = null;
+        player.links_count = 0;
+        player.asks.init();
         player.number = 0;
         player.replays_count = 0;
         player.nowhere = .init(&.{});
@@ -122,6 +128,7 @@ pub const Player = struct {
         if (player.link) |link| link.close();
         player.take = null;
         player.link = null;
+        player.asks.forget();
         player.trouble.clear();
         player.opening = null;
         player.seed = null;
@@ -133,6 +140,7 @@ pub const Player = struct {
 
     pub fn deinit(player: *Player) void {
         player.forget();
+        player.asks.deinit();
     }
 
     /// Does the next order, if there is one.
@@ -167,6 +175,7 @@ pub const Player = struct {
 
     fn show(player: *Player, clerk: *Clerk) void {
         player.number += 1;
+        if (player.take) |take| player.asks.prepare(player.link.?, take.story_of());
         const scene = scene_module.make(player, clerk.stand.start());
         clerk.stand.finish(&scene);
     }
@@ -181,6 +190,10 @@ pub const Player = struct {
         if (play.order == .close) return player.forget();
         const take = player.take orelse return player.postpone(play);
         player.marks.clear();
+        take.changes.remember(player.link.?.facts, take.story_of());
+        defer if (player.take == take) {
+            take.changes.compare(player.link.?.facts, take.story_of());
+        };
         // The writer saw another scene than there is now.
         const is_late = play.seen != player.number;
         switch (play.order) {
@@ -334,13 +347,19 @@ pub const Player = struct {
     /// Plays the session again on the story of `files`, or begins one.
     fn play_files(player: *Player, files: []const kreate.File) void {
         if (player.session.full) return player.trouble.set(too_long_text);
-        const link = Link.link_files(player.io, player.story_path(), files) catch |failure| {
+        const link = Link.link_files(
+            player.io,
+            player.story_path(),
+            files,
+            player.links_count + 1,
+        ) catch |failure| {
             return player.tell_failure(failure);
         };
         const take = player.new_take(link) catch |failure| {
             link.close();
             return player.tell_failure(failure);
         };
+        player.links_count += 1;
         player.trouble.clear();
         if (player.take) |old| {
             player.marks.remember(&player.page, old.story_of());

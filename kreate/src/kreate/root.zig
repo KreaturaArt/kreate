@@ -104,6 +104,8 @@ pub const console_replay = @import("console_replay.zig");
 pub const page = @import("page.zig");
 /// Expressions that a tool asks of a story that plays (§11.4.6).
 pub const expressions = @import("expressions.zig");
+/// Writes a declaration's type, one of `Linking.types`, in words: `a whole number`.
+pub const write_type = compiler.story_operands.write_type;
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");

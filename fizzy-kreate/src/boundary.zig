@@ -304,6 +304,61 @@ pub const Events = extern struct {
     }
 };
 
+/// What a fact is of.
+pub const FactKind = enum(u8) {
+    variable,
+    /// An extern function without inputs.
+    function,
+    area,
+    cue,
+    option,
+
+    /// Whether it has a value, or else how often it played.
+    pub fn has_value(kind: FactKind) bool {
+        return kind == .variable or kind == .function;
+    }
+};
+
+/// How long a variable has its value.
+pub const Keeping = enum(u8) {
+    story,
+    /// Until the story sets its level back.
+    level,
+    /// Until the area's next visit.
+    visit,
+};
+
+/// What the story that plays holds.
+pub const Fact = extern struct {
+    /// As the console's `set` and `seen` have it: `fair.fenn_stall.spent`.
+    path: Bytes = .empty,
+    /// The level that has it, or empty.
+    level: Bytes = .empty,
+    /// As the console's `set` has it; empty for an area's variable before the first visit.
+    value: Bytes = .empty,
+    /// In words, or empty where it isn't known.
+    type: Bytes = .empty,
+    /// Where it is declared, as in `Row`.
+    file: Bytes = .empty,
+    line: u32 = 0,
+    column: u32 = 0,
+    /// How often it played.
+    count: u32 = 0,
+    kind: FactKind = .variable,
+    keeping: Keeping = .story,
+    /// The last turn changed it.
+    is_changed: bool = false,
+};
+
+pub const Facts = extern struct {
+    first: [*]const Fact = &.{},
+    len: u64 = 0,
+
+    pub fn slice(facts: Facts) []const Fact {
+        return facts.first[0..@intCast(facts.len)];
+    }
+};
+
 pub const PlayState = enum(u8) {
     /// No story plays.
     closed,
@@ -321,6 +376,8 @@ pub const Scene = extern struct {
     rows: PlayRows = .{},
     options: PlayRows = .{},
     events: Events = .{},
+    /// In the order of the files.
+    facts: Facts = .{},
     /// Why the story that plays is an older one, or why none plays, and where that is.
     trouble: Row = .{},
     /// The folder or the script of the story.
@@ -413,5 +470,6 @@ comptime {
     assert(@sizeOf(PlayRow) == 112);
     assert(@sizeOf(Play) == 32);
     assert(@sizeOf(Event) == 88);
-    assert(@sizeOf(Scene) == 208);
+    assert(@sizeOf(Fact) == 96);
+    assert(@sizeOf(Scene) == 224);
 }

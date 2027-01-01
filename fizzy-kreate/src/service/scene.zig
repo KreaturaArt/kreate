@@ -7,6 +7,7 @@ const kreate = @import("kreate");
 const boundary = @import("../boundary.zig");
 const board = @import("board.zig");
 const events = @import("events.zig");
+const facts = @import("facts.zig");
 const marks_module = @import("marks.zig");
 const Link = @import("stage.zig").Link;
 const Player = @import("player.zig").Player;
@@ -24,7 +25,7 @@ const path_bytes_max = @import("desk.zig").path_bytes_max;
 const codes_bytes_max = 1024;
 
 /// The scene in `memory`, without the oldest rows if there isn't the room for them.
-pub fn make(player: *const Player, memory: []align(8) u8) Scene {
+pub fn make(player: *Player, memory: []align(8) u8) Scene {
     const rows_count = player.page.rows_count;
     var first: u32 = 0;
     // Each try leaves half of the rows out.
@@ -38,7 +39,7 @@ pub fn make(player: *const Player, memory: []align(8) u8) Scene {
     unreachable;
 }
 
-fn fill(player: *const Player, memory: []align(8) u8, first: u32) Failure!Scene {
+fn fill(player: *Player, memory: []align(8) u8, first: u32) Failure!Scene {
     var rows: Rows = .init(memory);
     var scene: Scene = .{
         .number = player.number,
@@ -58,7 +59,10 @@ fn fill(player: *const Player, memory: []align(8) u8, first: u32) Failure!Scene 
         .kind = .failure,
     };
     const take = player.take orelse return scene;
-    try set_story(player, take.story_of(), &rows, &scene);
+    const story = take.story_of();
+    try set_story(player, story, &rows, &scene);
+    const link = player.link.?;
+    scene.facts = try facts.show(&rows, link, &take.changes, &player.asks, story, player.root());
     for (player.page.list()[first..]) |*row| try add_row(player, &rows, row);
     const rows_count = rows.count;
     try add_options(player, &rows);

@@ -95,5 +95,6 @@ test {
     _ = player_view;
     _ = @import("src/player.zig");
     _ = @import("src/story_events.zig");
+    _ = @import("src/variables.zig");
     _ = @import("src/jumps.zig");
 }

@@ -35,6 +35,9 @@ too.
 - **Events**, in the sidebar, lists what a game can send, by level, with the areas that each event
   reaches. *Play* plays one from a fresh story, in the level that answers it. *Send* sends it to
   the one that plays.
+- **Variables**, in the sidebar, lists what the story holds, with what the last turn changed
+  standing out. Click a value to set another. A variable of an area has one from the area's first
+  visit on. *Plays* says how often each area, cue and named option played, and marks one as seen.
 - Pick an option with a click or its number. The arrow at a divider goes back to before that turn.
   The bar above goes to the start or one turn back, copies the text played so far, and shows or
   hides the tags.
@@ -45,8 +48,9 @@ too.
   on the error goes to its place, and so does Ctrl, or Cmd on a Mac, and a click on a line, an
   option or a call.
 - The plugin stands in for the game: it shows what the story asks of it, and *Resume* ends what the
-  story waits for. An extern function gives its fallback, or what the command *Play: Do a Command…*
-  sets with `set open_hours = 9`.
+  story waits for. An extern function gives its fallback, or what you set: one without inputs stands
+  among the *Variables*, and the command *Play: Do a Command…* sets any, with
+  `set price(.plum) = 9`.
 - The random numbers are the same each time. The dice take others, and the same choices are played
   with them.
 - A translated story plays in any of its languages, from the catalogs in `l10n/` as they are saved.
@@ -63,8 +67,9 @@ They are in fizzy's command palette:
 | `kreate.references`, `kreate.rename` | for what stands at the caret |
 | `kreate.playFromStart`, `kreate.playBack`, `kreate.playCopy` | as the bar above the played story |
 | `kreate.playHere`, `kreate.showEvents` | the area or the event at the caret, and the list of events |
+| `kreate.showVariables` | the list of what the story holds |
 | `kreate.playPick` | picks the option with a number |
-| `kreate.playCommand` | does a command of `kreate play`: `send talk(harbour.mara)`, `set coins = 9`, `seed 7` |
+| `kreate.playCommand` | does a command of `kreate play`: `send talk(harbour.mara)`, `set coins = 9`, `print coins * 2` |
 | `kreate.back`, `kreate.forward` | over the jumps from these lists and to definitions |
 
 *Next Problem* has the key Ctrl+., or Cmd+. on a Mac, while a file of a story is open. A setting of

@@ -35,6 +35,8 @@ pub const Options = struct {
     buttons_of: ?*const ButtonsOf = null,
     /// Only the row under the pointer has its buttons, where the text needs the room.
     hides_buttons: bool = false,
+    /// Draws what else stands at the right of the row at `index`, in the row's box.
+    draw_end: ?*const fn (index: u32, is_hovered: bool) void = null,
     /// What a list without rows says.
     nothing: []const u8,
 };
@@ -135,6 +137,7 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
         .name => if (row.kind == .text) draw_place(row, std.fs.path.basename(row.path.slice())),
         .path => draw_place(row, path_shown(row.path.slice())),
     }
+    if (options.draw_end) |draw_end| draw_end(index, is_hovered);
     var act: ?@FieldType(Choice, "act") = null;
     if (options.buttons_of) |buttons_of| if (is_hovered or !options.hides_buttons) {
         var titles: [buttons_max][]const u8 = undefined;
@@ -188,6 +191,18 @@ pub fn button(title: []const u8, number: usize) bool {
         .margin = .{ .x = 6 },
         .padding = .{ .x = 6, .w = 6 },
         .style = .control,
+    });
+}
+
+/// One of a few that a list shows one of, which is `is_chosen` or not.
+pub fn choice_button(title: []const u8, number: usize, is_chosen: bool) bool {
+    return dvui.button(@src(), title, .{}, .{
+        .id_extra = number,
+        .gravity_x = 1,
+        .gravity_y = 0.5,
+        .margin = .{ .x = 4 },
+        .padding = .{ .x = 6, .w = 6 },
+        .style = if (is_chosen) .highlight else .control,
     });
 }
 

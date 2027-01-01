@@ -19,6 +19,7 @@ const search = @import("search.zig");
 const settings = @import("settings.zig");
 const story_events = @import("story_events.zig");
 const travel = @import("travel.zig");
+const variables = @import("variables.zig");
 
 const Host = sdk.Host;
 
@@ -70,6 +71,13 @@ fn register_surfaces(host: *Host, owner: *sdk.Plugin) !void {
             .draw = story_events.draw_events,
         },
         .{
+            .id = variables.surface_id,
+            .title = "Variables",
+            .icon = .{ .tvg = lucide.variable },
+            .keywords = sdk.keywords.ide.sidebar,
+            .draw = variables.draw_variables,
+        },
+        .{
             .id = search.surface_id,
             .title = "Go to Anything",
             .icon = .{ .tvg = lucide.search },
@@ -98,6 +106,7 @@ fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
         .{ .id = "kreate.previousProblem", .title = "Previous Problem", .run = previous_problem },
         .{ .id = "kreate.showOutline", .title = "Show Outline", .run = show_outline },
         .{ .id = "kreate.showEvents", .title = "Show Events", .run = show_events },
+        .{ .id = "kreate.showVariables", .title = "Show Variables", .run = show_variables },
         .{ .id = "kreate.goToAnything", .title = "Go to Anything…", .run = go_to_anything },
         .{
             .id = "kreate.references",
@@ -126,6 +135,7 @@ fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
         lucide.@"chevron-up",
         lucide.@"list-tree",
         lucide.zap,
+        lucide.variable,
         lucide.search,
         lucide.link,
         lucide.pencil,
@@ -150,6 +160,10 @@ fn show_outline(_: *anyopaque) anyerror!void {
 
 fn show_events(_: *anyopaque) anyerror!void {
     _ = sdk.host().revealSurface(story_events.surface_id);
+}
+
+fn show_variables(_: *anyopaque) anyerror!void {
+    _ = sdk.host().revealSurface(variables.surface_id);
 }
 
 fn next_problem(_: *anyopaque) anyerror!void {

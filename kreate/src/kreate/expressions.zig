@@ -37,7 +37,7 @@ pub const Error = runtime.evaluate.Error;
 
 /// The most bytes of an expression, and the most that are linked at once.
 pub const bytes_max = 1024;
-pub const count_max = 64;
+pub const count_max = 256;
 /// A data value that isn't a number, a text or an item is shown as its file has it, cut here.
 const data_bytes_max = 200;
 
