@@ -4361,6 +4361,12 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 83. Decided on 2027-01-01 by the maintainer: fizzy's plugin plays a story with kreate's package, in
     fizzy's own process, and draws it with dvui (§11.6.4). A web page that plays one, which Inky
     exports, comes later and on its own.
+84. Decided on 2027-01-01 by the maintainer: Ziggy schema import is not proposed upstream, which
+    changes decision 40. A marked union stays declared in each schema that uses it, merged when
+    the copies agree (§3.6.5), or a field refers to its items with `kreate: item NAME`. Imports
+    would change Ziggy, `kreate_data`'s decode of one schema and one document, the linker, hot
+    reload and the language server, to spare one copy of five cases in the samples
+    ([ziggy-proposals.md](ziggy-proposals.md), proposal 2).
 
 ---
 

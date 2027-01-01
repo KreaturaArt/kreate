@@ -1,8 +1,9 @@
 # Ziggy proposals
 
 Changes kreate would like to propose to [Ziggy](https://ziggy-lang.io) upstream. Until they
-land, kreate works around each one (spec §3.6). Proposals 1 and 3 are open upstream; 2 and
-4 have not been sent yet.
+land, kreate works around each one (spec §3.6). Proposals 1 and 3 are open upstream; 4 has
+not been sent yet. Proposal 2 was dropped (spec decision 84); its number stays, so the others
+keep theirs.
 
 Each finding was checked with stock `ziggy` 0.3.0, the version the repository pins.
 
@@ -42,37 +43,19 @@ the first one. This change only accepts more: no schema that parses today change
 **Once it lands,** drop the note in spec §3.6.3, and let the samples and templates declare
 their types at the top level.
 
-## 2. Importing a schema from another
+## 2. Importing a schema from another (dropped)
 
-**Today.** A schema can't name types from another schema. A type that two data files share
-must be declared in both.
+Dropped on 2027-01-01 by the maintainer (spec decision 84). It would have let a schema name
+the types of another, so a union that two data files share is declared once.
 
-**Why kreate cares.** The game's shared enums live in an enum schema (`game.ziggy-schema`,
-spec §3.6.5). A data file whose fields hold one of them redeclares the union:
-`samples/road/events.ziggy-schema` repeats `NodeKind` from `samples/road/game.ziggy-schema`.
-kreate merges identical redeclarations and reports any difference (§3.6.5), but the copies
-still have to be kept in step by hand. The other workaround, an `any` field marked
-`/// kreate: item NodeKind` (`samples/cardgame-workflow/events.ziggy-schema`), avoids the copy but
-leaves stock `ziggy check` checking only that the value is an enum literal.
-
-**Proposal.** An import at the top of a schema, resolved relative to the file:
-
-```ziggy-schema
-const game = @import("game.ziggy-schema");
-
-$ = {:}Event
-
-struct Event {
-    kind: game.NodeKind,
-    weight: int,
-}
-```
-
-The imported file's root type is not used, only its named types. An import cycle is an
-error. The exact syntax is upstream's call; this one follows Zig.
-
-**Once it lands,** drop the redeclaration rule of spec §3.6.5 and the duplicate unions in
-the samples.
+**Why not.** What it would save is small and already checked. The samples hold one copy, the
+five cases of `NodeKind` in `samples/road/events.ziggy-schema`, and kreate merges identical
+copies into one enum and reports a difference at both places (spec §3.6.5). A field marked
+`/// kreate: item NAME` needs no copy at all. What it would cost is large: syntax, paths and
+cycles in Ziggy; a `kreate_data` decode that needs other schemas' bytes besides its one
+schema and document; a linker, hot reload and watcher that follow imports; and definitions
+across files in the language server and the grammars. Stock `ziggy check` checking an item
+field's cases would be the one gain.
 
 ## 3. Omitting an `any` field
 
