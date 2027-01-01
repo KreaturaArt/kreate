@@ -53,6 +53,8 @@ pub const DataPackFault = compiler.data_pack.Fault;
 /// Per area its cues, options and answer lines with their places in the sources, for a board
 /// or a debugger (§11.1.6): `kreate.cue_table.Table{ .linked = linked }`.
 pub const cue_table = compiler.story_cue_table;
+/// What each answer line listens for, and the console's command that sends it.
+pub const answer_calls = @import("answer_calls.zig");
 /// What the file `kreate bind --zig` writes is made of (§11.3.3).
 pub const bindings = @import("bindings.zig");
 /// A story's files as they are saved, for a dev build that links its story itself (§11.3.7).
@@ -189,4 +191,5 @@ test {
     _ = @import("krtest_read_test.zig");
     _ = @import("samples_test.zig");
     _ = @import("cue_table_test.zig");
+    _ = @import("answer_calls_test.zig");
 }

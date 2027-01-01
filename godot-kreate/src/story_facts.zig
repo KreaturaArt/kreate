@@ -16,6 +16,7 @@ const Linked = kreate.Linked;
 const Path = kreate.places.Path;
 const Variant = godot.builtin.Variant;
 const Writer = std.Io.Writer;
+const answer_calls = kreate.answer_calls;
 const cue_table = kreate.cue_table;
 const none = kreate.state.none;
 const story_notes = compiler.story_notes;
@@ -108,59 +109,22 @@ pub const Facts = struct {
             const answer = table.answer(@intCast(record));
             var row = facts.row_of(answer.declaration);
             defer row.deinit();
-            const key: Key = .of(facts.linked, &answer);
+            const call: answer_calls.Call = .of(facts.linked, &answer);
             variants.put(&row, "event", variants.variant_of_text(@tagName(answer.event)));
             var buffer: [text_bytes_max]u8 = undefined;
-            const path = if (key.subject == none) "" else facts.path_of(key.subject, &buffer);
+            const path = if (call.subject == none) "" else facts.path_of(call.subject, &buffer);
             variants.put(&row, "path", variants.variant_of_text(path));
-            variants.put(&row, "actor", variants.variant_of_text(key.handle));
-            const item = if (key.item == none) "" else facts.name_of(key.item);
+            variants.put(&row, "actor", variants.variant_of_text(call.handle));
+            const item = if (call.item == none) "" else facts.name_of(call.item);
             variants.put(&row, "item", variants.variant_of_text(item));
             variants.put(&row, "areas", facts.areas_of(table, &answer));
-            variants.put(&row, "command", facts.command_of(answer.event, path, key.item));
+            var command: [answer_calls.command_bytes_max]u8 = undefined;
+            const sent = call.command(facts.linked, &command) orelse "";
+            variants.put(&row, "command", variants.variant_of_text(sent));
             variants.append(&list, .init(Dictionary, row));
         }
         return list;
     }
-
-    /// Whom and what an answer line is about, whether a key says so or the character it is in.
-    const Key = struct {
-        /// The declaration of a character or a prop, or `none`.
-        subject: u32 = none,
-        handle: []const u8 = "",
-        /// The declaration of an item or an enum, or `none`.
-        item: u32 = none,
-
-        fn of(linked: *const Linked, answer: *const cue_table.Answer) Key {
-            const tables = &linked.tables;
-            var key: Key = .{};
-            var character: u32 = none;
-            const scope = linked.tree.declarations[answer.declaration].scope;
-            if (scope != none) character = for (tables.characters, 0..) |*found, record| {
-                if (found.declaration.to_int() == scope) break @intCast(record);
-            } else unreachable;
-            for ([_]?@TypeOf(answer.key.?){ answer.key, answer.key_item }) |maybe_target| {
-                const target = maybe_target orelse continue;
-                switch (target.kind) {
-                    .item, .@"enum" => key.item = target.index,
-                    .character => character = target.index,
-                    .actor => {
-                        key.subject = tables.actors[target.index].declaration.to_int();
-                        key.handle = linked.tree.strings.get(tables.actors[target.index].handle);
-                    },
-                    // A line that links has keys of these kinds only.
-                    else => unreachable,
-                }
-            }
-            if (character == none) return key;
-            const found = tables.characters[character];
-            key.subject = found.declaration.to_int();
-            if (found.actor != none) {
-                key.handle = linked.tree.strings.get(tables.actors[found.actor].handle);
-            }
-            return key;
-        }
-    };
 
     fn areas_of(facts: Facts, table: cue_table.Table, answer: *const cue_table.Answer) Variant {
         var list = variants.array_of_tag(.string);
@@ -175,38 +139,6 @@ pub const Facts = struct {
             variants.append(&list, variants.variant_of_text(path));
         }
         return .init(Array, list);
-    }
-
-    /// `send use(fair.fenn, .herring)`: for a line that names no item, or an enum, with the first
-    /// item that fits, for whoever plays it to change.
-    fn command_of(
-        facts: Facts,
-        event: compiler.story_resolve.Event,
-        path: []const u8,
-        key_item: u32,
-    ) Variant {
-        var buffer: [2 * text_bytes_max]u8 = undefined;
-        var command: Writer = .fixed(&buffer);
-        command.print("send {t}({s}", .{ event, path }) catch unreachable;
-        if (event == .use or event == .happen) {
-            const item = facts.first_item(key_item);
-            if (item == none) return variants.variant_of_text("");
-            if (path.len > 0) command.writeAll(", ") catch unreachable;
-            command.print(".{s}", .{facts.name_of(item)}) catch unreachable;
-        }
-        command.writeAll(")") catch unreachable;
-        return variants.variant_of_text(command.buffered());
-    }
-
-    /// `key` itself, if it is an item, or the first of the enum `key`, or of the story for `none`.
-    fn first_item(facts: Facts, key: u32) u32 {
-        const declarations = facts.linked.tree.declarations;
-        if (key != none and declarations[key].kind == .item) return key;
-        for (declarations, 0..) |declaration, index| {
-            if (declaration.kind != .item) continue;
-            if (key == none or declaration.scope == key) return @intCast(index);
-        }
-        return none;
     }
 
     /// What `kreate check --notes` lists (spec §13.2): `kind`, `text`, `file` and `line`.
