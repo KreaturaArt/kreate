@@ -516,7 +516,8 @@ an item reads its own entry (rule 2).
    A marker on any other type, an unknown kind, a limit on a kind other than `text`, `plural`
    and `template`, a NAME on a union or missing on a map, an `item` or a `template`, another marker
    than `range` on a union's case, a payload on a marked
-   union's case outside an enum schema or one that isn't a struct, a second marker, or a doc
+   union's case outside an enum schema or one that isn't a struct, a default on a field marked
+   `text`, `plural`, `template`, `area` or `character` (rule 4), a second marker, or a doc
    line that comes close
    to a marker without being one (`/// kraete: text`, `/// kreate text`) is a link error. The
    marker line is not part of the doc comment kreate uses as a note (rule 7).
@@ -550,8 +551,29 @@ an item reads its own entry (rule 2).
    empty set, as an empty list of items does, and reading it is never a run-time error. A plain
    `any` marked `item` holds one item, and `null` there is an error when the file is read.
    Ziggy accepts the same, with `?any` from KreaturaArt's fork (§20 entry 85). Any other field
-   must be written, and so must a plural's forms (rule 7) and a map marked `kreate: enum NAME`,
-   whose keys are the enum's items.
+   must be written unless it has a default, and so must a plural's forms (rule 7) and a map
+   marked `kreate: enum NAME`, whose keys are the enum's items.
+
+   **Defaults.** A struct field may give a default after `=`, written as in a document, as in
+   KreaturaArt's fork (§20 entry 87):
+
+   ```ziggy-schema
+   struct Outcome {
+       cost_gold: int = 0,
+       reward: Reward = .nothing,
+   }
+   ```
+
+   A document may leave that field out, and it then reads as its default: a value like one
+   written there, so `outcome.cost_gold` is 0, never a `null` that fails at run time. A written
+   `null` is still an error where the field isn't `?T`. A default is what a document may write
+   for the field, `null`, a truth value, a number, a string, a union's case (`.shop(2)`) or a
+   list of those (`[.moth]`), but holds no struct or map. It is checked as a written value of the
+   field's type is, when the schema is read: a default that doesn't fit, or is outside the
+   field's `range`, is a link error at the default; an item a default names is checked at the
+   link, as a written one is. A default on a field marked `text`, `plural`, `template`, `area`
+   or `character` is a link error, so translated texts and the host's paths stand where the
+   data file writes them.
 
 5. **Enums.** A union marked `kreate: enum` is a story enum: its cases are its items, numbered
    1, 2, 3 … in written order, in the story-wide namespace of §3.5. In a document a case is
@@ -2616,7 +2638,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    `Bound` has room for the largest, as one is loaded at a time.
    Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
    schema nests them: `int` an `i32`, or with a `kreate: range` the smallest integer that holds
-   it (rule 3), `float` an `f32`, `?T` an optional, `[]T` a slice, a
+   it (rule 3), `float` an `f32`, `?T` an optional, `[]T` a slice, a field's default
+   the same default in Zig (`cost_gold: i32 = 0`), a
    map keyed by an enum a `std.EnumArray`, any other map a slice of entries in written order,
    an item its Zig `enum`. An enum's items stand in the story's order, so `@backingInt(item)` is
    the item's place: for a map marked `kreate: enum`, that of its key as written, from 0. A
@@ -2638,7 +2661,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    2. **Into its own types.** The package's module `kreate_data` decodes one document into a
       Zig type the core declares, with the value rules of §3.6.4 and the markers of §3.6.3,
       into fixed buffers, and checks it against its schema: a field the schema and the type
-      don't agree on is a decode error naming both. A `kreate: area` field, or such a map's key
+      don't agree on is a decode error naming both. A field the document leaves out takes the
+      schema's default (§3.6.4); a Zig field may give none of its own, and one that gives one
+      must give the schema's, or none for a list or a union's case with a value, as a decode
+      can't tell those apart. A `kreate: area` field, or such a map's key
       in a `kreate_data.KeyedEntry`, decodes into an enum of the core's, the bindings' `Area` for
       one, or as text. It needs no story, so a core loads and
       tests its content without one. Such a core decodes the same bytes it gives the story,
@@ -4387,6 +4413,15 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 86. Decided on 2027-01-01 by the maintainer: writers get an app, *Kreate*, which is fizzy with its
     files, its text editor and kreate's plugin built in, and nothing else. It is packed the way
     fizzy's own releases are, for Windows and macOS, and for Linux as that takes no more work.
+87. Decided on 2027-01-01 by the maintainer: a schema's field may give a default (§3.6.4), as
+    KreaturaArt's fork has them (proposal 4 of [ziggy-proposals.md](ziggy-proposals.md), issue
+    d46bcc1), on fields that aren't translated or the host's paths only: a default on a field
+    marked `text`, `plural`, `template`, `area` or `character` is a link error, which may be
+    lifted later, as that only accepts more. The samples leave out the zeros that mean none and
+    the `.none` abilities; weights, rarities and kreate's own tool files write every value.
+    Where nothing was said: a default holds no struct or map, as the fork's; a core's Zig type
+    may leave a default out, and one it gives must equal the schema's, as Ziggy's type checker
+    wants, but for a list or a union's case with a value, where it gives none.
 
 ---
 
