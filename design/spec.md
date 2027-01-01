@@ -555,7 +555,7 @@ an item reads its own entry (rule 2).
    marked `kreate: enum NAME`, whose keys are the enum's items.
 
    **Defaults.** A struct field may give a default after `=`, written as in a document, as in
-   KreaturaArt's fork (§20 entry 87):
+   KreaturaArt's fork (§20 entry 88):
 
    ```ziggy-schema
    struct Outcome {
@@ -4407,13 +4407,13 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     an `any` that may be left out (proposal 3); a `?any` marked `kreate: item NAME` that is left
     out or `null` is the empty set (§3.6.4). Field defaults come from the fork too, once its main
     has them (proposal 4).
-85. Decided on 2027-01-01 by the maintainer: everything here has one version and comes out together,
+86. Decided on 2027-01-01 by the maintainer: everything here has one version and comes out together,
     by one tag `vX.Y.Z` and as one GitHub release ([releasing.md](../docs/releasing.md)). A fix in
     one plugin is a new version of all.
-86. Decided on 2027-01-01 by the maintainer: writers get an app, *Kreate*, which is fizzy with its
+87. Decided on 2027-01-01 by the maintainer: writers get an app, *Kreate*, which is fizzy with its
     files, its text editor and kreate's plugin built in, and nothing else. It is packed the way
     fizzy's own releases are, for Windows and macOS, and for Linux as that takes no more work.
-87. Decided on 2027-01-01 by the maintainer: a schema's field may give a default (§3.6.4), as
+88. Decided on 2027-01-01 by the maintainer: a schema's field may give a default (§3.6.4), as
     KreaturaArt's fork has them (proposal 4 of [ziggy-proposals.md](ziggy-proposals.md), issue
     d46bcc1), on fields that aren't translated or the host's paths only: a default on a field
     marked `text`, `plural`, `template`, `area` or `character` is a link error, which may be
