@@ -41,14 +41,14 @@
         },
         // Ziggy itself, KreaturaArt's fork: v0.3.0 with the changes kreate proposed upstream
         // that are in its main (design/ziggy-proposals.md), doc comments on every top-level
-        // declaration and `?any`. `kreate lsp` formats and checks Ziggy files with its module
-        // (src/lsp/ziggy_files.zig, spec §11.5.6). Lazy, and only fetched for kreate's own
-        // build, as xmlread is. Its build.zig runs `git describe --match *.*.*` in the
-        // repository around it, kreate's, and panics at a tag with a single `-` in it: a tag
-        // for a part of kreate is `part/v0.1.0`, not `part-v0.1.0`.
+        // declaration and `?any`, and its tree-sitter parsers as modules. `kreate lsp` formats
+        // and checks Ziggy files with its module (src/lsp/ziggy_files.zig, spec §11.5.6). Lazy,
+        // and only fetched for kreate's own build, as xmlread is. Its build.zig runs
+        // `git describe --match *.*.*` in the repository around it, kreate's, and panics at a
+        // tag with a single `-` in it: kreate's versions are plain `vX.Y.Z`.
         .ziggy = .{
-            .url = "git+https://github.com/KreaturaArt/ziggy#cacbe9df99d8b3769d7670c1805a67d930448912",
-            .hash = "ziggy-0.3.0-kTg8v0rHCAAHlHvmJ2-Trkny9wDamK-Noj0384I40Gw0",
+            .url = "git+https://github.com/KreaturaArt/ziggy#28813e4d45dfce687a70eb7370251e042a2791a6",
+            .hash = "ziggy-0.3.0-kTg8v9LLCwCCXGEoj-96Gq5mIcFXvSikyK1B9UN35cyP",
             .lazy = true,
         },
     },
