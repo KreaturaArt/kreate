@@ -4418,7 +4418,7 @@ issue 2ca98ab2-1ebb-465b-9709-eee9f0de1d91 399 7435160814
 issue 78321785-ec02-4d0b-bdc0-140ca1f88bf3 400 7435161507
  title d177f524f882f5fbb7742e9b7f812724
  body de6cf3f7c3a21a9994e3bb6468d4d2b2
- state open
+ state closed completed
  labels cli lsp status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
