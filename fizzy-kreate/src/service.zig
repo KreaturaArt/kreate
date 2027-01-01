@@ -7,6 +7,7 @@
 //! is used; the language server's is asked for when a file is open that it serves.
 
 const std = @import("std");
+const builtin = @import("builtin");
 const assert = std.debug.assert;
 const lsp_server = @import("lsp_server");
 const boundary = @import("boundary.zig");
@@ -120,6 +121,14 @@ var the_service: ?*Service = null;
 
 /// Only fizzy's thread has it make something.
 var maker: Maker = undefined;
+
+/// An object's own stack traces don't compile with Zig 0.17.1 for Windows on ARM and Microsoft's
+/// libraries. Little is lost: a failed check is fizzy's to report, with a trace by fizzy.
+const has_traces = builtin.cpu.arch != .aarch64 or builtin.abi != .msvc;
+
+pub const std_options: std.Options = .{
+    .allow_stack_tracing = has_traces and !builtin.strip_debug_info,
+};
 
 /// A failed check of the service's ends fizzy as one of the plugin's does.
 pub const panic = std.debug.FullPanic(end_fizzy);
