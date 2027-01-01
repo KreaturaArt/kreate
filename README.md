@@ -261,4 +261,5 @@ Unicode CLDR's, under the Unicode License V3, which stands in that file. The `kr
 reads XLIFF files with [xmlread](https://codeberg.org/kudu/xmlread), © Kudu Libre, and speaks to
 editors with [lsp-kit](https://github.com/zigtools/lsp-kit), © ZLS contributors, and formats and
 checks Ziggy files with [Ziggy](https://github.com/kristoff-it/ziggy), © Loris Cro, which prints
-with [ansi_term](https://github.com/kristoff-it/ansi_term), © joachimschmidt557, all also MIT.
+with [ansi_term](https://github.com/kristoff-it/ansi_term), © joachimschmidt557, all also MIT. The
+parsers in `fizzy-kreate/ziggy/` are copies of Ziggy's, with its licence beside them.

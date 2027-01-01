@@ -20,5 +20,6 @@
         "plugin.zig",
         "plugin.zig.zon",
         "src",
+        "ziggy",
     },
 }

@@ -1,5 +1,6 @@
-//! The colours of kreate's scripts and story tests, by the captures of the `highlights.scm` of
-//! tree-sitter-kreate and tree-sitter-krtest.
+//! The colours of a story's files, by the captures of each grammar's highlights: scripts
+//! (tree-sitter-kreate), story tests (tree-sitter-krtest), and Ziggy's documents and schemas
+//! (ziggy/README.md).
 //!
 //! fizzy asks on every frame, so the colours follow its theme: one table is for dark themes and
 //! one for light ones. For a capture it takes the last entry whose name the capture starts with.
@@ -9,11 +10,9 @@ const dvui = @import("dvui");
 const sdk = @import("fizzy_sdk");
 const script_grammar = @import("tree-sitter-kreate");
 const test_grammar = @import("tree-sitter-krtest");
+const ziggy_grammars = @import("ziggy-grammars");
 
 const assert = std.debug.assert;
-
-/// A script's extensions. `.kreate` is also that of a linked story, which isn't text.
-const extensions = [_][]const u8{ ".krt", ".kreate" };
 
 const Colour = struct {
     capture: []const u8,
@@ -73,17 +72,32 @@ pub fn tree_sitter_highlight(_: *anyopaque, extension: []const u8) ?sdk.TreeSitt
     return highlight_for(kind_of(extension) orelse return null, dvui.themeGet().dark);
 }
 
-const Kind = enum { script, story_test };
+const Kind = enum { script, story_test, data, schema };
+
+/// `.kreate` is also the extension of a linked story, which isn't text.
+const extensions = [_]struct { []const u8, Kind }{
+    .{ ".krt", .script },
+    .{ ".kreate", .script },
+    .{ ".krtest", .story_test },
+    .{ ".ziggy", .data },
+    .{ ".ziggy-schema", .schema },
+};
 
 fn kind_of(extension: []const u8) ?Kind {
-    if (is_script(extension)) return .script;
-    return if (std.ascii.eqlIgnoreCase(extension, ".krtest")) .story_test else null;
+    for (extensions) |entry| {
+        const known, const kind = entry;
+        assert(known[0] == '.');
+        if (std.ascii.eqlIgnoreCase(extension, known)) return kind;
+    }
+    return null;
 }
 
 fn highlight_for(kind: Kind, is_dark: bool) sdk.TreeSitterHighlight {
     const queries = switch (kind) {
         .script => script_grammar.queries.highlights,
         .story_test => test_grammar.queries.highlights,
+        .data => ziggy_grammars.data().highlights,
+        .schema => ziggy_grammars.schema().highlights,
     };
     assert(queries.len > 0);
     return .{
@@ -91,30 +105,25 @@ fn highlight_for(kind: Kind, is_dark: bool) sdk.TreeSitterHighlight {
         .language = switch (kind) {
             .script => @ptrCast(@constCast(script_grammar.language())),
             .story_test => @ptrCast(@constCast(test_grammar.language())),
+            .data => @ptrCast(@constCast(ziggy_grammars.data().language)),
+            .schema => @ptrCast(@constCast(ziggy_grammars.schema().language)),
         },
         .queries = queries,
         .highlights = if (is_dark) &styles_dark else &styles_light,
     };
 }
 
-fn is_script(extension: []const u8) bool {
-    for (extensions) |known| {
-        assert(known[0] == '.');
-        if (std.ascii.eqlIgnoreCase(extension, known)) return true;
-    }
-    return false;
-}
-
 const testing = std.testing;
 const c = dvui.c;
-const samples = @import("samples");
 
-test "scripts and story tests are ours, and nothing else is" {
+test "a story's files are ours, and nothing else is" {
     for ([_][]const u8{ ".krt", ".kreate", ".KRT" }) |extension| {
         try testing.expectEqual(.script, kind_of(extension));
     }
     try testing.expectEqual(.story_test, kind_of(".krtest"));
-    for ([_][]const u8{ "", ".", "krt", ".ziggy", ".zig" }) |extension| {
+    try testing.expectEqual(.data, kind_of(".ziggy"));
+    try testing.expectEqual(.schema, kind_of(".ziggy-schema"));
+    for ([_][]const u8{ "", ".", "krt", ".po", ".zig" }) |extension| {
         try testing.expectEqual(null, kind_of(extension));
     }
 }
@@ -202,25 +211,21 @@ test "a more exact name comes after the one it starts with, as the last match wi
 }
 
 test "the samples parse without an error in the runtime that fizzy brings" {
-    for (samples.all) |sample| {
-        errdefer std.debug.print("sample {s}\n", .{sample.path});
-        try expect_parses(.script, sample.text);
-    }
     const io = testing.io;
     var folder = try std.Io.Dir.cwd().openDir(io, "../samples", .{ .iterate = true });
     defer folder.close(io);
     var walker = try folder.walk(testing.allocator);
     defer walker.deinit();
-    var count: u32 = 0;
+    var counts: std.EnumArray(Kind, u32) = .initFill(0);
     while (try walker.next(io)) |entry| {
-        if (!std.mem.endsWith(u8, entry.path, ".krtest")) continue;
-        errdefer std.debug.print("story test {s}\n", .{entry.path});
+        const kind = kind_of(std.fs.path.extension(entry.path)) orelse continue;
+        errdefer std.debug.print("file {s}\n", .{entry.path});
         const text = try folder.readFileAlloc(io, entry.path, testing.allocator, .unlimited);
         defer testing.allocator.free(text);
-        try expect_parses(.story_test, text);
-        count += 1;
+        try expect_parses(kind, text);
+        counts.getPtr(kind).* += 1;
     }
-    try testing.expect(count > 0);
+    for (counts.values) |count| try testing.expect(count > 0);
 }
 
 fn expect_parses(kind: Kind, text: []const u8) !void {

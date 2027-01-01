@@ -19,9 +19,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     plugin.module.addImport("tree-sitter-krtest", tests_grammar.module("tree-sitter-krtest"));
-    plugin.module.addImport("samples", b.createModule(.{
-        .root_source_file = b.path("../samples/samples.zig"),
-    }));
+    plugin.module.addImport("ziggy-grammars", ziggy_grammars(b, target, optimize));
     // The icons that fizzy itself has, which its SDK brings along.
     const core = plugin.module.import_table.get("core").?;
     if (core.import_table.get("icons")) |icons| plugin.module.addImport("icons", icons);
@@ -52,6 +50,28 @@ pub fn build(b: *std.Build) void {
         test_step.dependOn(&run.step);
     }
     add_lint(b);
+}
+
+/// The colours of a story's data: copies of Ziggy's two parsers (ziggy/README.md).
+fn ziggy_grammars(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.lang.Optimize,
+) *std.Build.Module {
+    const module = b.createModule(.{
+        .root_source_file = b.path("ziggy/grammars.zig"),
+        .target = target,
+        .optimize = optimize,
+        .pic = true,
+        .link_libc = true,
+    });
+    module.addIncludePath(b.path("ziggy"));
+    module.addCSourceFiles(.{
+        .root = b.path("ziggy"),
+        .files = &.{ "data_parser.c", "schema_parser.c" },
+        .flags = &.{"-std=c11"},
+    });
+    return module;
 }
 
 /// kreate and its language server, behind C's calls (src/service.zig). fizzy only loads plugins
@@ -89,9 +109,11 @@ fn add_lint(b: *std.Build) void {
     }));
     lint.setCwd(b.path("."));
     lint.has_side_effects = true;
-    lint.addArgs(&.{ "src", "plugin.zig", "build.zig" });
+    lint.addArgs(&.{ "src", "ziggy", "plugin.zig", "build.zig" });
     const style = b.step("lint", "Check TigerStyle rules and the format of the Zig sources");
     style.dependOn(&lint.step);
-    const paths = [_]std.Build.LazyPath{ b.path("build.zig"), b.path("plugin.zig"), b.path("src") };
+    const paths = [_]std.Build.LazyPath{
+        b.path("build.zig"), b.path("plugin.zig"), b.path("src"), b.path("ziggy"),
+    };
     style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
 }
