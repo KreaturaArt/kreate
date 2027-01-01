@@ -6,6 +6,19 @@ zig = "0.17.1"
 # user's own.
 FIZZY_PROFILE = "{{config_root}}/.profile"
 
+[tasks.fetch]
+description = "Fetch the packages for a target, more than once where a server fails"
+usage = 'arg "[target]" help="Such as aarch64-macos, or else this machine"'
+# Never with --fetch=all: dvui and others have gigabytes that no build here wants, and once Zig
+# has one of those, it also wants what that one needs.
+run = '''
+for seconds in 0 10 30 60 120; do
+  sleep "$seconds"
+  zig build --fetch -Doptimize=ReleaseFast ${usage_target:+"-Dtarget=$usage_target"} && exit 0
+done
+exit 1
+'''
+
 [tasks.build]
 description = "Build the plugin into zig-out/, and into the profile of `run`"
 run = "zig build -Doptimize=ReleaseFast"
@@ -34,6 +47,18 @@ for system in linux-gnu windows macos; do
 done
 # Each took the place of the one before in the profile: put this machine's own there again.
 zig build -Doptimize=ReleaseFast
+'''
+
+[tasks.sdk]
+description = "Pin another release of fizzy's SDK, as in `mise run sdk 0.2.33`"
+usage = 'arg "<version>" help="The version of the SDK"'
+run = '''
+version="${usage_version?}"
+releases=https://github.com/fizzyedit/fizzy/releases/download
+zig fetch --save=fizzy "$releases/sdk-v$version/fizzy-sdk-v$version.tar.gz" || exit 1
+sed -i.before "s/^\( *\.min_sdk_version = \)\".*\",$/\1\"$version\",/" plugin.zig.zon
+rm plugin.zig.zon.before
+zig run tools/release.zig -- check
 '''
 
 [tasks.fizzy]

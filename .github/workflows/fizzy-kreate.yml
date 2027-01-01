@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "fizzy-kreate/**"
+      - "ICON.png"
       - "tree-sitter-kreate/**"
       - "tree-sitter-krtest/**"
       - "samples/**"
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "fizzy-kreate/**"
+      - "ICON.png"
       - "tree-sitter-kreate/**"
       - "tree-sitter-krtest/**"
       - "samples/**"

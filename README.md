@@ -20,6 +20,9 @@ the game sends events, and kreate answers with lines, options and barks.
   hot reload ([kreate in a Zig game](#kreate-in-a-zig-game)).
 - **A Godot plugin** plays a story in a scene, with a dialog box, a dock for writer and level
   designer, hot reload and exports ([docs/godot.md](docs/godot.md)).
+- **A plugin for [fizzy](https://github.com/fizzyedit/fizzy)**, an editor written in Zig: the story
+  plays beside its script and follows every change, with its events, variables and tests at hand
+  ([fizzy-kreate/](fizzy-kreate/README.md)). It isn't released yet.
 - **Translated from the start:** every text gets an ID of its own, goes to translators as PO,
   XLIFF or CSV, and comes back checked ([docs/translation.md](docs/translation.md)).
 
@@ -59,7 +62,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Translation | Line IDs, catalogs in PO, CSV and XLIFF 2.0, plurals, grammar tables, language packs, card texts with slots, previews, voice lists, and mods with texts of their own |
 | Godot plugin | Built, for Godot 4.7 ([godot-kreate](godot-kreate/README.md)): the director, a dialog box, the editor's dock, a debugger tab and exports, with a demo; tried without a window so far |
 | VS Code extension | Built, with the language server in it as WebAssembly ([editors/vscode](editors/vscode/README.md)); not published yet |
-| fizzy plugin | Begun ([fizzy-kreate](fizzy-kreate/README.md)): colours for scripts |
+| fizzy plugin | Built ([fizzy-kreate](fizzy-kreate/README.md)): the language server, the story played beside its script, its tests and word count; not released, as no fizzy release has its SDK yet |
 
 ## A taste of kreate
 
