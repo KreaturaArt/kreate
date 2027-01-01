@@ -471,8 +471,6 @@ an item reads its own entry (rule 2).
    in a string takes four hex digits (`\u00e9`), and a character above U+FFFF is written as
    JSON writes it, in two halves (`\ud83d\ude00`). kreate refuses a little that Ziggy takes:
    - a union without cases, which no value can have;
-   - a control byte but a tab, or bytes that aren't UTF-8, in a schema's doc comment, as in any
-     comment of a document: translators read it as a note (rule 7);
    - a string whose `\x` escapes make bytes that aren't UTF-8;
    - a string, a list, a struct or a map as a default (rule 4).
 2. The data file is a read-only value. A path steps into it with dot names: into a struct's
@@ -2942,8 +2940,7 @@ reports (§11.4.1), so a story is checked without it too.
    A document's schema is found as Ziggy's server finds it: `X.ziggy-schema` or `.X.ziggy-schema`
    beside `X.ziggy`, else a `.ziggy-schema` in its folder or one above it, at most 8 folders up.
    An open schema counts as it is in the editor, and a change of it checks its open documents
-   again. A schema with a zero byte gets that one error in place of Ziggy's, whose module takes
-   the schema to end there.
+   again.
 7. **Requests.**
 
    | Request | Where | Gives |

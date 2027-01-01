@@ -61,7 +61,6 @@ fn errors_against(
     assert(document.errors.len == 0);
     const text = schema orelse
         return ziggy.schema.validateDefault(arena, document, document_source);
-    if (zero_byte_of(text) != null) return &.{};
     const source = try arena.dupeSentinel(u8, text, 0);
     const ast: ziggy.schema.Ast = try .init(arena, source);
     if (ast.errors.len > 0) return &.{};
@@ -70,7 +69,6 @@ fn errors_against(
 
 /// What is wrong with the schema `text`.
 pub fn check_schema(arena: Allocator, text: []const u8) Allocator.Error![]const Finding {
-    if (zero_byte_of(text)) |found| return arena.dupe(Finding, &.{found});
     const source = try arena.dupeSentinel(u8, text, 0);
     const ast: ziggy.schema.Ast = try .init(arena, source);
     var findings: std.ArrayList(Finding) = .empty;
@@ -96,7 +94,6 @@ pub fn format(arena: Allocator, language: Language, text: []const u8) Allocator.
             ast.render(source, .plain, writer) catch return error.OutOfMemory;
         },
         .schema => {
-            if (zero_byte_of(text) != null) return null;
             const ast: ziggy.schema.Ast = try .init(arena, source);
             if (ast.has_syntax_errors) return null;
             writer.print("{f}", .{ast.fmt(source)}) catch return error.OutOfMemory;
@@ -123,15 +120,4 @@ fn span_of(source: [:0]const u8, location: anytype) Span {
     assert(location.start <= location.end);
     assert(location.end <= source.len);
     return .{ .start = location.start, .end = location.end };
-}
-
-/// The first zero byte of a schema, where Ziggy's module takes it to end: it would find nothing
-/// wrong behind it, and leave that out of the layout. In a document the module finds it itself.
-fn zero_byte_of(schema: []const u8) ?Finding {
-    const at = std.mem.indexOfScalar(u8, schema, 0) orelse return null;
-    assert(at < schema.len);
-    return .{
-        .span = .{ .start = @intCast(at), .end = @intCast(at + 1) },
-        .message = "invalid control byte",
-    };
 }

@@ -1,5 +1,5 @@
 //! `kreate_data`, kreate's own reader of Ziggy, beside Ziggy's module: what the one reads, the
-//! other does, but for the limits that spec §3.6 names and what the pinned Ziggy has wrong.
+//! other does, but for the limits that spec §3.6 names.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -81,23 +81,14 @@ fn read_schema(text: []const u8, diagnostic: *kreate_data.Diagnostic) Verdict {
 /// What `kreate_data` refuses in a schema that Ziggy takes (spec §3.6.1, §3.6.3, §3.6.4).
 const limits_of_kreate = [_][]const u8{
     "a union needs at least one case",
-    "a control byte can't stand here",
-    "not valid UTF-8",
     "kreate takes no ",
     "kreate: ",
     "marker",
 };
 
-/// What the pinned Ziggy takes and its next version doesn't (4c7c0e6): a field after a doc
-/// comment and no `,`, and a last `}` left out after an empty declaration.
-const mistakes_of_ziggy = [_][]const u8{
-    "expected ',' or '}'",
-    "expected a field, a case or '}'",
-};
-
-fn is_known(message: []const u8) bool {
-    for (limits_of_kreate ++ mistakes_of_ziggy) |known| {
-        if (std.mem.find(u8, message, known) != null) return true;
+fn is_limit(message: []const u8) bool {
+    for (limits_of_kreate) |limit| {
+        if (std.mem.find(u8, message, limit) != null) return true;
     }
     return false;
 }
@@ -116,9 +107,7 @@ fn compare(arena: std.mem.Allocator, kind: Kind, text: []const u8) !bool {
         .schema => try ziggy_files.check_schema(arena, text),
     });
     if (ours.takes == theirs.takes) return ours.takes;
-    // Ziggy takes a case without a name, as the value of nothing that a schema can have.
-    if (theirs.takes and std.mem.find(u8, text, ".(") != null) return false;
-    if (theirs.takes and kind == .schema and is_known(ours.message)) return false;
+    if (theirs.takes and kind == .schema and is_limit(ours.message)) return false;
     std.debug.print("{t}: \"{f}\"\n  kreate: {s}\n  Ziggy: {s}\n", .{
         kind,
         std.zig.fmtString(text),

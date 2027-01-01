@@ -122,7 +122,12 @@ const cases = [_]Case{
     .{
         .language = .schema,
         .text = "$ = int\n\x00 struct",
-        .findings = "\x00: invalid control byte\n",
+        .findings = "\x00: unexpected token\n: unexpected token\n",
+    },
+    .{
+        .language = .schema,
+        .text = "$ = A\n/// a\x00b\nstruct A { a: int }",
+        .findings = "\x00: unexpected token\n",
     },
     .{ .language = .schema, .text = "", .findings = ": missing root type expression\n" },
 };
