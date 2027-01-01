@@ -4465,7 +4465,7 @@ issue 1ea392f1-14dd-49ec-9c1c-5b09291611c7 404 7435164063
 issue c0a9de48-7da1-4d1c-b258-da5e526202bd 405 7435164879
  title d82d6a168599c1139840aebacc661487
  body fa50bfdb40613c8aa24682a3298431e1
- state open
+ state closed completed
  labels bug compiler status:review
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
