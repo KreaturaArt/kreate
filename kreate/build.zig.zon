@@ -2,7 +2,7 @@
     .name = .kreate,
     .fingerprint = 0x638562964a252d20,
     .minimum_zig_version = "0.17.1",
-    .version = "0.0.0",
+    .version = "0.1.0",
     .dependencies = .{
         // The differential oracle's (test/oracle.zig, `zig build oracle`, part of `ci`): the
         // tree-sitter grammar beside this package, and the tree-sitter runtime its own tests

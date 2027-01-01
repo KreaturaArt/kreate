@@ -2,7 +2,7 @@
     .name = .kreate,
     .fingerprint = 0x63856296b4d94628,
     .minimum_zig_version = "0.17.1",
-    .version = "0.0.0",
+    .version = "0.1.0",
     .dependencies = .{
         .kreate = .{ .path = "kreate" },
     },

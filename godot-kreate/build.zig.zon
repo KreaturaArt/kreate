@@ -1,6 +1,6 @@
 .{
     .name = .godot_kreate,
-    .version = "0.0.0",
+    .version = "0.1.0",
     .fingerprint = 0x90250e6876baa1b9,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
