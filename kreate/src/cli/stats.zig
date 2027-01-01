@@ -48,75 +48,109 @@ pub fn stats(context: *const Context, arguments: []const []const u8) Status {
     return .ok;
 }
 
-/// What is told, and how.
-const Report = struct {
-    units: *const Units,
+fn write_stats(context: *const Context, path: []const u8, code: ?[]const u8) Error!void {
+    const linking = story.read_and_link(context, path) orelse return error.Reported;
+    const numbers = try count(context, path, &linking, code);
+    const tables = try tables_of(context.arena, &numbers, "");
+    write_tables(context.out, &tables.list, numbers.code) catch {};
+    write_declared(context.out, &tables.declared) catch {};
+    context.out.writeByte('\n') catch {};
+}
+
+/// A story, counted.
+pub const Numbers = struct {
+    units: Units,
+    /// What each unit counts.
     rows: []const Row,
-    /// The language whose translation is told too, or null.
+    /// The language whose translation was counted too, or null.
     code: ?[]const u8,
 };
 
-fn write_stats(context: *const Context, path: []const u8, asked: ?[]const u8) Error!void {
+/// Counts the story at `path`, as `linking` has it, which worked, and what the catalog of the
+/// language `asked` translates of it.
+pub fn count(
+    context: *const Context,
+    path: []const u8,
+    linking: *const kreate.Linking,
+    asked: ?[]const u8,
+) Error!Numbers {
     const arena = context.arena;
-    if (asked) |code| {
-        const texts = try story_texts.open(context, path);
-        defer texts.close(context);
-        if (!std.mem.eql(u8, code, kreate.languages.source_code(texts.units.linked))) {
-            const target = try texts.target(context, code);
-            const before = try texts.read_catalog(context, &target);
-            const all = texts.catalog_texts();
-            const merged = try compiler.catalog.merge(arena, &all, &target, before);
-            // After the header.
-            const entries = merged.entries[1..];
-            return write_report(context, &.{
-                .units = &texts.units,
-                .rows = try story_stats.measure(arena, &texts.units, entries),
-                .code = code,
-            });
-        }
-        return write_source(context, &texts.units);
+    const source_code = kreate.languages.source_code(linking.linked.?);
+    const code = asked orelse source_code;
+    if (std.mem.eql(u8, code, source_code)) {
+        const units = try story_texts.units_of(context, linking);
+        const rows = try story_stats.measure(arena, &units, null);
+        return .{ .units = units, .rows = rows, .code = null };
     }
-    const linking = story.read_and_link(context, path) orelse return error.Reported;
-    return write_source(context, &try story_texts.units_of(context, &linking));
-}
-
-fn write_source(context: *const Context, units: *const Units) Error!void {
-    const rows = try story_stats.measure(context.arena, units, null);
-    return write_report(context, &.{ .units = units, .rows = rows, .code = null });
+    const texts = try story_texts.open_linked(context, path, linking);
+    defer texts.close(context);
+    const target = try texts.target(context, code);
+    const before = try texts.read_catalog(context, &target);
+    const all = texts.catalog_texts();
+    const merged = try compiler.catalog.merge(arena, &all, &target, before);
+    // After the header.
+    const rows = try story_stats.measure(arena, &texts.units, merged.entries[1..]);
+    return .{ .units = texts.units, .rows = rows, .code = code };
 }
 
 /// A table's line: a name, and numbers below its head.
-const Named = struct { name: []const u8, row: Row };
+pub const Named = struct { name: []const u8, row: Row };
 
-fn write_report(context: *const Context, report: *const Report) Error!void {
-    const arena = context.arena;
-    const all = try story_stats.of_folder(arena, report.units, report.rows, "");
+pub const Table = struct {
+    head: []const u8,
+    lines: []const Named,
+};
+
+pub const Tables = struct {
+    /// By what the texts are, the last line all of them; by who speaks; and by folder.
+    list: [3]Table,
+    declared: story_stats.Declared,
+};
+
+/// The numbers of the files in `folder`, "" for the whole story. A line that counts nothing is
+/// left out, but for the sum. The folders are the whole story's.
+pub fn tables_of(
+    arena: std.mem.Allocator,
+    numbers: *const Numbers,
+    folder: []const u8,
+) std.mem.Allocator.Error!Tables {
+    const units = &numbers.units;
+    const all = try story_stats.of_folder(arena, units, numbers.rows, folder);
     var groups: std.ArrayList(Named) = .empty;
     for (std.enums.values(story_stats.Group)) |group| {
-        try groups.append(arena, .{ .name = name_of(group), .row = all.groups.get(group) });
+        try add_line(arena, &groups, name_of(group), &all.groups.get(group));
     }
     try groups.append(arena, .{ .name = "in all", .row = all.all });
     var speakers: std.ArrayList(Named) = .empty;
-    try speakers.append(arena, .{ .name = "nobody", .row = all.narration });
-    const linked = report.units.linked;
-    for (linked.tables.characters, all.characters) |character, row| {
+    try add_line(arena, &speakers, "nobody", &all.narration);
+    const linked = units.linked;
+    for (linked.tables.characters, all.characters) |character, *row| {
+        if (row.source.texts == 0) continue;
         var name: std.Io.Writer.Allocating = .init(arena);
         const path: Path = .of(&linked.tree, character.declaration.to_int());
         path.write(&linked.tree, &name.writer) catch return error.OutOfMemory;
-        try speakers.append(arena, .{ .name = name.written(), .row = row });
+        try add_line(arena, &speakers, name.written(), row);
     }
     var folders: std.ArrayList(Named) = .empty;
-    for (try story_stats.folders(arena, report.units, report.rows)) |folder| {
-        const name = try std.fmt.allocPrint(arena, "{s}/", .{folder.path});
-        try folders.append(arena, .{ .name = name, .row = folder.row });
+    for (try story_stats.folders(arena, units, numbers.rows)) |*found| {
+        const name = try std.fmt.allocPrint(arena, "{s}/", .{found.path});
+        try add_line(arena, &folders, name, &found.row);
     }
-    const tables = [_]Table{
+    return .{ .declared = all.declared, .list = .{
         .{ .head = "texts", .lines = groups.items },
         .{ .head = "lines spoken by", .lines = speakers.items },
         .{ .head = "folders", .lines = folders.items },
-    };
-    write_tables(context.out, &tables, report.code) catch {};
-    write_declared(context.out, &all.declared) catch {};
+    } };
+}
+
+fn add_line(
+    arena: std.mem.Allocator,
+    lines: *std.ArrayList(Named),
+    name: []const u8,
+    row: *const Row,
+) std.mem.Allocator.Error!void {
+    assert(name.len > 0);
+    if (row.source.texts > 0) try lines.append(arena, .{ .name = name, .row = row.* });
 }
 
 fn name_of(group: story_stats.Group) []const u8 {
@@ -130,17 +164,6 @@ fn name_of(group: story_stats.Group) []const u8 {
     };
 }
 
-const Table = struct {
-    head: []const u8,
-    lines: []const Named,
-
-    fn has_lines(table: *const Table) bool {
-        return for (table.lines) |*line| {
-            if (line.row.source.texts > 0) break true;
-        } else false;
-    }
-};
-
 const name_gap = 2;
 
 fn write_tables(writer: *Writer, tables: []const Table, code: ?[]const u8) Writer.Error!void {
@@ -149,17 +172,15 @@ fn write_tables(writer: *Writer, tables: []const Table, code: ?[]const u8) Write
         width = @max(width, width_of(table.head));
         for (table.lines) |*line| width = @max(width, width_of(line.name));
     }
-    for (tables, 0..) |*table, index| {
-        if (!table.has_lines() and index > 0) continue;
+    for (tables) |*table| {
+        if (table.lines.len == 0) continue;
         try write_name(writer, table.head, width + name_gap);
         try writer.print("{s:>7}{s:>9}{s:>12}", .{ "number", "words", "characters" });
         if (code) |language| {
             try writer.print("   in {s:<5}{s:>10}{s:>12}", .{ language, "words", "characters" });
         }
         try writer.writeByte('\n');
-        for (table.lines, 0..) |*line, place| {
-            const is_total = index == 0 and place + 1 == table.lines.len;
-            if (line.row.source.texts == 0 and !is_total) continue;
+        for (table.lines) |*line| {
             try write_name(writer, line.name, width + name_gap);
             try write_row(writer, &line.row, code != null);
         }
@@ -190,12 +211,11 @@ fn write_name(writer: *Writer, name: []const u8, width: u32) Writer.Error!void {
 }
 
 /// `5 areas, 20 cues, 41 options, 1 function, 0 routines, 12 variables`.
-fn write_declared(writer: *Writer, declared: *const story_stats.Declared) Writer.Error!void {
+pub fn write_declared(writer: *Writer, declared: *const story_stats.Declared) Writer.Error!void {
     inline for (comptime std.meta.fieldNames(story_stats.Declared), 0..) |name, index| {
-        const count = @field(declared, name);
+        const number = @field(declared, name);
         // Each name is a plural.
-        const word = if (count == 1) name[0 .. name.len - 1] else name;
-        try writer.print("{s}{d} {s}", .{ if (index == 0) "" else ", ", count, word });
+        const word = if (number == 1) name[0 .. name.len - 1] else name;
+        try writer.print("{s}{d} {s}", .{ if (index == 0) "" else ", ", number, word });
     }
-    try writer.writeByte('\n');
 }

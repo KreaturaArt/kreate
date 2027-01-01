@@ -221,7 +221,18 @@ fn report_unread(
 pub fn open(context: *const Context, path: []const u8) Error!Texts {
     assert(path.len > 0);
     const linking = story.read_and_link(context, path) orelse return error.Reported;
-    const units = try units_of(context, &linking);
+    return open_linked(context, path, &linking);
+}
+
+/// The texts of the story at `path` as `linking` has it, which worked. What the languages have
+/// is read from the disk.
+pub fn open_linked(
+    context: *const Context,
+    path: []const u8,
+    linking: *const kreate.Linking,
+) Error!Texts {
+    assert(path.len > 0 and !linking.failed());
+    const units = try units_of(context, linking);
     const source = linking.imported.listing.lock orelse
         return report(context, "the story's texts have no line IDs: run 'kreate lines'", .{});
     const lock = read_lock(context, source) catch |failure| switch (failure) {
@@ -249,7 +260,7 @@ pub fn open(context: *const Context, path: []const u8) Error!Texts {
         .grammar = grammar,
         .folder = opened.folder,
         .files = linking.imported.listing.files,
-        .linking = linking,
+        .linking = linking.*,
         .units = units,
         .lock = lock,
         .lock_source = source,

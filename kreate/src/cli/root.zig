@@ -42,6 +42,8 @@ pub const voice = voice_module.voice;
 pub const stats = stats_module.stats;
 /// The language packs of a story on the disk, for a player in an editor.
 pub const PackShelf = @import("pack_shelf.zig").Shelf;
+/// What `kreate stats` tells.
+pub const story_numbers = stats_module;
 /// What runs the story tests of one.
 pub const TestCover = @import("test_cover.zig").Cover;
 pub const TestBench = @import("test_bench.zig").Bench;
