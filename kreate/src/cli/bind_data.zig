@@ -127,8 +127,7 @@ fn write_declarations(binding: *Binding, file: File) Binding.Error!void {
     // Whether the container that is open holds nothing yet.
     var empty = true;
     for (schema.declarations, 0..) |declaration, index| {
-        const is_enum = declaration.marker.kind == .@"enum";
-        if (is_enum and declaration.kind == .@"union") continue;
+        if (is_in_story_enum(schema, @intCast(index))) continue;
         for (0..limits.parser_nesting_max + 1) |_| {
             const top = open.top() orelse break;
             if (top.* == declaration.parent) break;
@@ -155,6 +154,20 @@ fn write_declarations(binding: *Binding, file: File) Binding.Error!void {
         try write_indent(writer, open.count);
         try writer.writeAll("};\n");
     }
+}
+
+/// Whether the declaration is a union marked `kreate: enum`, or stands in one, where nothing
+/// else can name it: a data file's marked union carries no values.
+fn is_in_story_enum(schema: *const Schema, index: u32) bool {
+    assert(index < schema.declarations.len);
+    var at = index;
+    for (0..limits.parser_nesting_max + 1) |_| {
+        const declaration = schema.declarations[at];
+        if (declaration.kind == .@"union" and declaration.marker.kind == .@"enum") return true;
+        at = declaration.parent;
+        if (at == none) return false;
+    }
+    unreachable;
 }
 
 /// The indentation of a declaration nested in `depth` others.

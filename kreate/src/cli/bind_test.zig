@@ -439,6 +439,61 @@ test "§3.6.4: a field's default is the Zig field's, but for a case with a value
     }
 }
 
+test "§11.3.4: what a union declares stands in it, and a story's enum declares nothing" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const io = testing.io;
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const folder = temporary.dir;
+    try folder.createDirPath(io, "tale");
+    const story = "area a\ncue c\n    | Hello.\nend cue\nend area\n";
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
+    const deal_schema =
+        \\$ = Deal
+        \\struct Deal {
+        \\    reward: Reward,
+        \\    mood: Mood,
+        \\    union Reward {
+        \\        nothing,
+        \\        gold: Purse,
+        \\        struct Purse { coins: int }
+        \\    }
+        \\    /// kreate: enum
+        \\    union Mood {
+        \\        glad,
+        \\        struct Unused { n: int }
+        \\    }
+        \\}
+        \\
+    ;
+    try folder.writeFile(io, .{ .sub_path = "tale/deal.ziggy-schema", .data = deal_schema });
+    const data = ".reward = .gold(.{ .coins = 3 }),\n.mood = .glad,\n";
+    try folder.writeFile(io, .{ .sub_path = "tale/deal.ziggy", .data = data });
+    const printed = run(arena, folder, &.{ "bind", "--zig", "tale" });
+    try testing.expectEqualStrings("", printed.err);
+    const nested =
+        \\        pub const Deal = struct {
+        \\            reward: story.data.deal.Deal.Reward,
+        \\            mood: story.Mood,
+        \\
+        \\            pub const Reward = union(enum) {
+        \\                nothing,
+        \\                gold: story.data.deal.Deal.Reward.Purse,
+        \\
+        \\                pub const Purse = struct {
+        \\                    coins: i32,
+        \\                };
+        \\            };
+        \\        };
+        \\
+    ;
+    errdefer std.debug.print("{s}\n", .{printed.out});
+    try testing.expect(std.mem.indexOf(u8, printed.out, nested) != null);
+    try testing.expect(std.mem.indexOf(u8, printed.out, "Unused") == null);
+}
+
 test "kreate bind refuses what Zig can't name or type, each at its place" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

@@ -403,9 +403,6 @@ const Parser = struct {
                 _ = parser.stack.pop();
             },
             .keyword_struct, .keyword_union => {
-                if (parser.buffers.declarations[declaration].kind != .@"struct") {
-                    return parser.fail(docs.next.start, "only a struct holds declarations", .{});
-                }
                 top.fields_done = true;
                 try parser.open_declaration(docs, declaration);
             },
@@ -701,6 +698,12 @@ test "schema errors carry the place" {
         .{ "$ = A struct A { b: ?A }", "" },
         .{ "$ = U union U { }", "a union needs at least one case" },
         .{ "$ = A struct A { struct B { c: int } b: B }", "fields must come before declarations" },
+        .{ "$ = U union U { a: S, b, struct S { n: int } }", "" },
+        .{
+            "$ = A struct A { a: S, u: U, union U { b, struct S { n: int } } }",
+            "undeclared identifier 'S'",
+        },
+        .{ "$ = U union U { a, struct S { n: int } b }", "fields must come before declarations" },
         .{ "$ = ? int", "'?' must touch its type" },
         .{ "$ = ?any", "" },
         .{ "$ = A struct A { /// kreate: item CardKind\n n: ?any }", "" },
