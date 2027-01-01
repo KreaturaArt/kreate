@@ -1,9 +1,12 @@
 //! The tokens of a Ziggy 0.3.0 schema: `$`, punctuation, the type sigils `[]` and `{:}`, a
 //! `?` that must touch the type after it, keywords, identifiers and `///` doc comment lines.
-//! A plain `//` comment is not Ziggy schema syntax, so it is `invalid`, as in stock ziggy.
+//! A plain `//` comment is not Ziggy schema syntax, so it is `invalid`, as in stock ziggy. A
+//! doc comment is UTF-8 without control bytes, as a document's comments are (spec §3.6.1):
+//! translators read it as a note.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const file_bytes = @import("file_bytes.zig");
 
 pub const Tag = enum(u8) {
     root,
@@ -41,6 +44,8 @@ pub const Token = struct {
 pub const Tokenizer = struct {
     source: []const u8,
     index: u32 = 0,
+    /// The first byte so far that no file may hold, and why.
+    fault: ?file_bytes.Fault = null,
 
     pub fn init(source: []const u8) Tokenizer {
         assert(source.len <= std.math.maxInt(u32));
@@ -79,8 +84,18 @@ pub const Tokenizer = struct {
             '[' => return tokenizer.scan_after("]", .slice, .invalid),
             '/' => return tokenizer.scan_doc_comment(),
             'a'...'z', 'A'...'Z', '_' => return tokenizer.scan_word(),
-            else => return .invalid,
+            else => {
+                if (file_bytes.is_control(first)) {
+                    tokenizer.record(.{ .start = tokenizer.index - 1, .kind = .control_byte });
+                }
+                return .invalid;
+            },
         }
+    }
+
+    fn record(tokenizer: *Tokenizer, fault: file_bytes.Fault) void {
+        assert(fault.start < tokenizer.source.len);
+        if (tokenizer.fault == null) tokenizer.fault = fault;
     }
 
     /// `matched` if the bytes after the first one are `rest`, else `otherwise`.
@@ -94,10 +109,14 @@ pub const Tokenizer = struct {
 
     fn scan_doc_comment(tokenizer: *Tokenizer) Tag {
         if (tokenizer.peek_byte(0) != '/' or tokenizer.peek_byte(1) != '/') return .invalid;
-        while (tokenizer.index < tokenizer.source.len and
-            tokenizer.source[tokenizer.index] != '\n') : (tokenizer.index += 1)
-        {}
-        return .doc_comment;
+        const start = tokenizer.index;
+        const source = tokenizer.source;
+        const newline = std.mem.findScalarPos(u8, source, start, '\n');
+        tokenizer.index = @intCast(newline orelse source.len);
+        const fault = file_bytes.find_fault(source, start, tokenizer.index) orelse
+            return .doc_comment;
+        tokenizer.record(fault);
+        return .invalid;
     }
 
     fn scan_word(tokenizer: *Tokenizer) Tag {
@@ -136,4 +155,21 @@ test "schema tokens" {
     var tokenizer: Tokenizer = .init(source);
     for (expected) |tag| try std.testing.expectEqual(tag, tokenizer.next().tag);
     try std.testing.expectEqual(Tag.end_of_file, tokenizer.next().tag);
+}
+
+test "bytes no doc comment may hold" {
+    const cases = [_]struct { []const u8, ?file_bytes.Fault }{
+        .{ "/// a\tb \xc3\xa9\r\n", null },
+        .{ "/// a\x00\n", .{ .start = 5, .kind = .control_byte } },
+        .{ "/// a\rb\n", .{ .start = 5, .kind = .control_byte } },
+        .{ "/// \xc3\n", .{ .start = 4, .kind = .not_utf8 } },
+        .{ "\x00", .{ .start = 0, .kind = .control_byte } },
+    };
+    for (cases) |case| {
+        var tokenizer: Tokenizer = .init(case[0]);
+        const expected: Tag = if (case[1] == null) .doc_comment else .invalid;
+        try std.testing.expectEqual(expected, tokenizer.next().tag);
+        try std.testing.expectEqual(case[1], tokenizer.fault);
+        try std.testing.expectEqual(Tag.end_of_file, tokenizer.next().tag);
+    }
 }

@@ -569,6 +569,12 @@ const Parser = struct {
         comptime format: []const u8,
         arguments: anytype,
     ) error{SchemaInvalid} {
+        // A byte that no file may hold says more than what was expected in its place.
+        if (parser.tokenizer.fault) |fault| {
+            const message = .{fault.message()};
+            parser.diagnostic.set(parser.path, parser.source, fault.start, "{s}", message);
+            return error.SchemaInvalid;
+        }
         parser.diagnostic.set(parser.path, parser.source, offset, format, arguments);
         return error.SchemaInvalid;
     }
@@ -772,6 +778,9 @@ test "schema errors carry the place" {
             "only 'kreate: range' stands on a union's case",
         },
         .{ "$ = A // no\nstruct A { a: int }", "expected 'struct' or 'union'" },
+        .{ "$ = A struct A { /// x\x00\n a: int }", "a control byte can't stand here" },
+        .{ "$ = A struct A { a: int, /// \xc3\n b: int }", "not valid UTF-8" },
+        .{ "$ = A struct A { a: int = \x01 }", "a control byte can't stand here" },
     };
     for (cases) |case| {
         const result = parse_test(case[0], &buffers, &diagnostic);
