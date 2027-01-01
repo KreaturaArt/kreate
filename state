@@ -4400,7 +4400,7 @@ issue d609ed93-1d3b-44ef-b7a4-461de801cc02 397 7435159578
 issue 93e5ccab-97f3-462f-9059-2649a2736847 398 7435160233
  title cc4b352510b06aa66c8c79cbb19a6a93
  body d839463b2e7e0e0b2f7deb562fc7db60
- state open
+ state closed completed
  labels compiler status:backlog
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
