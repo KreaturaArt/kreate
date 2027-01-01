@@ -72,9 +72,12 @@ zig build && zig-out/bin/release .. check
 '''
 
 [tasks.fizzy]
-description = "Fetch and build the fizzy that the SDK is from, into .fizzy/ (takes many minutes)"
+description = "Fetch and build the fizzy that the SDK is from, into .fizzy/ once (many minutes)"
 run = '''
 version=$(sed -n 's/^ *\.min_sdk_version = "\(.*\)",$/\1/p' plugin.zig.zon)
+# Once built, the fizzy of a version stays as it is: `run` depends on this, and skips it here.
+test -n "${FIZZY:-}" && exit 0
+ls .fizzy/"$version"/zig-out/*/fizzy > /dev/null 2>&1 && exit 0
 test -d ".fizzy/$version" ||
   git clone --depth 1 --branch "sdk-v$version" https://github.com/fizzyedit/fizzy.git \
     ".fizzy/$version"
@@ -88,7 +91,7 @@ export ZIG_LOCAL_PKG_DIR=zig-pkg
 
 [tasks.run]
 description = "Open a sample story in the fizzy that `fizzy` built, with a profile of its own"
-depends = ["build"]
+depends = ["build", "fizzy"]
 run = '''
 version=$(sed -n 's/^ *\.min_sdk_version = "\(.*\)",$/\1/p' plugin.zig.zon)
 # fizzy asks before it runs a plugin that it finds; this is the answer.
@@ -96,7 +99,7 @@ test -f "$FIZZY_PROFILE/settings.zon" ||
   echo '.{ .plugins = .{ .kreate = .{ .enabled = true } } }' > "$FIZZY_PROFILE/settings.zon"
 fizzy="${FIZZY:-$(ls .fizzy/"$version"/zig-out/*/fizzy 2> /dev/null || :)}"
 test -n "$fizzy" || {
-  echo "No fizzy of SDK $version: run \`mise //fizzy-kreate:fizzy\` first, or set FIZZY." >&2
+  echo "The fizzy task left no .fizzy/$version/zig-out/*/fizzy." >&2
   exit 1
 }
 "$fizzy" --profile "$FIZZY_PROFILE" ../samples/story

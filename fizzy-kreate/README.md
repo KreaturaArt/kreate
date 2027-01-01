@@ -125,13 +125,14 @@ fizzy loads only plugins that were made with its own plugin SDK. This one is mad
 of which there is no fizzy release yet: the newest one, 0.1.7, has an older SDK and doesn't load it.
 Until there is one, take a fizzy built from source.
 
-[mise](https://mise.jdx.dev) installs Zig 0.17.1. The first command builds fizzy, which takes many
-minutes, and only once:
+[mise](https://mise.jdx.dev) installs Zig 0.17.1. The first run also fetches fizzy into
+`fizzy-kreate/.fizzy` and builds it, which takes many minutes, and only once:
 
 ```sh
-mise //fizzy-kreate:fizzy   # fetches fizzy into fizzy-kreate/.fizzy, and builds it
 mise //fizzy-kreate:run     # builds the plugin, and opens a sample story with it
 ```
+
+With `FIZZY` set to a fizzy of your own, it opens that one and builds none.
 
 That fizzy keeps its settings and plugins in `fizzy-kreate/.profile`, away from those of a fizzy
 you use otherwise. To put the plugin into that one, run `zig build -Doptimize=ReleaseFast` here
