@@ -12,19 +12,31 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const plugin = fizzy.plugin.create(b, .{ .target = target, .optimize = optimize });
+    const service = add_service(b, target, .safe);
+    // An app takes over what the plugin imports and nothing else of it, so the service's object
+    // comes with a module, which has no code itself.
+    const service_object = b.createModule(.{
+        .root_source_file = b.addWriteFiles().add("service_object.zig", ""),
+        .target = target,
+        .optimize = optimize,
+    });
+    service_object.addObject(b.addObject(.{ .name = "service", .root_module = service }));
     const grammar = b.dependency("tree_sitter_kreate", .{ .target = target, .optimize = optimize });
-    plugin.module.addImport("tree-sitter-kreate", grammar.module("tree-sitter-kreate"));
     const tests_grammar = b.dependency("tree_sitter_krtest", .{
         .target = target,
         .optimize = optimize,
     });
-    plugin.module.addImport("tree-sitter-krtest", tests_grammar.module("tree-sitter-krtest"));
-    plugin.module.addImport("ziggy-grammars", ziggy_grammars(b, target, optimize));
-    // The icons that fizzy itself has, which its SDK brings along.
+    const ziggy = ziggy_grammars(b, target, optimize);
+    // The library for fizzy, and the module "plugin" for an app that links it in (kreate-app/).
+    for ([_]*std.Build.Module{ plugin.module, plugin.static }) |module| {
+        module.addImport("tree-sitter-kreate", grammar.module("tree-sitter-kreate"));
+        module.addImport("tree-sitter-krtest", tests_grammar.module("tree-sitter-krtest"));
+        module.addImport("ziggy-grammars", ziggy);
+        module.addImport("service-object", service_object);
+    }
+    // The icons that fizzy itself has, which its SDK brings along. An app adds its own.
     const core = plugin.module.import_table.get("core").?;
     if (core.import_table.get("icons")) |icons| plugin.module.addImport("icons", icons);
-    const service = add_service(b, target, .safe);
-    plugin.module.addObject(b.addObject(.{ .name = "service", .root_module = service }));
     fizzy.plugin.install(b, plugin.lib, .{});
 
     const filters = b.option(

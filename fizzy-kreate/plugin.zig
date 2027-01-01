@@ -13,6 +13,9 @@ const settings = @import("src/settings.zig");
 /// The plugin's identity from plugin.zig.zon. The SDK's own root of the library reads it here.
 pub const plugin_options = @import("fizzy_plugin_options");
 
+/// What an app that has the plugin linked in asks for (kreate-app/).
+pub const plugin_id = plugin_options.id;
+
 /// What fizzy calls with the plugin's state, which has nothing in it: language.zig keeps its own.
 var state: u8 = 0;
 
