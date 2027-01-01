@@ -4075,7 +4075,7 @@ issue 11772ee0-0476-40f2-a4e2-86d299cb32a6 374 7428448871
 issue 1142e1a1-67f7-42b3-b517-6d36d5c9d7aa 375 7428449223
  title ebcb6f8b5bca01e7a46aae746116d061
  body 2658563935f6bd4c08c6099a264a295e
- state open
+ state closed completed
  labels runtime status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
