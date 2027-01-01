@@ -1,6 +1,7 @@
 //! What a story's tests leave out (spec §11.2.6): `kreate test --cover` names each option that
 //! no test picks and each cue that none plays, in the order of the files, each with its place.
-//! A mistake in one of them passes every test.
+//! A mistake in one of them passes every test. An editor keeps what each test reached apart, so
+//! that one that runs again counts anew.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -14,7 +15,7 @@ const Story = kreate.Story;
 const Writer = std.Io.Writer;
 
 /// A cue or an option of the story, by its record.
-const Entry = struct {
+pub const Entry = struct {
     place: Place,
     what: union(enum) { cue: u32, option: u32 },
 
@@ -27,7 +28,9 @@ const Entry = struct {
 
 pub const Cover = struct {
     linked: *const Linked,
-    /// Whether a test played each cue, in a step or as a bark, and took each option, by record.
+    /// Whether a test played each cue, in a step or as a bark, and took each option, by record:
+    /// the cues, then the options.
+    reached: []bool,
     cues: []bool,
     options: []bool,
     /// Each option's cue: the one that offers it, or whose `ask` does.
@@ -39,17 +42,28 @@ pub const Cover = struct {
         arena: std.mem.Allocator,
         linked: *const Linked,
     ) error{OutOfMemory}!Cover {
-        const cues = try arena.alloc(bool, linked.tables.cues.len);
-        const options = try arena.alloc(bool, linked.tables.options.len);
-        @memset(cues, false);
-        @memset(options, false);
+        const cues_count = linked.tables.cues.len;
+        const reached = try arena.alloc(bool, cues_count + linked.tables.options.len);
+        @memset(reached, false);
         return .{
             .linked = linked,
-            .cues = cues,
-            .options = options,
+            .reached = reached,
+            .cues = reached[0..cues_count],
+            .options = reached[cues_count..],
             .option_cues = (try find_owners(arena, linked)).option_cues,
-            .entries = try arena.alloc(Entry, cues.len + options.len),
+            .entries = try arena.alloc(Entry, reached.len),
         };
+    }
+
+    /// Forgets what was reached.
+    pub fn clear(cover: *Cover) void {
+        @memset(cover.reached, false);
+    }
+
+    /// Adds what tests of the same linked story reached, a copy of `reached`.
+    pub fn add(cover: *Cover, reached: []const bool) void {
+        assert(reached.len == cover.reached.len);
+        for (cover.reached, reached) |*all, one| all.* = all.* or one;
     }
 
     /// Hears what `story`, one test's, plays from now on.
@@ -75,13 +89,7 @@ pub const Cover = struct {
         for (entries) |entry| {
             const path = cover.linked.files[entry.place.file].path;
             try writer.print("{s}:{d}:{d}: ", .{ path, entry.place.line, entry.place.column });
-            switch (entry.what) {
-                .cue => |cue| {
-                    try writer.writeAll("no test plays ");
-                    try cover.write_cue(cue, writer);
-                },
-                .option => |option| try cover.write_option(option, writer),
-            }
+            try cover.write_entry(&entry, writer);
             try writer.writeAll("\n");
         }
         if (entries.len == 0) {
@@ -89,16 +97,35 @@ pub const Cover = struct {
             return true;
         }
         try writer.print("kreate: the tests leave out {d} of {d} cues and {d} of {d} options\n", .{
-            std.mem.countScalar(bool, cover.cues, false),
+            count_missing(cover.cues),
             cover.cues.len,
-            std.mem.countScalar(bool, cover.options, false),
+            count_missing(cover.options),
             cover.options.len,
         });
         return false;
     }
 
-    /// The cues and options that no test reached, by their places.
-    fn missing(cover: *Cover) []const Entry {
+    pub fn count_missing(reached: []const bool) u32 {
+        return @intCast(std.mem.countScalar(bool, reached, false));
+    }
+
+    /// Writes what an entry is, without its place: `no test plays fair.stall`.
+    pub fn write_entry(
+        cover: *const Cover,
+        entry: *const Entry,
+        writer: *Writer,
+    ) Writer.Error!void {
+        switch (entry.what) {
+            .cue => |cue| {
+                try writer.writeAll("no test plays ");
+                try cover.write_cue(cue, writer);
+            },
+            .option => |option| try cover.write_option(option, writer),
+        }
+    }
+
+    /// The cues and options that no test reached, by their places. They hold until the next ones.
+    pub fn missing(cover: *Cover) []const Entry {
         const table: kreate.cue_table.Table = .{ .linked = cover.linked };
         const tables = &cover.linked.tables;
         var count: u32 = 0;
