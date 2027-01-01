@@ -3,8 +3,6 @@ cmake = "3.31.12"
 python = "3.13.7"
 tree-sitter = "0.27.2"
 zig = "0.17.1"
-# Ziggy checks the samples' data files (check-data).
-"github:kristoff-it/ziggy" = "0.3.0"
 
 [env]
 # grammar.js runs in the CLI's own QuickJS: no Node.js needed.
@@ -47,10 +45,11 @@ exit $status
 '''
 
 [tasks.check-data]
-description = "Check every Ziggy file of ../samples and ../design/schemas with stock ziggy"
+description = "Check every Ziggy file of ../samples and ../design/schemas with kreate's ziggy"
 run = '''
-# mise's ziggy, not one that comes first on a developer's PATH.
-ziggy=$(mise which ziggy)
+# The ziggy that ../kreate/build.zig.zon pins, KreaturaArt's fork, not one that comes first on
+# a developer's PATH (scripts/ziggy.sh).
+ziggy=$(scripts/ziggy.sh)
 empty=$(mktemp)
 status=0
 cd ..

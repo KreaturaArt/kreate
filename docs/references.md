@@ -94,7 +94,9 @@ of Ziggy, which is MIT licensed.
   what stock Ziggy accepts and refuse what it refuses, so this source is the reference for every
   grammar and schema rule. For example, stock Ziggy rejects a plain `//` comment in a schema and
   accepts a nested type that nothing uses.
-- The `ziggy` binary that tree-sitter-kreate's `check-data` runs is this version.
+- The `ziggy` binary that tree-sitter-kreate's `check-data` runs is KreaturaArt's fork of it,
+  built from the commit kreate/build.zig.zon pins (`scripts/ziggy.sh`, spec decision 85): this
+  version with the changes kreate proposed upstream that the fork's main has merged.
 - kreate's language server has this version's module in it (§11.5.6), for the errors and the
   layout of Ziggy files. A failed check in the module would end the server, so it keeps from it the
   three inputs that a fuzz test found to fail one (`kreate/src/lsp/ziggy_files.zig`). `ziggy lsp`

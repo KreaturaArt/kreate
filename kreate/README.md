@@ -125,8 +125,9 @@ fn load_cards(document: []const u8, schema: []const u8) !CardsFile {
 
 On an error, `diagnostic` holds the file, line, column and message. The rules:
 
-- **The schema is checked as stock Ziggy 0.3.0 checks it,** and kreate's markers are checked
-  too (§3.6.3).
+- **The schema is checked as Ziggy checks it,** the fork that kreate pins (v0.3.0 with `?any`
+  and doc comments on every top-level declaration, spec decision 85), and kreate's markers are
+  checked too (§3.6.3).
 - **The document is checked against the schema,** then against kreate's value rules (§3.6.4):
   an `int` is a 32-bit whole number, `bytes` at most 1024 bytes, `kreate: text N` at most N code
   points.

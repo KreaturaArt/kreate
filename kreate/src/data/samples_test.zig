@@ -1,7 +1,7 @@
 //! Every `.ziggy` and `.ziggy-schema` file under the repository's samples/ and design/schemas/
 //! reads with
-//! kreate_data, as stock ziggy reads them (tree-sitter-kreate's check-data runs `ziggy check`
-//! on the same files). The test runs from the package folder.
+//! kreate_data, as the ziggy kreate pins reads them (tree-sitter-kreate's check-data runs its
+//! `ziggy check` on the same files). The test runs from the package folder.
 
 const std = @import("std");
 const assert = std.debug.assert;
