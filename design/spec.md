@@ -465,6 +465,16 @@ an item reads its own entry (rule 2).
    stand beside it. `NAME` must be an identifier and not a keyword. It is a name of the folder's
    scope (§3.2), so it can't clash with another name there. No line names the file (goals
    §6.1).
+
+   Both are read as `ziggy check` reads them, of the version that kreate pins (§20 entry 85). An
+   empty document, or one with only comments, is a struct whose fields are all left out. A `\u`
+   in a string takes four hex digits (`\u00e9`), and a character above U+FFFF is written as
+   JSON writes it, in two halves (`\ud83d\ude00`). kreate refuses a little that Ziggy takes:
+   - a union without cases, which no value can have;
+   - a control byte but a tab, or bytes that aren't UTF-8, in a schema's doc comment, as in any
+     comment of a document: translators read it as a note (rule 7);
+   - a string whose `\x` escapes make bytes that aren't UTF-8;
+   - a string, a list, a struct or a map as a default (rule 4).
 2. The data file is a read-only value. A path steps into it with dot names: into a struct's
    field, or a map's entry whose key is an identifier (`cards.moth.power`). `@field(value,
    key, …)` steps by keys worked out at run time, one step per key: an item (by its name), a
@@ -622,9 +632,9 @@ an item reads its own entry (rule 2).
    ```
 
    **Event data.** In an enum schema, a case of a marked union may carry a struct declared
-   in the root struct. The case is still an item, written `.card_sacrificed`; the struct's
-   fields are the **settings** an event sent with that item carries (§8.7.7), typed by the
-   schema and its markers. So the data of each moment is declared once, beside the moment:
+   in the root struct or in the union. The case is still an item, written `.card_sacrificed`;
+   the struct's fields are the **settings** an event sent with that item carries (§8.7.7), typed by
+   the schema and its markers. So the data of each moment is declared once, beside the moment:
    the linker checks every send and every answering area against it, and the Zig bindings
    type the core's `happen` with it (§11.3.3).
 

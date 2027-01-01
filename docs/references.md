@@ -93,7 +93,8 @@ of Ziggy, which is MIT licensed.
 - `kreate_data` is kreate's own reader for the same format (spec §3.6, §11.3.4). It has to accept
   what stock Ziggy accepts and refuse what it refuses, so this source is the reference for every
   grammar and schema rule. For example, stock Ziggy rejects a plain `//` comment in a schema and
-  accepts a nested type that nothing uses.
+  accepts a nested type that nothing uses. A test gives both readers the same mangled files
+  (`kreate/src/lsp/ziggy_readers_test.zig`); where they may differ is in the spec (§3.6.1).
 - The `ziggy` binary that tree-sitter-kreate's `check-data` runs is KreaturaArt's fork of it,
   built from the commit kreate/build.zig.zon pins (`scripts/ziggy.sh`, spec decision 85): this
   version with the changes kreate proposed upstream that the fork's main has merged.
