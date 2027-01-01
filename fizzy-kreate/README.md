@@ -175,7 +175,8 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
   `src/service/events.zig` finds what can be played, for the list of `src/story_events.zig` too.
 - `src/menu.zig` draws the menu *Kreate*, `src/snippets.zig` has what it inserts, and
   `src/own_snippets.zig` the rows of a story's own. `src/new_files.zig` asks
-  `src/service/maker.zig` for new files, and `src/help_topics.zig` knows which heading of the spec a place in a script is about.
+  `src/service/maker.zig` for new files, and `src/help_topics.zig` knows which heading of the
+  spec a place in a script is about.
 - `src/story_numbers.zig` shows what `src/service/census.zig` counts.
 
 `zig build test -Dquick` runs only the tests of kreate's side, without its safe build, in seconds.
