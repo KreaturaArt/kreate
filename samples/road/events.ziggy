@@ -5,4 +5,3 @@
     "card_reader": .{ .area = "trail.card_reader", .kind = .event, .weight = 1 },
     "campfire": .{ .area = "trail.campfire", .kind = .rest, .weight = 1 },
 }
-

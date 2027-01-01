@@ -3,4 +3,3 @@
 .start = "morrow_greets",
 .languages = ["en", "de"],
 .option_length_max = 48,
-

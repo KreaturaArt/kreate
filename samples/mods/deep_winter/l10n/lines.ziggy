@@ -4,6 +4,5 @@
     .{ .id = "ZRWV4", .owner = "relics.lantern_glass", .place = 2, .fingerprint = "9824b58d", .state = .ok, .older = [], .moved_from = null },
     .{ .id = "9064K", .owner = "relics.salt_charm", .place = 1, .fingerprint = "48acc8ad", .state = .ok, .older = [], .moved_from = null },
 ],
-.declarations = [
-],
+.declarations = [],
 .sources = [],

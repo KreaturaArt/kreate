@@ -3,4 +3,3 @@
 .stairs = .{ .name = "stairwell" },
 .lamp_room = .{ .name = "lamp room" },
 .gallery = .{ .name = "gallery" },
-

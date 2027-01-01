@@ -5,4 +5,3 @@
     "wager_pit": .{ .area = "shallows.wager_pit", .flight = 1, .weight = 1 },
     "bell_room": .{ .area = "depths.bell_room", .flight = 2, .weight = 2 },
 }
-

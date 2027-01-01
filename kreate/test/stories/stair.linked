@@ -1,4 +1,4 @@
-sizes: variables 6, areas 8, cues 8, options 14, streams 8, data bytes 2770
+sizes: variables 6, areas 8, cues 8, options 14, streams 8, data bytes 2768
 data files 2
   0 "events" schema types 5, document nodes 33
   1 "relics" schema types 9, document nodes 41

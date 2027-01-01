@@ -1,4 +1,4 @@
-sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 3547
+sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 3546
 data files 2
   0 "cards" schema types 14, document nodes 79
   1 "grammar" schema types 6, document nodes 17

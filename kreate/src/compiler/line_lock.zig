@@ -427,10 +427,12 @@ pub fn write(lock: *const Lock, writer: *Writer) Writer.Error!void {
     try writer.writeAll(
         \\// The story's line IDs (spec §10.2), written by `kreate lines`: never edit them.
         \\.lines = [
-        \\
     );
+    // An empty list is `[]`, as `ziggy fmt` has it.
+    if (lock.lines.len > 0) try writer.writeByte('\n');
     for (lock.lines) |*line| try write_line(line, writer);
-    try writer.writeAll("],\n.declarations = [\n");
+    try writer.writeAll("],\n.declarations = [");
+    if (lock.declarations.len > 0) try writer.writeByte('\n');
     for (lock.declarations) |*declaration| {
         try writer.print("    .{{ .id = \"{s}\", .path = ", .{declaration.id.text()});
         try write_string(declaration.path, writer);
@@ -438,8 +440,8 @@ pub fn write(lock: *const Lock, writer: *Writer) Writer.Error!void {
         try write_string(declaration.handle, writer);
         try writer.print(", .state = .{t} }},\n", .{declaration.state});
     }
-    // Most stories have none.
-    try writer.writeAll(if (lock.sources.len == 0) "],\n.sources = [" else "],\n.sources = [\n");
+    try writer.writeAll("],\n.sources = [");
+    if (lock.sources.len > 0) try writer.writeByte('\n');
     for (lock.sources) |*source| {
         try writer.writeAll("    .{ .path = ");
         try write_string(source.path, writer);
