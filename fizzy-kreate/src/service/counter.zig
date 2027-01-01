@@ -59,6 +59,7 @@ pub const Counter = struct {
     rename: FilesTray,
     fix: FilesTray,
     snippets: RowsTray,
+    build: RowsTray,
 
     /// The memory isn't filled.
     pub fn init(counter: *Counter, io: std.Io, left: *std.Io.Event) void {
@@ -73,6 +74,7 @@ pub const Counter = struct {
         counter.rename.init();
         counter.fix.init();
         counter.snippets.init();
+        counter.build.init();
     }
 
     // What fizzy's thread does.
@@ -122,6 +124,7 @@ pub const Counter = struct {
             .rename => counter.rename.take(),
             .fix => counter.fix.take(),
             .snippets => counter.snippets.take(),
+            .build => counter.build.take(),
         };
     }
 
@@ -133,6 +136,7 @@ pub const Counter = struct {
             .rename => counter.rename.forget(),
             .fix => counter.fix.forget(),
             .snippets => counter.snippets.forget(),
+            .build => counter.build.forget(),
         }
     }
 
@@ -162,6 +166,7 @@ pub const Counter = struct {
             .rename => counter.rename.start(),
             .fix => counter.fix.start(),
             .snippets => counter.snippets.start(),
+            .build => counter.build.start(),
         };
     }
 
@@ -178,6 +183,7 @@ pub const Counter = struct {
             .rename => counter.rename.finish(found),
             .fix => counter.fix.finish(found),
             .snippets => counter.snippets.finish(found),
+            .build => counter.build.finish(found),
         }
     }
 

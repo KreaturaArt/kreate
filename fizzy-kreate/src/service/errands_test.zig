@@ -31,6 +31,21 @@ fn fetch(
     return found;
 }
 
+/// What a build of the story of `place` says, its folder as `DIR`, and whether it wrote a file.
+fn build_of(
+    bench: *Bench,
+    place: *const boundary.Place,
+    folder: []const u8,
+    words: []const u8,
+) !struct { bool, []const u8 } {
+    const found = try fetch(bench, .build, place, words);
+    const arena = bench.arena.allocator();
+    const message = found.message.slice();
+    return .{
+        found.rows.len == 1, try std.mem.replaceOwned(u8, arena, message, folder, "DIR"),
+    };
+}
+
 /// Writes the rows as a test compares them: `kind path:line:column text [code] {fixes}`, the
 /// text up to 50 bytes.
 fn list_of(bench: *Bench, rows: []const Row) ![]const u8 {
@@ -231,4 +246,51 @@ test "the snippets that a story lists for its writers" {
     const other: boundary.Place = .{ .path = .of("/nowhere.krt"), .text = .of(""), .offset = 0 };
     const nothing = try fetch(&bench, .snippets, &other, "");
     try testing.expectEqual(0, nothing.snippets.len);
+}
+
+test "a build writes the story beside its folder, from the saved files" {
+    var bench: Bench = undefined;
+    try bench.init();
+    defer bench.deinit();
+    const arena = bench.arena.allocator();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const io = testing.io;
+    const folder = try temporary.dir.realPathFileAlloc(io, ".", arena);
+    const script = "area pier @event\n    cue hail\n        | Ahoy.\n    end cue\nend area\n";
+    try temporary.dir.createDirPath(io, "tale");
+    try temporary.dir.writeFile(io, .{ .sub_path = "tale/story.krt", .data = script });
+    const path = try temporary.dir.realPathFileAlloc(io, "tale/story.krt", arena);
+    bench.service.desk.put(path, script);
+    try bench.rest();
+    const place: boundary.Place = .{ .path = .of(path), .text = .of(script), .offset = 0 };
+
+    // Nothing can begin the event, which a release may not have.
+    const strict, const reason = try build_of(&bench, &place, folder, "strict");
+    try testing.expect(!strict);
+    try testing.expect(std.mem.startsWith(u8, reason, "Not built: "));
+    const missing = temporary.dir.statFile(io, "tale.kreate", .{});
+    try testing.expectError(error.FileNotFound, missing);
+
+    const made, const said = try build_of(&bench, &place, folder, "");
+    try testing.expectEqualStrings("Built DIR/tale.kreate.\n", said);
+    try testing.expect(made);
+    try testing.expect((try temporary.dir.statFile(io, "tale.kreate", .{})).size > 0);
+
+    const changed = "area pier\n    cue hail again\n        | Hi.\n    end cue\nend area\n";
+    bench.service.desk.put(path, changed);
+    try bench.rest();
+    const other: boundary.Place = .{ .path = .of(path), .text = .of(changed), .offset = 0 };
+    const unsaved, const why = try build_of(&bench, &other, folder, "");
+    try testing.expect(!unsaved);
+    try testing.expectEqualStrings("Not built: story.krt has changes that aren't saved.", why);
+
+    const wrong = "area pier\n    cue hail again\n        | {moon}.\n    end cue\nend area\n";
+    try temporary.dir.writeFile(io, .{ .sub_path = "tale/story.krt", .data = wrong });
+    bench.service.desk.put(path, wrong);
+    try bench.rest();
+    const broken_place: boundary.Place = .{ .path = .of(path), .text = .of(wrong), .offset = 0 };
+    _, const error_said = try build_of(&bench, &broken_place, folder, "");
+    const expected = "Not built: story.krt:3:12: 'moon' is not declared\n";
+    try testing.expectEqualStrings(expected, error_said);
 }

@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const lsp_server = @import("lsp_server");
 const boundary = @import("../boundary.zig");
 const board = @import("board.zig");
+const builder = @import("builder.zig");
 const clerk_module = @import("clerk.zig");
 const files_module = @import("files.zig");
 const Job = @import("counter.zig").Job;
@@ -48,6 +49,7 @@ pub fn run(clerk: *Clerk, errand: boundary.Errand, job: *const Job, now: Timesta
         .rename => rename(clerk, job, memory, now),
         .fix => fix(clerk, job, memory, now),
         .snippets => snippets(clerk, job, memory),
+        .build => build(clerk, job, memory),
     } else refuse(clerk, "no story is open");
     clerk.counter.finish(errand, found catch |failure| .{
         .message = .of(switch (failure) {
@@ -260,11 +262,25 @@ fn fix(clerk: *Clerk, job: *const Job, memory: []align(8) u8, now: Timestamp) Fa
     return refuse(clerk, "the problem has gone since");
 }
 
+/// The server's number for the open file that an errand is about.
+fn slot_of(clerk: *Clerk, job: *const Job) Failure!u32 {
+    const uri = clerk.uri_of(job.path) orelse return refuse(clerk, "the file has no name");
+    return clerk.server.documents.find(uri) orelse
+        refuse(clerk, "the file isn't one of a story's");
+}
+
+/// Writes the linked story.
+fn build(clerk: *Clerk, job: *const Job, memory: []align(8) u8) Failure!Found {
+    const slot = try slot_of(clerk, job);
+    const story = clerk.server.stories.find(&clerk.server.documents, slot) orelse
+        return refuse(clerk, "the file isn't one of a story's");
+    var rows: Rows = .init(memory);
+    return builder.build(clerk.io, &clerk.server, story, job.words.len > 0, &rows);
+}
+
 /// What the story lists for its writers, as it last linked.
 fn snippets(clerk: *Clerk, job: *const Job, memory: []align(8) u8) Failure!Found {
-    const uri = clerk.uri_of(job.path) orelse return refuse(clerk, "the file has no name");
-    const slot = clerk.server.documents.find(uri) orelse
-        return refuse(clerk, "the file isn't one of a story's");
+    const slot = try slot_of(clerk, job);
     const arena = clerk.arena.allocator();
     const listed = try lsp_server.snippets_of_open_file(&clerk.server, slot, arena);
     var sheet: Snippets = .init(memory);

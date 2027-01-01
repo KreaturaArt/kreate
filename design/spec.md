@@ -3049,6 +3049,11 @@ scene; what both have carries the same names.
    name that the story couldn't have is refused. Another row writes the schemas of the tool files,
    as `kreate init` does, without the hook, which would need the `kreate` command.
 
+   *Build Story* writes the linked story and its packs where `kreate build` does, and *Build Story
+   for a Release* does as its `--strict`. Both take the files as they are saved, and write nothing
+   while an open file of the story has changes that aren't. What was built, or the first reason why
+   nothing was, is said at once, and the rest in fizzy's *Output*.
+
    Below are pieces of script for a writer who doesn't know the words yet: an area, a cue, a
    character, a spoken line with a tone, an option, one that is offered once, a condition,
    variations, a variable, a function, an answer to an event and a text template. One goes in at the
@@ -3063,7 +3068,8 @@ scene; what both have carries the same names.
    be it a word of kreate's, text, or what the line is; the writer's guide (§19); and
    [concepts.md](../docs/concepts.md).
 10. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
-    a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
+    a new script, a test or the schemas, when asked for; and nothing else in the story's folder. A
+    build writes beside it. What it keeps for
     itself, such as watched expressions and hidden kinds, is in fizzy's settings.
 
 ---
@@ -4352,6 +4358,9 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     neither.
     Where nothing was said: a text has no places to fill in, as an editor's own snippets have,
     since not every editor knows them; and the linker checks no text.
+83. Decided on 2027-01-01 by the maintainer: fizzy's plugin plays a story with kreate's package, in
+    fizzy's own process, and draws it with dvui (§11.6.4). A web page that plays one, which Inky
+    exports, comes later and on its own.
 
 ---
 

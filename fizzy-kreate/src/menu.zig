@@ -7,6 +7,7 @@ const dvui = @import("dvui");
 const lucide = @import("icons").tvg.lucide;
 const core = @import("core");
 const sdk = @import("fizzy_sdk");
+const building = @import("building.zig");
 const changes = @import("changes.zig");
 const editor = @import("editor.zig");
 const help = @import("help.zig");
@@ -38,6 +39,9 @@ const first_rows = rows: {
         .{ .title = "New Story…", .command = new_files.story_id },
         .{ .title = "New Script…", .command = new_files.script_id },
         .{ .title = "Add the Tool Files' Schemas", .command = new_files.schemas_id },
+        .{},
+        .{ .title = "Build Story", .command = building.build_id },
+        .{ .title = "Build Story for a Release", .command = building.strict_id },
         .{},
     };
     break :rows making ++ inserting;

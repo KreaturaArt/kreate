@@ -199,9 +199,13 @@ pub const Errand = enum(u8) {
     fix,
     /// The snippets of the story that a file is of.
     snippets,
+    /// Writes the linked story that a file is of, and its packs, as `kreate build` does, and as
+    /// its `--strict` does if there are words.
+    build,
 };
 
-/// What came of an errand: rows, files to change, snippets, or nothing and why.
+/// What came of an errand: rows, files to change, snippets, or nothing and why. Of a build, a row
+/// for the file it wrote, and in the message what there is to say, a line each.
 pub const Found = extern struct {
     rows: Rows = .empty,
     files: FileTexts = .{},

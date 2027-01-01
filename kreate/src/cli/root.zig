@@ -31,6 +31,7 @@ pub const write_schemas = init_module.write_schemas;
 pub const check = check_module.check;
 pub const fmt = fmt_module.fmt;
 pub const build = build_module.build;
+pub const build_story = build_module.build_story;
 pub const bind = bind_module.bind;
 pub const run_tests = test_module.run_tests;
 pub const watch = watch_module.watch;

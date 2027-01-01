@@ -48,6 +48,26 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
     };
 }
 
+/// What `build_story` wrote.
+pub const Built = struct {
+    /// The linked story.
+    file: []const u8,
+    /// The languages with a pack beside it.
+    codes: []const []const u8,
+};
+
+/// `kreate build PATH`, for a program that has kreate in it (fizzy-kreate), or null where
+/// `context.err` says why there is none.
+pub fn build_story(context: *const Context, path: []const u8, strict: bool) ?Built {
+    assert(path.len > 0);
+    return write_built(context, &.{ .path = path, .strict = strict }) catch |failure| {
+        if (failure == error.OutOfMemory) {
+            context.err.writeAll("kreate: no memory for the linked story\n") catch {};
+        }
+        return null;
+    };
+}
+
 fn read_options(arguments: []const []const u8) ?Options {
     var options: Options = .{};
     var path: ?[]const u8 = null;
@@ -83,22 +103,30 @@ fn write_files(context: *const Context, options: *const Options) story_texts.Err
         try write_packs(context, file, packs);
         return .ok;
     }
-    const linking = story.read_and_link(context, options.path) orelse return .failed;
-    if (options.strict and !build_strict.passes(context, &linking)) return .failed;
-    const file = options.output orelse
-        (default_output(context, options.path) orelse return .failed);
-    assert(file.len > 0);
-    return write_story(context, options.path, file, &linking, options.strict);
+    return if (try write_built(context, options) == null) .failed else .ok;
 }
 
-/// Writes the story of `linking` to `file`, and its packs beside it.
+fn write_built(context: *const Context, options: *const Options) story_texts.Error!?Built {
+    assert(options.mod == null);
+    const linking = story.read_and_link(context, options.path) orelse return null;
+    if (options.strict and !build_strict.passes(context, &linking)) return null;
+    const file = options.output orelse
+        (default_output(context, options.path) orelse return null);
+    assert(file.len > 0);
+    const packs = try write_story(context, options.path, file, &linking, options.strict);
+    const codes = try context.arena.alloc([]const u8, packs.len);
+    for (codes, packs) |*code, *pack| code.* = pack.code;
+    return .{ .file = file, .codes = codes };
+}
+
+/// Writes the story of `linking` to `file`, and its packs beside it, which it gives.
 fn write_story(
     context: *const Context,
     path: []const u8,
     file: []const u8,
     linking: *const kreate.Linking,
     strict: bool,
-) story_texts.Error!Status {
+) story_texts.Error![]const build_packs.Pack {
     const linked = linking.linked.?;
     const packs = try build_packs.make(context, path, linking, strict);
     const arena = context.arena;
@@ -109,7 +137,7 @@ fn write_story(
     assert(writer.buffered().len == bytes.len);
     try write_file(context, file, bytes);
     try write_packs(context, file, packs);
-    return .ok;
+    return packs;
 }
 
 /// Writes `packs` beside `file`, the story's, named after it: `NAME.de.kreate`.
