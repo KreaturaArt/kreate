@@ -2,6 +2,7 @@
 //! rows are what the console prints, and a session played again gives the same ones.
 
 const std = @import("std");
+const assert = std.debug.assert;
 const testing = std.testing;
 const kreate = @import("kreate");
 const save_test_test = @import("save_test_test.zig");
@@ -21,6 +22,7 @@ fn write_rows(page: *const Page, writer: *Writer) !void {
         try testing.expectEqual(parts.speaker.len > 0, parts.name.len > 0);
         switch (row.kind) {
             .pick, .turn, .setting, .remark => continue,
+            .watch => unreachable,
             .line, .bark => {
                 for (page.spans_of(row)) |span| {
                     try testing.expect(span.start <= span.end and span.end <= parts.text.len);
@@ -74,6 +76,27 @@ fn check_places(stage: *const Stage, page: *const Page) !void {
     try testing.expect(places_count > 0);
 }
 
+/// Counts what a follower is told.
+const Count = struct {
+    commands: u32 = 0,
+    turns: u32 = 0,
+
+    fn follower(count: *Count) kreate.console.Follower {
+        return .{ .context = count, .acted = acted };
+    }
+
+    fn acted(context: *anyopaque, console: *kreate.console.Console, is_turn: bool) void {
+        const count: *Count = @ptrCast(@alignCast(context));
+        const run = &console.runner.story.run;
+        // The steps are played.
+        assert(!run.stepping and (run.waiting or console.runner.story.idle() or
+            console.runner.story.waiting_use() != null));
+        count.commands += 1;
+        count.turns += @intFromBool(is_turn);
+        assert(count.turns == console.page.?.turns_count);
+    }
+};
+
 fn play_sample(
     arena: std.mem.Allocator,
     sample: *const save_test_test.Sample,
@@ -88,10 +111,14 @@ fn play_sample(
         return error.TestUnexpectedResult;
     defer stage.close();
     stage.take.console.page = page;
+    var count: Count = .{};
+    stage.take.console.follower = count.follower();
     for (try save_test_test.commands_of(arena, sample.commands)) |typed| {
         try testing.expectEqual(.acted, try stage.take.console.run_line(typed));
     }
     try testing.expectEqual(session.turns_count(), page.turns_count);
+    const counted = count;
+    try testing.expectEqual(page.turns_count, counted.turns);
     try check_places(&stage, page);
     var rows: Writer.Allocating = .init(arena);
     try write_rows(page, &rows.writer);
@@ -103,10 +130,13 @@ fn play_sample(
     try testing.expect(stage.renew(false));
     page.clear();
     stage.take.console.page = page;
+    count = .{};
+    stage.take.console.follower = count.follower();
     try kreate.console_replay.play_again(stage.take.console, 0, .all);
     var again: Writer.Allocating = .init(arena);
     try write_rows(page, &again.writer);
     try testing.expectEqualStrings(rows.written(), again.written());
+    try testing.expectEqual(counted, count);
 }
 
 test "the page of every sample's session is what the console prints" {

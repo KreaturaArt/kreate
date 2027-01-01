@@ -53,6 +53,9 @@ pub const Kind = enum(u8) {
     ran_out,
     /// What the console says of a command, or a run-time error of the story's.
     remark,
+    /// A value that a tool adds below a turn: the name is the expression that has it. The
+    /// console adds none.
+    watch,
 
     pub fn is_turn(kind: Kind) bool {
         return kind == .pick or kind == .turn;

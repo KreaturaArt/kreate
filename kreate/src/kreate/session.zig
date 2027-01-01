@@ -37,7 +37,7 @@ pub const Kind = enum {
         return kind != .setting;
     }
 
-    fn of(action: Action) Kind {
+    pub fn of(action: Action) Kind {
         assert(action.acts());
         return switch (action) {
             .pick_title, .pick_number => .pick,

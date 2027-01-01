@@ -123,7 +123,17 @@ pub const Options = struct {
     session: ?*session_module.Session = null,
     /// Keeps what is played as rows, for a tool that draws them.
     page: ?*page_module.Page = null,
+    /// Is told of each command that acted.
+    follower: ?Follower = null,
     out: *Writer,
+};
+
+/// A tool that adds something of its own below what a command played.
+pub const Follower = struct {
+    context: *anyopaque,
+    /// The command's steps are played, in a session that is played again too. A turn moves the
+    /// run (session.zig). It may read the story, and types nothing.
+    acted: *const fn (context: *anyopaque, console: *Console, is_turn: bool) void,
 };
 
 /// What came of a line.
@@ -145,6 +155,7 @@ pub const Console = struct {
     fields: []const compiler.story_event_data.Field,
     session: ?*session_module.Session,
     page: ?*page_module.Page,
+    follower: ?Follower,
     linking: ?Linking,
     /// What `print` evaluates, in memory of the folder's allocator.
     expressions: expressions_module.Expressions,
@@ -174,6 +185,7 @@ pub const Console = struct {
         console.fields = options.fields;
         console.session = options.session;
         console.page = options.page;
+        console.follower = options.follower;
         console.linking = options.linking;
         console.expressions = .init(options.folder.allocator);
         console.out = options.out;
@@ -302,6 +314,9 @@ pub const Console = struct {
         console.transcript.clear();
         try console.write_messages();
         if (!refused and console.plays == .console) try console.play_steps();
+        if (acted) if (console.follower) |follower| {
+            follower.acted(follower.context, console, session_module.Kind.of(action).is_turn());
+        };
         if (console.write_failed) return error.WriteFailed;
         if (!console.wrote) try console.out.writeAll("ok\n");
         return if (refused) .refused else .acted;
