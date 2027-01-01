@@ -29,7 +29,12 @@ run = "zig build"
 [tasks.run]
 description = "Open a sample story in Kreate, with a profile of its own"
 depends = ["build"]
-run = 'zig-out/bin/kreate --profile "$FIZZY_PROFILE" ../samples/story'
+run = '''
+# Where Kreate's places start, until someone moves them (as the app itself will, issue e93ca25).
+mkdir -p "$FIZZY_PROFILE"
+test -f "$FIZZY_PROFILE/layout.zon" || cp layout.zon "$FIZZY_PROFILE/"
+zig-out/bin/kreate --profile "$FIZZY_PROFILE" ../samples/story
+'''
 
 [tasks.libraries]
 description = "Fetch what `package` for Windows links with, from Microsoft, into fizzy's package"

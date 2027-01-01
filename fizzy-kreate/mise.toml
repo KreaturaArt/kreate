@@ -97,6 +97,8 @@ version=$(sed -n 's/^ *\.min_sdk_version = "\(.*\)",$/\1/p' plugin.zig.zon)
 # fizzy asks before it runs a plugin that it finds; this is the answer.
 test -f "$FIZZY_PROFILE/settings.zon" ||
   echo '.{ .plugins = .{ .kreate = .{ .enabled = true } } }' > "$FIZZY_PROFILE/settings.zon"
+# Where Kreate's places start, until someone moves them.
+test -f "$FIZZY_PROFILE/layout.zon" || cp ../kreate-app/layout.zon "$FIZZY_PROFILE/"
 fizzy="${FIZZY:-$(ls .fizzy/"$version"/zig-out/*/fizzy 2> /dev/null || :)}"
 test -n "$fizzy" || {
   echo "The fizzy task left no .fizzy/$version/zig-out/*/fizzy." >&2
