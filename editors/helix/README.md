@@ -22,8 +22,9 @@ language server too, and colours if you have Ziggy's grammars (below).
 2. Add [languages.toml](languages.toml) to `~/.config/helix/languages.toml`. If you have Ziggy's
    languages there already, set their `language-servers` to `["kreate-lsp"]` instead of adding
    them twice; their `formatter` can stay.
-3. Copy the queries, from this repository and from [Ziggy's](https://github.com/kristoff-it/ziggy)
-   at v0.3.0:
+3. Copy the queries, from this repository and from Ziggy's, in a clone of KreaturaArt's
+   [fork](https://github.com/KreaturaArt/ziggy) at the commit that `languages.toml` names, the
+   one kreate pins (spec decision 85), so the colours learn what kreate takes from the fork:
 
    ```sh
    queries=~/.config/helix/runtime/queries
