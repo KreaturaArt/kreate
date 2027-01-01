@@ -39,6 +39,11 @@ run = '''
 hash_of() { sed -n "s/^ *\.hash = \"\($1-.*\)\",$/\1/p" "$2"; }
 fizzy="$PWD/zig-pkg/$(hash_of fizzy build.zig.zon)"
 tools="$PWD/zig-pkg/$(hash_of velopack_zig "$fizzy/build.zig.zon")/tools"
+# fizzy gives dvui's translated headers what was fetched only if the target's name ends in
+# `-windows-msvc`, but it asks for a least version of Windows, which is in that name too. When this
+# fails after an update of fizzy, see whether it is still needed.
+sed -i 's/(u8, target, "-windows-msvc")/(u8, target, "-msvc")/' "$fizzy/build/msvc.zig"
+grep --quiet '(u8, target, "-msvc")' "$fizzy/build/msvc.zig"
 VELOPACK_ZIG_ENV_FILE="$tools/msvcup.env" \
   VELOPACK_ZIG_GEN_SCRIPT="$tools/gen_zig_libc_msvc.zig" \
   bash "$tools/setup-msvc.sh" "$fizzy/.velopack-msvc"
