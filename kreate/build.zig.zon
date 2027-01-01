@@ -48,8 +48,8 @@
         // spec §11.5.6). Lazy, and only fetched for kreate's own build, as xmlread is. The build
         // asks for it without its tools, so that it fetches nothing of theirs.
         .ziggy = .{
-            .url = "git+https://github.com/KreaturaArt/ziggy#580e4979a6f062c62fad6c26afb7c89fe0f7c220",
-            .hash = "ziggy-0.3.0-kTg8v3w1DQDUWqIAjGyVE6dKStjqfslCZqgi2zYknk-J",
+            .url = "git+https://github.com/KreaturaArt/ziggy#06dbbf6f029734c46077449e3cedd774417a1bcc",
+            .hash = "ziggy-0.3.0-kTg8v_ZXDQBgcVZanuItb7Nr5nMuLOdym6AxldI-AdFI",
             .lazy = true,
         },
     },
