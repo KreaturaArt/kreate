@@ -195,6 +195,59 @@ fn expect_colours(kind: Kind) !void {
     }
 }
 
+test "a schema's default has the colours of a document's value" {
+    const defaults = [_]struct { []const u8, []const u8 }{
+        .{ "1.5", "number" },
+        .{ "true", "constant.builtin" },
+        .{ "null", "constant.builtin" },
+        .{ ".plain", "constant" },
+        .{ "\"x\"", "string" },
+    };
+    for (defaults) |default| {
+        const value, const capture = default;
+        errdefer std.debug.print("default {s}\n", .{value});
+        var buffer: [64]u8 = undefined;
+        const schema = try std.fmt.bufPrint(&buffer, "$ = A struct A {{ a: B = {s} }}", .{value});
+        const start: u32 = @intCast(std.mem.lastIndexOf(u8, schema, value).?);
+        try expect_capture(.schema, schema, start, capture);
+        try expect_capture(.data, value, 0, capture);
+    }
+}
+
+/// The last capture that starts at `start` is the one that gives the colour.
+fn expect_capture(kind: Kind, text: []const u8, start: u32, capture: []const u8) !void {
+    const highlight = highlight_for(kind, true);
+    const language: *const c.TSLanguage = @ptrCast(@alignCast(highlight.language));
+    const parser = c.ts_parser_new() orelse return error.OutOfMemory;
+    defer c.ts_parser_delete(parser);
+    try testing.expect(c.ts_parser_set_language(parser, language));
+    const tree = c.ts_parser_parse_string(parser, null, text.ptr, @intCast(text.len)) orelse
+        return error.OutOfMemory;
+    defer c.ts_tree_delete(tree);
+    const queries = highlight.queries;
+    var offset: u32 = 0;
+    var problem: c.TSQueryError = 0;
+    const queries_length: u32 = @intCast(queries.len);
+    const query = c.ts_query_new(language, queries.ptr, queries_length, &offset, &problem) orelse
+        return error.InvalidQuery;
+    defer c.ts_query_delete(query);
+    const cursor = c.ts_query_cursor_new() orelse return error.OutOfMemory;
+    defer c.ts_query_cursor_delete(cursor);
+    c.ts_query_cursor_exec(cursor, query, c.ts_tree_root_node(tree));
+    var found: []const u8 = "";
+    var match: c.TSQueryMatch = undefined;
+    var index: u32 = 0;
+    // Every capture is of a part of the text, and few are of the same one.
+    for (0..text.len * 8) |_| {
+        if (!c.ts_query_cursor_next_capture(cursor, &match, &index)) break;
+        const one = match.captures[index];
+        if (c.ts_node_start_byte(one.node) != start) continue;
+        var length: u32 = 0;
+        found = c.ts_query_capture_name_for_id(query, one.index, &length)[0..length];
+    }
+    try testing.expectEqualStrings(capture, found);
+}
+
 fn has_colour(capture: []const u8) bool {
     for (colours) |colour| {
         if (std.mem.startsWith(u8, capture, colour.capture)) return true;

@@ -25,13 +25,28 @@
 (struct_field key: (identifier) @variable.member)
 (union_field key: (identifier) @constant)
 
+; A field's default, as a document has it.
+(string) @string
+(line_string) @string
+(number) @number
+[
+  (true)
+  (false)
+  (null)
+] @constant.builtin
+(enum) @constant
+
 "=" @operator
 [
   ","
   ":"
 ] @punctuation.delimiter
 [
+  "["
+  "]"
   "{"
   "}"
+  "("
+  ")"
 ] @punctuation.bracket
 (doc_comment) @comment.documentation
