@@ -1,8 +1,8 @@
-sizes: variables 3, areas 8, cues 12, options 8, streams 8, data bytes 3820
+sizes: variables 3, areas 8, cues 12, options 8, streams 8, data bytes 3671
 data files 3
   0 "cards" schema types 7, document nodes 37
   1 "events" schema types 5, document nodes 33
-  2 "outcomes" schema types 7, document nodes 61
+  2 "outcomes" schema types 7, document nodes 23
 units 2
   0 file 9 positions 0+84 references 0+39
   1 file 10 positions 84+51 references 39+16
@@ -123,8 +123,8 @@ paths 5
   0 from data_file 0 "cards" ends in data file 0 at type 0, node 0
   1 from data_file 2 "outcomes" .pay_toll .cost_gold ends in data file 2 at type 2, node 4
   2 from data_file 2 "outcomes" .pay_toll .cost_gold ends in data file 2 at type 2, node 4
-  3 from data_file 2 "outcomes" .wade_across .cost_hp ends in data file 2 at type 3, node 18
-  4 from data_file 2 "outcomes" .rest_by_fire .gain_hp ends in data file 2 at type 5, node 58
+  3 from data_file 2 "outcomes" .wade_across .cost_hp ends in data file 2 at type 3, node 8
+  4 from data_file 2 "outcomes" .rest_by_fire .gain_hp ends in data file 2 at type 5, node 22
 variable kinds 3
   0 whole
   1 set

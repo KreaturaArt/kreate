@@ -57,6 +57,7 @@ test "every sample schema parses" {
         .declarations = try arena.alloc(schema.Declaration, 1024),
         .members = try arena.alloc(schema.Member, 4096),
         .types = try arena.alloc(schema.Type, 8192),
+        .default_nodes = try arena.alloc(document.Node, 1024),
     };
     var count: u32 = 0;
     for ([_][]const u8{ samples_path, "../design/schemas" }) |folder| {
@@ -105,6 +106,7 @@ test "every sample document checks against its schema" {
         .declarations = try arena.alloc(schema.Declaration, 1024),
         .members = try arena.alloc(schema.Member, 4096),
         .types = try arena.alloc(schema.Type, 8192),
+        .default_nodes = try arena.alloc(document.Node, 1024),
     };
     var directory = try std.Io.Dir.cwd().openDir(io, samples_path, .{ .iterate = true });
     defer directory.close(io);

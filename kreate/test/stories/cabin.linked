@@ -1,6 +1,6 @@
-sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 3557
+sizes: variables 6, areas 6, cues 9, options 4, streams 6, data bytes 3547
 data files 2
-  0 "cards" schema types 14, document nodes 81
+  0 "cards" schema types 14, document nodes 79
   1 "grammar" schema types 6, document nodes 17
 tag schema types 6
 units 2
@@ -213,7 +213,7 @@ paths 4
   0 from data_file 0 "cards" ends in data file 0 at type 0, node 0
   1 from data_file 1 "grammar" ends in data file 1 at type 0, node 0
   2 from data_file 0 "cards" ends in data file 0 at type 0, node 0
-  3 from data_file 0 "cards" .adder .name ends in data file 0 at type 5, node 24
+  3 from data_file 0 "cards" .adder .name ends in data file 0 at type 5, node 22
 variable kinds 6
   0 whole
   1 text

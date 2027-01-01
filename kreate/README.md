@@ -105,6 +105,7 @@ var nodes: [65536]kreate_data.document.Node = undefined;
 var declarations: [256]kreate_data.schema.Declaration = undefined;
 var members: [1024]kreate_data.schema.Member = undefined;
 var types: [2048]kreate_data.schema.Type = undefined;
+var default_nodes: [1024]kreate_data.document.Node = undefined; // the fields' defaults
 var output: [1 << 20]u8 = undefined;
 
 fn load_cards(document: []const u8, schema: []const u8) !CardsFile {
@@ -119,15 +120,17 @@ fn load_cards(document: []const u8, schema: []const u8) !CardsFile {
         .declarations = &declarations,
         .members = &members,
         .types = &types,
+        .default_nodes = &default_nodes,
     }, &output, &diagnostic);
 }
 ```
 
 On an error, `diagnostic` holds the file, line, column and message. The rules:
 
-- **The schema is checked as Ziggy checks it,** the fork that kreate pins (v0.3.0 with `?any`
-  and doc comments on every top-level declaration, spec decision 85), and kreate's markers are
-  checked too (§3.6.3).
+- **The schema is checked as Ziggy checks it,** the fork that kreate pins (v0.3.0 with `?any`,
+  field defaults and doc comments on every top-level declaration, spec decision 85), and
+  kreate's markers are checked too (§3.6.3). A default is null, a bool, a number, an item or
+  a union's case, never a string, list, struct or map (decision 87).
 - **The document is checked against the schema,** then against kreate's value rules (§3.6.4):
   an `int` is a 32-bit whole number, `bytes` at most 1024 bytes, `kreate: text N` at most N code
   points.
@@ -135,6 +138,9 @@ On an error, `diagnostic` holds the file, line, column and message. The rules:
   - Every Zig field is a schema field of a matching type, and the type may leave schema fields
     out.
   - A field with a default may stand for a `?T` field.
+  - A field the document leaves out takes the schema's default (`cost_gold: int = 0`). A Zig
+    field may give no default of its own, or the same one; for a union's case with a value it
+    gives none.
   - Any integer type may stand for `int`.
   - Every case of a schema union is a tag of the Zig enum, or a field of the Zig
     `union(enum)`.

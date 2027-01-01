@@ -452,8 +452,7 @@ item reads its own entry, §3.6.2). A new card never needs a writer to ship.
 `outcomes.ziggy`:
 
 ```ziggy
-"take_lantern_moth": .{ .cost_gold = 0, .cost_candles = 0, .gain_gold = 0,
-                        .cards_given = [.lantern_moth] },
+"take_lantern_moth": .{ .cards_given = [.lantern_moth] },
 ```
 
 And an event in `events.ziggy`, keyed by the area it starts (§3.6.8):

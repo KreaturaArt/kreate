@@ -15,7 +15,7 @@ struct Card {
     power: int,
     health: int,
     /// What the card does beyond its attack. Plain data: the core's rules.
-    ability: Ability,
+    ability: Ability = .none,
 
     union Ability {
         none,

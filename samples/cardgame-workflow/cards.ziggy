@@ -24,7 +24,6 @@
         .cost = 1,
         .power = 1,
         .health = 3,
-        .ability = .none,
     },
     "owl": .{
         .name = "Owl",

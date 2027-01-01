@@ -26,15 +26,15 @@ attempt_lost.lost · text 2 of 2 · 36d9223b at story.krt:83:9
     the cue plays again and again
 card_count · text 1 of 1 · d2c89311 at story.krt:43:43
     {n} {@plural_of(n, kind.plural)}
-cards.lantern_moth · data 1 of 3 · 232e7531 · name at cards.ziggy:39:17
+cards.lantern_moth · data 1 of 3 · 232e7531 · name at cards.ziggy:38:17
     Lantern Moth
     note The name on the card's banner, 16 code points at most in every language.
     at most 16
-cards.lantern_moth · plural 2 of 3 · 489aff00 · plural at cards.ziggy:40:19
+cards.lantern_moth · plural 2 of 3 · 489aff00 · plural at cards.ziggy:39:19
     lantern moth
     lantern moths
     note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
-cards.lantern_moth · template 3 of 3 · 4244b4f0 · rules at cards.ziggy:41:18
+cards.lantern_moth · template 3 of 3 · 4244b4f0 · rules at cards.ziggy:40:18
     {if lit: Its candle burns. / Lights a candle when you play it.}
     When it burns out, it leaves {leaves} {@plural_of(leaves, summons.plural)}.
     note The rules text under the card's art, 120 code points at most in every language.
@@ -75,15 +75,15 @@ cards.moth · template 3 of 3 · bc76844e · rules at cards.ziggy:14:18
     slot summons: item of CardKind
     slot's note The card that takes its place when it is gone, if one does.
     at most 120
-cards.owl · data 1 of 3 · 0883d3df · name at cards.ziggy:30:17
+cards.owl · data 1 of 3 · 0883d3df · name at cards.ziggy:29:17
     Owl
     note The name on the card's banner, 16 code points at most in every language.
     at most 16
-cards.owl · plural 2 of 3 · 11e0f2f0 · plural at cards.ziggy:31:19
+cards.owl · plural 2 of 3 · 11e0f2f0 · plural at cards.ziggy:30:19
     owl
     owls
     note The card counted inside a sentence, English one and other: "1 owl", "3 owls".
-cards.owl · template 3 of 3 · 8cdea1f9 · rules at cards.ziggy:32:18
+cards.owl · template 3 of 3 · 8cdea1f9 · rules at cards.ziggy:31:18
     {@style(.keyword): Flier.} Deals {damage} damage, and {against_fliers} times that to another flier.
     Spend it to draw {draws} {@plural(draws): card / cards}.
     note The rules text under the card's art, 120 code points at most in every language.

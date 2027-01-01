@@ -25,7 +25,7 @@ struct Cards {
         power: int,
         health: int,
         /// The candle wax it costs to play.
-        wax: int,
+        wax: int = 0,
         /// kreate: character
         /// The character who speaks for the card, if it talks.
         voice: ?bytes,

@@ -139,7 +139,7 @@ the Zig struct field's default (`finalizeStruct`, `src/Deserializer.zig`). So
 say what the Zig type says, and `ziggy check` refuses a document that the deserializer reads.
 
 **Why.** Tables of entries that mostly share a value. A card game's outcomes, each a cost and
-a gain (`samples/cardgame-workflow/outcomes.ziggy`):
+a gain (`samples/cardgame-workflow/outcomes.ziggy` before defaults):
 
 ```ziggy
 {

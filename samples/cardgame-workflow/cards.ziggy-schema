@@ -22,7 +22,7 @@ struct Card {
     power: int,
     health: int,
     /// What the card does beyond its attack.
-    ability: Ability,
+    ability: Ability = .none,
 
     /// What the core gives a card's rules text each time it shows it (spec §3.6.11): a
     /// type only, which no card holds. A new slot is a Zig change, as an ability is.

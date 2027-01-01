@@ -314,6 +314,7 @@ const Content = struct {
             .declarations = try arena.alloc(kreate_data.schema.Declaration, 32),
             .members = try arena.alloc(kreate_data.schema.Member, 64),
             .types = try arena.alloc(kreate_data.schema.Type, 64),
+            .default_nodes = try arena.alloc(kreate_data.document.Node, 64),
         }, try arena.alloc(u8, 16 * 1024), &diagnostic);
     }
 };
