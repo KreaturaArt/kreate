@@ -9,12 +9,14 @@ FIZZY_PROFILE = "{{config_root}}/.profile"
 [tasks.fetch]
 description = "Fetch the packages for a target, more than once where a server fails"
 usage = 'arg "[target]" help="Such as aarch64-macos, or else this machine"'
+# Listing the steps has Zig fetch what a build needs. With --fetch it leaves out the lazy packages.
 # Never with --fetch=all: dvui and others have gigabytes that no build here wants, and once Zig
 # has one of those, it also wants what that one needs.
 run = '''
 for seconds in 0 10 30 60 120; do
   sleep "$seconds"
-  zig build --fetch -Doptimize=ReleaseFast ${usage_target:+"-Dtarget=$usage_target"} && exit 0
+  zig build --list-steps -Doptimize=ReleaseFast \
+    ${usage_target:+"-Dtarget=$usage_target"} > /dev/null && exit 0
 done
 exit 1
 '''
