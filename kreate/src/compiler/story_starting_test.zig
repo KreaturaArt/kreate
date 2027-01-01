@@ -223,6 +223,43 @@ test "a list or a map that a struct leaves out is an empty one" {
     );
 }
 
+test "a `?any` item that is left out or null is the empty set" {
+    try expect_values(&.{
+        .{ .path = "deck.ziggy", .bytes =
+        \\{
+        \\    "wick": .{},
+        \\    "moth": .{ .grows_into = .wick },
+        \\    "owl": .{ .grows_into = null },
+        \\}
+        },
+        .{ .path = "deck.ziggy-schema", .bytes =
+        \\/// kreate: enum Card
+        \\$ = {:}Card
+        \\
+        \\struct Card {
+        \\    /// kreate: item Card
+        \\    grows_into: ?any,
+        \\}
+        \\
+        },
+        .{ .path = "story.krt", .bytes =
+        \\var a = deck.wick.grows_into
+        \\var b = .owl.grows_into
+        \\var c = .moth.grows_into
+        \\var d = @count(@field(deck.owl, "grows_into")) + @count(.moth.grows_into)
+        \\var e = .wick.grows_into == .wick
+        \\
+        },
+    },
+        \\a []
+        \\b []
+        \\c [wick]
+        \\d 1
+        \\e false
+        \\
+    );
+}
+
 test "a run-time error a starting value meets is its value here" {
     try expect_values(&.{
         .{ .path = "story.krt", .bytes =

@@ -303,12 +303,14 @@ fn is_null(linked: *const Linked, path: story_linked.Path) bool {
     const end = path.end;
     if (end.data_file == none) return false;
     const read = if (linked.documents.reads[end.data_file]) |*read| read else return false;
+    // A `?any` item that holds none is the empty set, not null (§3.6.4).
+    const found = read.schema.types[end.type];
+    if (found.tag == .any and found.optional and end.marker.kind == .item) return false;
     if (end.node != kreate_data.document.none) {
         return read.document.node(end.node).tag == .null;
     }
     // Every step had a name, so what isn't there was left out: null, but for a list or a map,
     // which reads as empty (§3.6.4).
-    const found = read.schema.types[end.type];
     return found.optional or (found.tag != .slice and found.tag != .map);
 }
 

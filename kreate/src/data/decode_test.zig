@@ -398,6 +398,33 @@ test "a list or a map left out decodes to an empty one, or to the Zig default" {
     try testing.expect(std.mem.startsWith(u8, message, "missing field 'map': the Zig enum "));
 }
 
+test "a `?any` item left out or null decodes to null" {
+    var fixture: Fixture = .{};
+    const schema =
+        \\$ = A
+        \\struct A {
+        \\    /// kreate: item Season
+        \\    first: ?any,
+        \\    /// kreate: item Season
+        \\    second: ?any,
+        \\    /// kreate: item Season
+        \\    third: ?any,
+        \\    /// kreate: enum
+        \\    union Season { spring, autumn }
+        \\}
+    ;
+    const Season = enum { spring, autumn };
+    const A = struct { first: ?Season, second: ?Season, third: ?Season };
+    const decoded = try fixture.run(A, schema, ".first = .autumn, .second = null");
+    try testing.expectEqual(Season.autumn, decoded.first.?);
+    try testing.expectEqual(null, decoded.second);
+    try testing.expectEqual(null, decoded.third);
+    const Plain = struct { first: Season };
+    const message = fixture.message(Plain, schema, ".first = .autumn");
+    const wanted = "Plain.first needs a default or a `?`: the schema's A.first is optional";
+    try testing.expect(std.mem.endsWith(u8, message, wanted));
+}
+
 /// A core's struct that reaches as many types as a decode allows: itself and one integer type
 /// for each field, `u1` to `u255`. The tests that decode it set no branch quota of their own,
 /// as a core doesn't.

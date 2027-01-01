@@ -429,11 +429,6 @@ const Parser = struct {
                 .identifier => .named,
                 else => return parser.fail(token.start, "expected a type", .{}),
             };
-            if (optional and tag == .any) return parser.fail(
-                token.start,
-                "'any' can't be optional",
-                .{},
-            );
             const index = try parser.add_type(tag, optional, scope, token);
             if (tag != .slice and tag != .map) return first;
             parser.buffers.types[index].child = index + 1;
@@ -596,7 +591,12 @@ test "schema errors carry the place" {
         .{ "$ = U union U { }", "a union needs at least one case" },
         .{ "$ = A struct A { struct B { c: int } b: B }", "fields must come before declarations" },
         .{ "$ = ? int", "'?' must touch its type" },
-        .{ "$ = ?any", "'any' can't be optional" },
+        .{ "$ = ?any", "" },
+        .{ "$ = A struct A { /// kreate: item CardKind\n n: ?any }", "" },
+        .{
+            "$ = A struct A { /// kreate: item CardKind\n n: []?any }",
+            "'kreate: item' can't stand on this field",
+        },
         .{
             "$ = A struct A { /// kreate: text\n n: int }",
             "'kreate: text' can't stand on this field",

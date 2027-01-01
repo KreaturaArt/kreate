@@ -114,7 +114,7 @@ test "§13.2: a path to a null in the shipped data, and what isn't one" {
     try expect_notes(&.{
         .{ .path = "cards.ziggy", .bytes =
         \\{
-        \\    "owl": .{ .cost = 5, .maker = .{ .age = 3 }, .foe = .moth },
+        \\    "owl": .{ .cost = 5, .maker = .{ .age = 3 }, .foe = .moth, .prey = null },
         \\    "moth": .{ .cost = null, .foe = .owl },
         \\}
         },
@@ -127,6 +127,8 @@ test "§13.2: a path to a null in the shipped data, and what isn't one" {
         \\    maker: ?Maker,
         \\    /// kreate: item Card
         \\    foe: any,
+        \\    /// kreate: item Card
+        \\    prey: ?any,
         \\    sizes: []int,
         \\    struct Maker { age: int }
         \\}
@@ -137,6 +139,7 @@ test "§13.2: a path to a null in the shipped data, and what isn't one" {
         \\function age = cards.moth.maker.age
         \\function foe(card: .Card) = [cards.moth.foe, .owl.foe, card.foe]
         \\function sizes = @count(cards.moth.sizes)
+        \\function prey = [cards.moth.prey, .owl.prey]
         \\
         },
     },

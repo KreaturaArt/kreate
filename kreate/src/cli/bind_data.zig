@@ -187,10 +187,12 @@ fn write_members(binding: *Binding, file: File, declaration: u32, depth: u32) Wr
         try writer.print("{f}", .{std.zig.fmtIdP(schema.member_name(@intCast(index)))});
         if (member.type != none) {
             try writer.writeAll(": ");
-            // An item slot may always be null, as its schema can't say so (§3.6.11).
+            // An item slot may always be null, `any` as `?any` (§3.6.11), whose type writes
+            // its own `?`.
+            const found = schema.types[member.type];
             const is_item_slot = schema.declarations[declaration].holds_slots and
-                schema.types[member.type].tag == .any;
-            if (is_item_slot) try writer.writeAll("?");
+                found.tag == .any;
+            if (is_item_slot and !found.optional) try writer.writeAll("?");
             try write_type(writer, file, member.type, member.marker);
         }
         try writer.writeAll(",\n");

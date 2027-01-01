@@ -504,7 +504,7 @@ an item reads its own entry (rule 2).
    | `kreate: plural` | a `[]bytes` or `?[]bytes` field | a counted name's forms, translated (rule 7) |
    | `kreate: enum` | a union whose cases have no payload, or, in an enum schema, a struct payload | a story enum: its cases (rule 5); a payload is its case's event data |
    | `kreate: enum NAME` | a map field (`{:}T`) or a root map (`$ = {:}T`) | a story enum `NAME`: the document's keys (rule 5) |
-   | `kreate: item NAME` | an `any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5) |
+   | `kreate: item NAME` | an `any`, `?any` or `[]any` field | an item of `NAME`, or a list of them, written `.moth` (rule 5); a `?any` may hold none |
    | `kreate: template NAME` | a `bytes` or `?bytes` field | a **text template**: text the reader sees, with slots the host fills from the struct `NAME`, translated (rule 11) |
    | `kreate: range FIRST LAST` | an `int` or `?int` field, or a union's case that carries one (`damage: int`) | a whole number from FIRST to LAST, both among them, `-5` or `100` as a script writes them, the lower one first |
 
@@ -535,6 +535,7 @@ an item reads its own entry (rule 2).
    | `bytes` marked `text` | text in the line's language (rule 7) |
    | `[]bytes` marked `plural` | a **plural text**: printed only through `@plural_of(n, forms)` (rule 7) |
    | a case of a union marked `enum`; an `any` marked `item` | a one-item set: an item (rule 5) |
+   | `?any` marked `item` | a one-item set, or the empty set where the field is `null` or left out |
    | `[]any` marked `item` | a set of those items |
    | a case of an unmarked union | not a value: an error where it is reached |
    | struct, map (`{:}T`), array (`[]T`) | a data value: read with paths and `@field`; a map's or array's entries counted with `@count` |
@@ -545,8 +546,12 @@ an item reads its own entry (rule 2).
 
    A document may leave out a `?T` field, which then reads as `null`, and a list (`[]T`) or a
    map (`{:}T`), which reads as empty: `@count` gives 0, and a list of items is the empty set.
-   Stock Ziggy accepts the same. Any other field must be written, and so must a plural's forms
-   (rule 7) and a map marked `kreate: enum NAME`, whose keys are the enum's items.
+   A `?any` marked `kreate: item NAME` that is left out or `null` holds no item: it reads as the
+   empty set, as an empty list of items does, and reading it is never a run-time error. A plain
+   `any` marked `item` holds one item, and `null` there is an error when the file is read.
+   Ziggy accepts the same, with `?any` from KreaturaArt's fork (§20 entry 85). Any other field
+   must be written, and so must a plural's forms (rule 7) and a map marked `kreate: enum NAME`,
+   whose keys are the enum's items.
 
 5. **Enums.** A union marked `kreate: enum` is a story enum: its cases are its items, numbered
    1, 2, 3 … in written order, in the story-wide namespace of §3.5. In a document a case is
@@ -685,8 +690,8 @@ an item reads its own entry (rule 2).
     schema, declared inside its root struct or the struct that holds the field (rule 3's
     note). Its fields are the slots: each a `bool`, `int`, `float` or `bytes`, an optional of
     one of them, or an `any` marked `kreate: item E`, where the enum `E` is declared by a keyed
-    map (rule 5). An `any` slot may always be null, as Ziggy has no `?any`; the bindings give it
-    the type `?E` (§11.3.3). A slot has no other marker, and its name is no keyword. The struct is
+    map (rule 5), or such a `?any`. Either slot may be null; the bindings give it the type `?E`
+    (§11.3.3). A slot has no other marker, and its name is no keyword. The struct is
     a type only, which no value of the document has, and has at most 32 fields. A template
     stands in a data file, not in a tool file (§3.7) or an enum schema.
 
@@ -709,7 +714,7 @@ an item reads its own entry (rule 2).
             draws: int,
             /// kreate: item CardKind
             /// The card it summons, if it summons one.
-            summons: any,
+            summons: ?any,
         }
     }
     ```
@@ -4367,6 +4372,15 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     would change Ziggy, `kreate_data`'s decode of one schema and one document, the linker, hot
     reload and the language server, to spare one copy of five cases in the samples
     ([ziggy-proposals.md](ziggy-proposals.md), proposal 2).
+85. Decided on 2027-01-01 by the maintainer: kreate takes Ziggy from KreaturaArt's fork,
+    [KreaturaArt/ziggy](https://github.com/KreaturaArt/ziggy), while the changes it proposed
+    upstream wait (issue 6f029da). Each change is a branch on upstream's main with a pull
+    request of its own; the fork's main merges every branch kreate uses, and kreate pins a
+    commit of that main. The language server, CI's check of the samples, Helix and fizzy all
+    take Ziggy from there. An `any` field that may hold nothing is `?any`, as in the fork, not
+    an `any` that may be left out (proposal 3); a `?any` marked `kreate: item NAME` that is left
+    out or `null` is the empty set (§3.6.4). Field defaults come from the fork too, once its main
+    has them (proposal 4).
 85. Decided on 2027-01-01 by the maintainer: everything here has one version and comes out together,
     by one tag `vX.Y.Z` and as one GitHub release ([releasing.md](../docs/releasing.md)). A fix in
     one plugin is a new version of all.

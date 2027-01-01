@@ -219,7 +219,7 @@ fn shapes_of(comptime names: Names, comptime Slots: type) []const Shape {
                 else => .any,
             } };
             if (shape.tag != .any) continue;
-            // An item slot may always be null, as its schema can't say so (§3.6.11).
+            // An item slot may always be null, `any` as `?any` (§3.6.11).
             shape.optional = false;
             for (names.enums) |declared| {
                 if (declared.type == Own) shape.enum_name = declared.name;
@@ -315,7 +315,8 @@ fn has_template(schema: *const Schema, entry: u32, field: []const u8, shapes: []
         const slot = schema.find_member(marker.slots, shape.name) orelse return false;
         const member = schema.members[slot];
         const found = schema.types[member.type];
-        if (found.tag != shape.tag or found.optional != shape.optional) return false;
+        if (found.tag != shape.tag) return false;
+        if (found.tag != .any and found.optional != shape.optional) return false;
         if (found.tag == .any and !std.mem.eql(u8, member.marker.name, shape.enum_name)) {
             return false;
         }

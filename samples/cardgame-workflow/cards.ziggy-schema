@@ -39,7 +39,7 @@ struct Card {
         leaves: int,
         /// kreate: item CardKind
         /// The card that takes its place when it is gone, if one does.
-        summons: any,
+        summons: ?any,
     }
 
     /// The core's rules, plain data: the story never reads it. A new case is a Zig

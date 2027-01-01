@@ -187,7 +187,7 @@ wait 150
   "params":{"textDocument":{"uri":"$root/cards.ziggy-schema"},"position":{"line":16,
   "character":29}}}
 < {"id":25,"result":{"contents":{"kind":"markdown",
-  "value":"```ziggy\nstruct CardText {\n    damage: int,\n    draws: int,\n    against_fliers: float,\n    lit: bool,\n    leaves: int,\n    summons: any,\n}\n```\n\nWhat the core gives a card's rules text each time it shows it (spec §3.6.11): a\ntype only, which no card holds. A new slot is a Zig change, as an ability is."},
+  "value":"```ziggy\nstruct CardText {\n    damage: int,\n    draws: int,\n    against_fliers: float,\n    lit: bool,\n    leaves: int,\n    summons: ?any,\n}\n```\n\nWhat the core gives a card's rules text each time it shows it (spec §3.6.11): a\ntype only, which no card holds. A new slot is a Zig change, as an ability is."},
   "range":{"start":{"line":16,"character":25},"end":{"line":16,"character":33}}}}
 > {"id":26,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":22,"character":28}}}
@@ -207,7 +207,7 @@ wait 150
 > {"id":29,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":40,"character":144}}}
 < {"id":29,"result":{"contents":{"kind":"markdown",
-  "value":"```ziggy\nsummons: any\n```\n\nThe card that takes its place when it is gone, if one does.\n\nAn item of `CardKind`."},
+  "value":"```ziggy\nsummons: ?any\n```\n\nThe card that takes its place when it is gone, if one does.\n\nAn item of `CardKind`."},
   "range":{"start":{"line":40,"character":141},"end":{"line":40,"character":148}}}}
 > {"id":30,"method":"textDocument/hover","params":{"textDocument":{"uri":"$root/cards.ziggy"},
   "position":{"line":40,"character":152}}}

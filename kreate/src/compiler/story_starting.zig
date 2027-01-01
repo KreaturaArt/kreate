@@ -257,8 +257,7 @@ pub const Env = struct {
                 const end = path.end;
                 assert(end.data_file != none);
                 const node = end.node;
-                // An optional field that is left out is null.
-                if (node == no_node) return error.DataNull;
+                // An optional field that is left out is null (node_value).
                 const value = try env.node_value(end.data_file, end.type, node, end.marker, heap);
                 return .{ .value = value };
             },
@@ -532,9 +531,16 @@ pub const Env = struct {
     ) Error!Value {
         const read = env.read_of(data_file);
         const document = &read.document;
-        const found = document.node(node);
-        if (found.tag == .null) return error.DataNull;
         const expected = read.schema.types[type_index];
+        // An optional field left out is null, and reading it fails, but for a `?any` item: it
+        // holds no item, the empty set (§3.6.4).
+        const is_item_or_none = expected.tag == .any and expected.optional and
+            marker.kind == .item;
+        if (node == no_node or document.node(node).tag == .null) {
+            if (is_item_or_none) return values.empty_set(heap);
+            return error.DataNull;
+        }
+        const found = document.node(node);
         const data: Value = .{
             .data = .{ .data_file = data_file, .node = node, .type = type_index },
         };
@@ -677,8 +683,12 @@ pub const Env = struct {
                 const member = read.schema.find_member(expected.child, name) orelse
                     return error.DataMissing;
                 const node = story_paths.member_value(read, data.node, member);
-                if (node == no_node) return error.DataNull;
                 const field = read.schema.members[member];
+                // An optional field that is left out is null, but for a `?any` item: node_value
+                // gives it the empty set.
+                const found = read.schema.types[field.type];
+                const is_item = found.tag == .any and field.marker.kind == .item;
+                if (node == no_node and !is_item) return error.DataNull;
                 return .{
                     .data_file = data.data_file,
                     .type = field.type,

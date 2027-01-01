@@ -1,15 +1,18 @@
 # Ziggy proposals
 
 Changes kreate would like to propose to [Ziggy](https://ziggy-lang.io) upstream. Until they
-land, kreate works around each one (spec §3.6). Proposals 1, 3 and 4 are open upstream.
-Proposal 2 was dropped (spec decision 84); its number stays, so the others
-keep theirs.
+land, kreate works around each one (spec §3.6), or takes it from KreaturaArt's fork (spec
+decision 85). Proposals 1, 3 and 4 are open upstream, 1 and 3 as pull requests, and kreate has
+1 and 3 from the fork. Proposal 2 was dropped (spec decision 84); its number stays, so the
+others keep theirs.
 
-Each finding was checked with stock `ziggy` 0.3.0, the version the repository pins.
+Each finding was checked with stock `ziggy` 0.3.0.
 
 ## 1. Doc comments on every top-level declaration
 
-Upstream: [kristoff-it/ziggy#96](https://github.com/kristoff-it/ziggy/issues/96).
+Upstream: [kristoff-it/ziggy#96](https://github.com/kristoff-it/ziggy/issues/96), with the
+pull request [#98](https://github.com/kristoff-it/ziggy/pull/98), in KreaturaArt's fork since
+`88a0904`.
 
 **Today.** A schema may put a doc comment on the first declaration after `$ = …` and on
 declarations nested in a struct. A doc comment on any later top-level declaration fails:
@@ -57,7 +60,7 @@ schema and document; a linker, hot reload and watcher that follow imports; and d
 across files in the language server and the grammars. Stock `ziggy check` checking an item
 field's cases would be the one gain.
 
-## 3. Omitting an `any` field
+## 3. `?any`, an `any` field that may be left out
 
 Upstream: [kristoff-it/ziggy#95](https://github.com/kristoff-it/ziggy/issues/95).
 
@@ -85,13 +88,18 @@ for the document `.{ .n = 1 }`; with `.kind = null` it passes. `kind: ?any` fail
 for "a key of that map". Such a field can't be left out: a card that grows into nothing must
 still write `.grows_into`.
 
-**Proposal.** A missing `any` field reads as `null`, as a missing `?T` field does. `?any`
-stays disallowed, like `??`, since it would add nothing (upstream #80 argues the same for
-`?[]`).
+**Proposal.** `?any`: an `any` field that may be left out, as a `?T` field may. It accepts
+the same values as `any`; only a document may leave it out. A plain `any` keeps today's
+rules. The maintainer chose this on 2027-01-01 over the first proposal here, that any `any`
+field may be left out and reads as `null` (spec decision 85): the schema then says which
+fields may be missing, as it does for every other type.
 
-**Once it lands,** decide in spec §3.6.3 what an omitted field marked `item` means. Until
-then, a schema uses an unmarked union with a `none` case, or an array (`[]any`) that may be
-empty.
+Pull request: [kristoff-it/ziggy#99](https://github.com/kristoff-it/ziggy/pull/99), in
+KreaturaArt's fork since `cacbe9d`, which kreate pins.
+
+**In kreate** (spec §3.6.3–4): a `?any` marked `kreate: item NAME` that is left out or
+`null` holds no item and reads as the empty set. The Zig bindings give it `?NAME`, and a
+core's Zig type decodes it into an optional.
 
 ## 4. Field defaults
 

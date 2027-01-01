@@ -280,7 +280,9 @@ const Checker = struct {
             .area, .character => found.tag == .bytes or found.tag == .map,
             .plural => found.tag == .slice and element.tag == .bytes and !element.optional,
             .@"enum" => found.tag == .map and marker.name.len > 0,
-            .item => found.tag == .any or (found.tag == .slice and element.tag == .any),
+            // `?any` may hold no item; a list's elements may not (§3.6.3).
+            .item => found.tag == .any or
+                (found.tag == .slice and element.tag == .any and !element.optional),
             .range => found.tag == .int,
             .none => unreachable,
         };
