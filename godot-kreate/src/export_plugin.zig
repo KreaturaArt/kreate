@@ -26,14 +26,18 @@ const Registry = godot.extension.Registry;
 const String = godot.builtin.String;
 
 const addon = "res://addons/kreate/";
+const bin = addon ++ "bin/";
 const extension_path = addon ++ "kreate.gdextension";
 /// Which extensions a game loads.
 const extension_list_path = "res://.godot/extension_list.cfg";
-/// The library for each system, by its feature in the preset, as `kreate.gdextension` has it.
-const libraries = [_]struct { feature: [:0]const u8, path: [:0]const u8 }{
-    .{ .feature = "linux", .path = addon ++ "bin/libkreate.so" },
-    .{ .feature = "windows", .path = addon ++ "bin/kreate.dll" },
-    .{ .feature = "macos", .path = addon ++ "bin/libkreate.dylib" },
+const Library = struct { system: [:0]const u8, processor: ?[:0]const u8, path: [:0]const u8 };
+/// The library for each system, by its features in the preset, as `kreate.gdextension` has it.
+const libraries = [_]Library{
+    .{ .system = "linux", .processor = "x86_64", .path = bin ++ "libkreate.linux.x86_64.so" },
+    .{ .system = "linux", .processor = "arm64", .path = bin ++ "libkreate.linux.arm64.so" },
+    .{ .system = "windows", .processor = "x86_64", .path = bin ++ "kreate.windows.x86_64.dll" },
+    .{ .system = "windows", .processor = "arm64", .path = bin ++ "kreate.windows.arm64.dll" },
+    .{ .system = "macos", .processor = null, .path = bin ++ "libkreate.macos.dylib" },
 };
 
 pub const KreateExportPlugin = struct {
@@ -150,9 +154,10 @@ pub const KreateExportPlugin = struct {
         plugin.add_file(extension_path, variants.slice_of(&extension));
         plugin.add_file(extension_list_path, extension_path ++ "\n");
         for (libraries) |library| {
-            var feature: String = .fromLatin1(library.feature);
-            defer feature.deinit();
-            if (!features.has(feature)) continue;
+            if (!has_feature(features, library.system)) continue;
+            if (library.processor) |processor| {
+                if (!has_feature(features, processor)) continue;
+            }
             var library_path: String = .fromLatin1(library.path);
             defer library_path.deinit();
             var tags: PackedStringArray = .init();
@@ -163,5 +168,11 @@ pub const KreateExportPlugin = struct {
             return;
         }
         reports.failed("the export has no kreate library: there is none for its system", .{});
+    }
+
+    fn has_feature(features: *const PackedStringArray, name: [:0]const u8) bool {
+        var feature: String = .fromLatin1(name);
+        defer feature.deinit();
+        return features.has(feature);
     }
 };

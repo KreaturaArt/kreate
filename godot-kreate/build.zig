@@ -16,12 +16,12 @@ pub fn build(b: *std.Build) void {
     add_spikes(b, target, optimize, module);
 }
 
-fn add_plugin(
+fn add_extension(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     godot: *std.Build.Module,
-) void {
+) ?*gdzig.Extension {
     const kreate = b.dependency("kreate", .{ .target = target, .optimize = optimize });
     const extension = gdzig.addExtension(b, .{
         .name = "kreate",
@@ -40,16 +40,94 @@ fn add_plugin(
         .entry_symbol = "kreate_init",
         .target = target,
         .optimize = optimize,
-    }) orelse return;
+    }) orelse return null;
+    // gdzig takes the first of its modules that a build has, which may be for another system.
+    extension.compile.root_module.addImport("gdzig", godot);
+    return extension;
+}
+
+/// Where the addon has the library for a system: as addon/kreate.gdextension and
+/// src/export_plugin.zig name it, with Godot's words for the processors.
+fn library_path(b: *std.Build, target: std.Target) []const u8 {
+    const processor = if (target.cpu.arch == .aarch64) "arm64" else "x86_64";
+    return switch (target.os.tag) {
+        .macos => "bin/libkreate.macos.dylib",
+        .windows => b.fmt("bin/kreate.windows.{s}.dll", .{processor}),
+        else => b.fmt("bin/libkreate.linux.{s}.so", .{processor}),
+    };
+}
+
+/// The addon as it is released: with the library of each system that Godot's editor has.
+fn add_release(b: *std.Build, optimize: std.builtin.OptimizeMode) void {
+    const addon = b.addWriteFiles();
+    _ = addon.addCopyDirectory(b.path("addon"), "", .{});
+    _ = addon.addCopyFile(b.path("../LICENSE"), "LICENSE");
+    for ([_]std.Target.Query{
+        .{ .cpu_arch = .x86_64, .os_tag = .linux, .abi = .gnu },
+        .{ .cpu_arch = .aarch64, .os_tag = .linux, .abi = .gnu },
+        .{ .cpu_arch = .x86_64, .os_tag = .windows },
+        .{ .cpu_arch = .aarch64, .os_tag = .windows },
+    }) |query| {
+        const target = b.resolveTargetQuery(query);
+        const library = add_library(b, target, optimize) orelse return;
+        _ = addon.addCopyFile(library, library_path(b, target.result));
+    }
+
+    const universal = b.addRunArtifact(add_universal(b, .executable));
+    const library = universal.addOutputFileArg("libkreate.dylib");
+    for ([_]std.Target.Cpu.Arch{ .aarch64, .x86_64 }) |processor| {
+        const target = b.resolveTargetQuery(.{ .cpu_arch = processor, .os_tag = .macos });
+        universal.addFileArg(add_library(b, target, optimize) orelse return);
+    }
+    _ = addon.addCopyFile(library, "bin/libkreate.macos.dylib");
+
+    const install = b.addInstallDirectory(.{
+        .source_dir = addon.getDirectory(),
+        .install_dir = .{ .custom = "release" },
+        .install_subdir = "addons/kreate",
+    });
+    const step = b.step("release", "Build the addon for every system into zig-out/release");
+    step.dependOn(&install.step);
+}
+
+fn add_library(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+) ?std.Build.LazyPath {
+    const godot = b.dependency("gdzig", .{ .target = target, .optimize = optimize });
+    const extension = add_extension(b, target, optimize, godot.module("gdzig")) orelse return null;
+    return extension.output;
+}
+
+fn add_universal(b: *std.Build, comptime kind: enum { executable, tests }) *std.Build.Step.Compile {
+    const module = b.createModule(.{
+        .root_source_file = b.path("tools/universal.zig"),
+        .target = b.graph.host,
+    });
+    return switch (kind) {
+        .executable => b.addExecutable(.{ .name = "universal", .root_module = module }),
+        .tests => b.addTest(.{ .root_module = module }),
+    };
+}
+
+fn add_plugin(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    godot: *std.Build.Module,
+) void {
+    const extension = add_extension(b, target, optimize, godot) orelse return;
     // The addon as a game gets it, its library beside its .gdextension file.
     const addon = b.addWriteFiles();
     _ = addon.addCopyDirectory(b.path("addon"), "", .{});
-    _ = addon.addCopyFile(extension.output, b.fmt("bin/{s}", .{extension.filename}));
+    _ = addon.addCopyFile(extension.output, library_path(b, target.result));
     b.installDirectory(.{
         .source_dir = addon.getDirectory(),
         .install_dir = .prefix,
         .install_subdir = "addons/kreate",
     });
+    add_release(b, optimize);
     for (projects) |project| {
         const install = b.addInstallDirectory(.{
             .source_dir = addon.getDirectory(),
@@ -70,20 +148,24 @@ fn add_plugin(
     });
 
     add_checks(b, addon);
+    const test_step = b.step("test", "Run the tests of the tool that makes macOS's library");
+    test_step.dependOn(&b.addRunArtifact(add_universal(b, .tests)).step);
 
     const lint = b.addRunArtifact(b.addExecutable(.{
         .name = "lint",
         .root_module = b.createModule(.{
-            .root_source_file = kreate.path("tools/lint.zig"),
+            .root_source_file = b.path("../kreate/tools/lint.zig"),
             .target = b.graph.host,
         }),
     }));
     lint.setCwd(b.path("."));
     lint.has_side_effects = true;
-    lint.addArgs(&.{ "src", "build.zig" });
+    lint.addArgs(&.{ "src", "tools", "build.zig" });
     const style = b.step("lint", "Check TigerStyle rules and the format of the Zig sources");
     style.dependOn(&lint.step);
-    const paths = [_]std.Build.LazyPath{ b.path("build.zig"), b.path("src"), b.path("spikes/src") };
+    const paths = [_]std.Build.LazyPath{
+        b.path("build.zig"), b.path("src"), b.path("tools"), b.path("spikes/src"),
+    };
     style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
 }
 

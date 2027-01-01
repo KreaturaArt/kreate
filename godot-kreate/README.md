@@ -9,7 +9,11 @@ GDExtension for Godot 4.7 written in Zig with [gdzig](https://github.com/gdzig/g
 ```sh
 mise //godot-kreate:build    # builds the addon into zig-out/addons/kreate and the projects here
 mise //godot-kreate:check    # checks it in Godot, without a window
+mise //godot-kreate:release  # builds the addon for every system into zig-out/release
 ```
+
+A build's addon has the library of the system that it is built on. That of `release` has those of
+Linux and Windows for x86_64 and arm64 and macOS's universal one, all built on any one of them.
 
 A game has the folder `addons/kreate`, and its story in `res://story`, or where the project setting
 `kreate/story` says. The next start of Godot's editor adds the autoload `Kreate`; there is no plugin
@@ -93,5 +97,6 @@ if $KreateDialogBox.is_reading():
   The build copies it to `zig-out/editor_checks`, as the plugin writes to the project.
 - `checks/`: a project whose scenes check the plugin, one for each part. Its `check.gd` writes down
   what it hears, and fails with exit code 1.
+- `tools/`: what the build runs, which puts macOS's two libraries into one.
 - `spikes/`: the spikes of milestone M0, throwaway code. What they found is in
   [SPIKES.md](SPIKES.md).

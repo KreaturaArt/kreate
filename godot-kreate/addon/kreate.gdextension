@@ -8,11 +8,14 @@ reloadable = false
 
 [libraries]
 
-macos.debug = "bin/libkreate.dylib"
-macos.release = "bin/libkreate.dylib"
-windows.debug.x86_64 = "bin/kreate.dll"
-windows.release.x86_64 = "bin/kreate.dll"
-linux.debug.x86_64 = "bin/libkreate.so"
-linux.release.x86_64 = "bin/libkreate.so"
-linux.debug.arm64 = "bin/libkreate.so"
-linux.release.arm64 = "bin/libkreate.so"
+; The addon that a build makes has the library of its own system; that of a release has all.
+macos.debug = "bin/libkreate.macos.dylib"
+macos.release = "bin/libkreate.macos.dylib"
+windows.debug.x86_64 = "bin/kreate.windows.x86_64.dll"
+windows.release.x86_64 = "bin/kreate.windows.x86_64.dll"
+windows.debug.arm64 = "bin/kreate.windows.arm64.dll"
+windows.release.arm64 = "bin/kreate.windows.arm64.dll"
+linux.debug.x86_64 = "bin/libkreate.linux.x86_64.so"
+linux.release.x86_64 = "bin/libkreate.linux.x86_64.so"
+linux.debug.arm64 = "bin/libkreate.linux.arm64.so"
+linux.release.arm64 = "bin/libkreate.linux.arm64.so"

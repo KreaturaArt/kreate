@@ -7,13 +7,17 @@ zig = "0.17.1"
 description = "Build the addon into zig-out/addons/kreate and the projects here"
 run = "zig build"
 
+[tasks.release]
+description = "Build the addon for every system into zig-out/release/addons/kreate"
+run = "zig build release -Doptimize=ReleaseSafe"
+
 [tasks.check]
 description = "Check the plugin in Godot without a window"
 run = "zig build check"
 
 [tasks.ci]
 description = "Run formatting, lint and the checks in Godot"
-run = ["zig build lint", "zig build check"]
+run = ["zig build lint", "zig build test", "zig build check"]
 
 [tasks.demo]
 description = "Play the demo, the lantern fair"
