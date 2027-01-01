@@ -54,6 +54,22 @@ jobs:
           working_directory: kreate-app
           cache: ${{ github.ref_type != 'tag' }}
 
+      # Zig's packages (mise.toml sends them to kreate-app/zig-pkg), so a run doesn't fetch them
+      # again from servers that sometimes fail, as gitlab.freedesktop.org, which has most of SDL's.
+      # A package's folder is named by its hash: a restored older cache only holds more. The key
+      # is the manifests this build reads, so another folder's pin saves no copy of a few hundred
+      # MB. Not for a release, which builds from nothing but the repository (the job below).
+      - name: Cache Zig packages
+        if: github.ref_type != 'tag'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: kreate-app/zig-pkg
+          key: >-
+            zig-pkg-kreate-app-${{ runner.os }}-${{ hashFiles('kreate-app/build.zig.zon',
+            'fizzy-kreate/build.zig.zon', 'kreate/build.zig.zon',
+            'tree-sitter-kreate/build.zig.zon', 'tree-sitter-krtest/build.zig.zon') }}
+          restore-keys: zig-pkg-kreate-app-${{ runner.os }}-
+
       - name: Fetch the packages
         run: mise run fetch
 
