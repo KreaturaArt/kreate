@@ -4,7 +4,8 @@ A plugin for [fizzy](https://github.com/fizzyedit/fizzy), an editor written in Z
 writer works on a [kreate](../README.md) story. It is at its beginning. So far it has:
 
 - **Colours** for scripts (`.krt`, `.kreate`), by the same grammar as in
-  [the other editors](../editors/README.md), for fizzy's dark and light themes.
+  [the other editors](../editors/README.md), and for [story tests](../tree-sitter-krtest/README.md)
+  (`.krtest`), for fizzy's dark and light themes.
 - **What the [language server](../design/spec.md#115-the-language-server) knows**, in scripts and in the story's
   Ziggy files: completion with docs while you type, what a name means under the pointer, the way to
   its declaration (Ctrl or Cmd and a click), and *Format Document*. It is built into the plugin and

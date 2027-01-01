@@ -1,4 +1,5 @@
-//! The colours of kreate's scripts, by the captures of tree-sitter-kreate's `highlights.scm`.
+//! The colours of kreate's scripts and story tests, by the captures of the `highlights.scm` of
+//! tree-sitter-kreate and tree-sitter-krtest.
 //!
 //! fizzy asks on every frame, so the colours follow its theme: one table is for dark themes and
 //! one for light ones. For a capture it takes the last entry whose name the capture starts with.
@@ -6,7 +7,8 @@
 const std = @import("std");
 const dvui = @import("dvui");
 const sdk = @import("fizzy_sdk");
-const grammar = @import("tree-sitter-kreate");
+const script_grammar = @import("tree-sitter-kreate");
+const test_grammar = @import("tree-sitter-krtest");
 
 const assert = std.debug.assert;
 
@@ -68,16 +70,28 @@ fn dvui_colour(value: u24) dvui.Color {
 /// `sdk.LanguageSupport.VTable.treeSitterHighlight`.
 pub fn tree_sitter_highlight(_: *anyopaque, extension: []const u8) ?sdk.TreeSitterHighlight {
     if (!dvui.useTreeSitter) return null;
-    if (!is_script(extension)) return null;
-    return highlight_for(dvui.themeGet().dark);
+    return highlight_for(kind_of(extension) orelse return null, dvui.themeGet().dark);
 }
 
-fn highlight_for(is_dark: bool) sdk.TreeSitterHighlight {
-    const queries = grammar.queries.highlights;
+const Kind = enum { script, story_test };
+
+fn kind_of(extension: []const u8) ?Kind {
+    if (is_script(extension)) return .script;
+    return if (std.ascii.eqlIgnoreCase(extension, ".krtest")) .story_test else null;
+}
+
+fn highlight_for(kind: Kind, is_dark: bool) sdk.TreeSitterHighlight {
+    const queries = switch (kind) {
+        .script => script_grammar.queries.highlights,
+        .story_test => test_grammar.queries.highlights,
+    };
     assert(queries.len > 0);
     return .{
         // The hook's type has no const; the runtime only reads the language.
-        .language = @ptrCast(@constCast(grammar.language())),
+        .language = switch (kind) {
+            .script => @ptrCast(@constCast(script_grammar.language())),
+            .story_test => @ptrCast(@constCast(test_grammar.language())),
+        },
         .queries = queries,
         .highlights = if (is_dark) &styles_dark else &styles_light,
     };
@@ -95,12 +109,13 @@ const testing = std.testing;
 const c = dvui.c;
 const samples = @import("samples");
 
-test "scripts are ours, and nothing else is" {
+test "scripts and story tests are ours, and nothing else is" {
     for ([_][]const u8{ ".krt", ".kreate", ".KRT" }) |extension| {
-        try testing.expect(is_script(extension));
+        try testing.expectEqual(.script, kind_of(extension));
     }
-    for ([_][]const u8{ "", ".", "krt", ".krtest", ".ziggy", ".zig" }) |extension| {
-        try testing.expect(!is_script(extension));
+    try testing.expectEqual(.story_test, kind_of(".krtest"));
+    for ([_][]const u8{ "", ".", "krt", ".ziggy", ".zig" }) |extension| {
+        try testing.expectEqual(null, kind_of(extension));
     }
 }
 
@@ -141,8 +156,12 @@ fn linear(channel: u8) f64 {
     return if (part <= 0.04045) part / 12.92 else std.math.pow(f64, (part + 0.055) / 1.055, 2.4);
 }
 
-test "every capture of the grammar's query has a colour" {
-    const highlight = highlight_for(true);
+test "every capture of the grammars' queries has a colour" {
+    for (std.enums.values(Kind)) |kind| try expect_colours(kind);
+}
+
+fn expect_colours(kind: Kind) !void {
+    const highlight = highlight_for(kind, true);
     var offset: u32 = 0;
     var problem: c.TSQueryError = 0;
     const query = c.ts_query_new(
@@ -183,19 +202,34 @@ test "a more exact name comes after the one it starts with, as the last match wi
 }
 
 test "the samples parse without an error in the runtime that fizzy brings" {
-    const parser = c.ts_parser_new() orelse return error.OutOfMemory;
-    defer c.ts_parser_delete(parser);
-    const language = highlight_for(true).language;
-    try testing.expect(c.ts_parser_set_language(parser, @ptrCast(@alignCast(language))));
     for (samples.all) |sample| {
         errdefer std.debug.print("sample {s}\n", .{sample.path});
-        const tree = c.ts_parser_parse_string(
-            parser,
-            null,
-            sample.text.ptr,
-            @intCast(sample.text.len),
-        ) orelse return error.OutOfMemory;
-        defer c.ts_tree_delete(tree);
-        try testing.expect(!c.ts_node_has_error(c.ts_tree_root_node(tree)));
+        try expect_parses(.script, sample.text);
     }
+    const io = testing.io;
+    var folder = try std.Io.Dir.cwd().openDir(io, "../samples", .{ .iterate = true });
+    defer folder.close(io);
+    var walker = try folder.walk(testing.allocator);
+    defer walker.deinit();
+    var count: u32 = 0;
+    while (try walker.next(io)) |entry| {
+        if (!std.mem.endsWith(u8, entry.path, ".krtest")) continue;
+        errdefer std.debug.print("story test {s}\n", .{entry.path});
+        const text = try folder.readFileAlloc(io, entry.path, testing.allocator, .unlimited);
+        defer testing.allocator.free(text);
+        try expect_parses(.story_test, text);
+        count += 1;
+    }
+    try testing.expect(count > 0);
+}
+
+fn expect_parses(kind: Kind, text: []const u8) !void {
+    const parser = c.ts_parser_new() orelse return error.OutOfMemory;
+    defer c.ts_parser_delete(parser);
+    const language = highlight_for(kind, true).language;
+    try testing.expect(c.ts_parser_set_language(parser, @ptrCast(@alignCast(language))));
+    const tree = c.ts_parser_parse_string(parser, null, text.ptr, @intCast(text.len)) orelse
+        return error.OutOfMemory;
+    defer c.ts_tree_delete(tree);
+    try testing.expect(!c.ts_node_has_error(c.ts_tree_root_node(tree)));
 }

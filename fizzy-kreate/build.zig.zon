@@ -11,6 +11,7 @@
         },
         .kreate = .{ .path = "../kreate" },
         .tree_sitter_kreate = .{ .path = "../tree-sitter-kreate" },
+        .tree_sitter_krtest = .{ .path = "../tree-sitter-krtest" },
     },
     .paths = .{
         "ICON.png",

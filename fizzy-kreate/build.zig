@@ -14,6 +14,11 @@ pub fn build(b: *std.Build) void {
     const plugin = fizzy.plugin.create(b, .{ .target = target, .optimize = optimize });
     const grammar = b.dependency("tree_sitter_kreate", .{ .target = target, .optimize = optimize });
     plugin.module.addImport("tree-sitter-kreate", grammar.module("tree-sitter-kreate"));
+    const tests_grammar = b.dependency("tree_sitter_krtest", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    plugin.module.addImport("tree-sitter-krtest", tests_grammar.module("tree-sitter-krtest"));
     plugin.module.addImport("samples", b.createModule(.{
         .root_source_file = b.path("../samples/samples.zig"),
     }));
