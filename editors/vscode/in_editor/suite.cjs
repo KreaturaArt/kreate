@@ -59,6 +59,21 @@ async function change(document, old, text) {
   assert.ok(await workspace.applyEdit(edit));
 }
 
+/**
+ * Puts `text` in place of the first `old` and saves, which has VS Code lay it out as before. It
+ * does so only once it has started altogether, which may be seconds after the tests have begun.
+ */
+async function formatsOnSave(document, old, text) {
+  const before = document.getText();
+  await until("the layout", async () => {
+    await change(document, old, text);
+    assert.ok(await document.save());
+    if (document.getText() === before) return true;
+    await change(document, text, old);
+    return false;
+  });
+}
+
 const messagesOf = ({ uri }) => languages.getDiagnostics(uri).map(({ message }) => message);
 const says = (document, text) => () => messagesOf(document).some((each) => each.includes(text));
 const saysNot = (document, text) => () => !says(document, text)();
@@ -185,23 +200,18 @@ const storyTests = {
   },
   "a file is formatted when it is saved": async () => {
     const document = await open("story.krt");
-    const before = document.getText();
-    await change(document, "    cue greets\n        @reset", "  cue   greets\n   @reset");
-    assert.ok(await document.save());
-    assert.equal(document.getText(), before);
+    await formatsOnSave(document, "    cue greets\n        @reset", "  cue   greets\n   @reset");
   },
   "a data file is checked and formatted by its schema": async () => {
     const document = await open("relics.ziggy");
     assert.equal(document.languageId, "ziggy");
     // The sample may end in a line more than the formatter leaves.
     await commands.executeCommand("editor.action.formatDocument");
-    const before = document.getText();
     await change(document, ".rarity = .common", ".rarity = .comon");
     await until("the error", () => messagesOf(document).length > 0);
-    await change(document, ".rarity = .comon", ".rarity =   .common");
+    await change(document, ".rarity = .comon", ".rarity = .common");
     await until("no error", () => messagesOf(document).length === 0);
-    assert.ok(await document.save());
-    assert.equal(document.getText(), before);
+    await formatsOnSave(document, ".rarity = .common", ".rarity =   .common");
   },
   "a file that something else changes on the disk is read again": async () => {
     const document = await open("story.krt");
