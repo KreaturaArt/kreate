@@ -3,7 +3,10 @@
 const std = @import("std");
 const lucide = @import("icons").tvg.lucide;
 const sdk = @import("fizzy_sdk");
+const editor = @import("editor.zig");
+const language = @import("language.zig");
 const player = @import("player.zig");
+const player_view = @import("player_view.zig");
 
 const Pick = sdk.Command.Params(struct {
     number: sdk.Command.Arg(u32, .{
@@ -18,6 +21,8 @@ const Line = sdk.Command.Params(struct {
     }),
 });
 
+pub const play_here_id = "kreate.playHere";
+
 pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
     const commands = [_]sdk.Command{
         .{
@@ -25,6 +30,13 @@ pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
             .title = "Play from the Start",
             .icon = lucide.@"rotate-ccw",
             .run = restart,
+        },
+        .{
+            .id = play_here_id,
+            .title = "Play from Here",
+            .icon = lucide.play,
+            .run = play_here,
+            .isEnabled = is_at_script,
         },
         .{
             .id = "kreate.playBack",
@@ -60,6 +72,20 @@ pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
         registered.isEnabled = command.isEnabled orelse has_story;
         try host.registerCommand(registered);
     }
+}
+
+/// Whether the file that the person sees is a script.
+pub fn is_at_script(_: *anyopaque) bool {
+    const document = sdk.host().activeDoc() orelse return false;
+    const path = document.owner.documentPath(document);
+    return language.is_running() and language.serves(path) and
+        player_view.is_script(std.fs.path.extension(path));
+}
+
+/// Plays what the caret is in: an area, or an answer line's event.
+fn play_here(_: *anyopaque) anyerror!void {
+    const here = editor.caret(sdk.host().arena()) orelse return;
+    player.begin_at(here.path, here.line);
 }
 
 fn has_story(_: *anyopaque) bool {

@@ -17,6 +17,7 @@ const problems = @import("problems.zig");
 const references = @import("references.zig");
 const search = @import("search.zig");
 const settings = @import("settings.zig");
+const story_events = @import("story_events.zig");
 const travel = @import("travel.zig");
 
 const Host = sdk.Host;
@@ -62,6 +63,13 @@ fn register_surfaces(host: *Host, owner: *sdk.Plugin) !void {
             .draw = outline.draw_outline,
         },
         .{
+            .id = story_events.surface_id,
+            .title = "Events",
+            .icon = .{ .tvg = lucide.zap },
+            .keywords = sdk.keywords.ide.sidebar,
+            .draw = story_events.draw_events,
+        },
+        .{
             .id = search.surface_id,
             .title = "Go to Anything",
             .icon = .{ .tvg = lucide.search },
@@ -89,6 +97,7 @@ fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
         .{ .id = "kreate.nextProblem", .title = "Next Problem", .run = next_problem },
         .{ .id = "kreate.previousProblem", .title = "Previous Problem", .run = previous_problem },
         .{ .id = "kreate.showOutline", .title = "Show Outline", .run = show_outline },
+        .{ .id = "kreate.showEvents", .title = "Show Events", .run = show_events },
         .{ .id = "kreate.goToAnything", .title = "Go to Anything…", .run = go_to_anything },
         .{
             .id = "kreate.references",
@@ -116,6 +125,7 @@ fn register_commands(host: *Host, owner: *sdk.Plugin) !void {
         lucide.@"chevron-down",
         lucide.@"chevron-up",
         lucide.@"list-tree",
+        lucide.zap,
         lucide.search,
         lucide.link,
         lucide.pencil,
@@ -136,6 +146,10 @@ fn show_problems(_: *anyopaque) anyerror!void {
 
 fn show_outline(_: *anyopaque) anyerror!void {
     _ = sdk.host().revealSurface(outline_id);
+}
+
+fn show_events(_: *anyopaque) anyerror!void {
+    _ = sdk.host().revealSurface(story_events.surface_id);
 }
 
 fn next_problem(_: *anyopaque) anyerror!void {
@@ -189,10 +203,13 @@ fn draw_menu(_: ?*anyopaque) anyerror!void {
     const rows = [_][2][]const u8{
         .{ "Find References", "kreate.references" },
         .{ "Rename…", "kreate.rename" },
+        .{ "Play from Here", player_commands.play_here_id },
     };
     if (!is_in_story(undefined)) return;
     for (rows) |row| {
         const title, const command = row;
+        const is_play = std.mem.eql(u8, command, player_commands.play_here_id);
+        if (is_play and !player_commands.is_at_script(undefined)) continue;
         if (host.drawMenuItem(title, command)) try host.runCommand(command);
     }
 }

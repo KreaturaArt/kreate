@@ -246,7 +246,9 @@ fn files_changed(_: *anyopaque, event: sdk.events.Event) void {
     for (changed.events) |change| {
         // A folder takes the files in it along.
         const is_file = change.object == .file;
-        if (is_file and !is_served(std.fs.path.extension(change.path))) continue;
+        const extension = std.fs.path.extension(change.path);
+        // The player has the languages' catalogs.
+        if (is_file and !is_served(extension) and !std.mem.eql(u8, extension, ".po")) continue;
         calls.kreate_service_news(.of(change.path));
     }
 }

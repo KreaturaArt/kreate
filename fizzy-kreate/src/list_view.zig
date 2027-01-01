@@ -33,6 +33,8 @@ pub const Options = struct {
     /// its path.
     place: enum { none, name, path } = .path,
     buttons_of: ?*const ButtonsOf = null,
+    /// Only the row under the pointer has its buttons, where the text needs the room.
+    hides_buttons: bool = false,
     /// What a list without rows says.
     nothing: []const u8,
 };
@@ -134,13 +136,13 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
         .path => draw_place(row, path_shown(row.path.slice())),
     }
     var act: ?@FieldType(Choice, "act") = null;
-    if (options.buttons_of) |buttons_of| {
+    if (options.buttons_of) |buttons_of| if (is_hovered or !options.hides_buttons) {
         var titles: [buttons_max][]const u8 = undefined;
         const count = buttons_of(row, &titles);
         for (titles[0..count], 0..) |title, number| {
             if (button(title, number)) act = .{ .button = @intCast(number) };
         }
-    }
+    };
     var label: dvui.WidgetData = undefined;
     dvui.labelNoFmt(@src(), row.text.slice(), .{ .align_y = 0.5 }, .{
         .data_out = &label,
@@ -227,6 +229,8 @@ fn icon_of(kind: RowKind) []const u8 {
         .field => lucide.minus,
         .file => lucide.@"file-text",
         .text => lucide.text,
+        .level => lucide.map,
+        .event => lucide.zap,
     };
 }
 
@@ -235,7 +239,7 @@ pub fn color_of(kind: RowKind) dvui.Color {
     return switch (kind) {
         // The red alone is hard to read as a line or a digit on fizzy's dark themes.
         .failure => theme.color(.err, .fill).lerp(theme.color(.window, .text), 0.35),
-        .information, .area, .cue => theme.color(.highlight, .fill),
+        .information, .area, .cue, .event => theme.color(.highlight, .fill),
         else => dim(theme.color(.window, .text)),
     };
 }

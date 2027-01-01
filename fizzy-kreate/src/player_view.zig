@@ -13,9 +13,11 @@ const sdk = @import("fizzy_sdk");
 const boundary = @import("boundary.zig");
 const language = @import("language.zig");
 const list_view = @import("list_view.zig");
+const editor = @import("editor.zig");
 const player = @import("player.zig");
 const problems = @import("problems.zig");
 const settings = @import("settings.zig");
+const story_events = @import("story_events.zig");
 const travel = @import("travel.zig");
 
 const PlayRow = boundary.PlayRow;
@@ -30,6 +32,8 @@ const flash_time_us: i32 = 1_800_000;
 /// A row has its place two frames after it was first drawn.
 const settling_frames: u8 = 3;
 const side_points: f32 = 18;
+/// As many as a story may have.
+const languages_max = 64;
 
 /// What a pane keeps between two frames.
 const Pane = struct {
@@ -56,7 +60,7 @@ pub fn supports_preview(_: *anyopaque, extension: []const u8) bool {
     return is_script(extension);
 }
 
-fn is_script(extension: []const u8) bool {
+pub fn is_script(extension: []const u8) bool {
     return std.ascii.eqlIgnoreCase(extension, ".krt") or
         std.ascii.eqlIgnoreCase(extension, ".kreate");
 }
@@ -141,12 +145,15 @@ fn draw_bar(scene: *const Scene, is_text_hidden: bool) void {
     defer bar.deinit();
     const has_story = player.has_story();
     if (bar_button("From the start", lucide.@"rotate-ccw", has_story)) player.restart();
+    if (bar_button("Play from the caret", lucide.play, has_story)) play_here();
     if (bar_button("Back one turn", lucide.@"undo-2", player.can_go_back())) player.go_back();
     if (bar_button("Copy the text", lucide.copy, has_story)) player.copy_text();
     const title = if (settings.shows_tags()) "Hide the tags" else "Show the tags";
     if (bar_button(title, lucide.hash, has_story)) {
         settings.set_shows_tags(!settings.shows_tags());
     }
+    draw_seed(scene, has_story);
+    draw_languages(scene);
     var buffer: [64]u8 = undefined;
     const is_begun = scene.turns_count > 1 or scene.waiting_count > 0;
     const said = if (is_text_hidden and !is_begun)
@@ -160,6 +167,47 @@ fn draw_bar(scene: *const Scene, is_text_hidden: bool) void {
     });
 }
 
+fn play_here() void {
+    const here = editor.caret(sdk.host().arena()) orelse return;
+    player.begin_at(here.path, here.line);
+}
+
+fn draw_seed(scene: *const Scene, has_story: bool) void {
+    var buffer: [64]u8 = undefined;
+    const format = "Other random numbers than those of seed {d}";
+    const title = if (scene.has_seed)
+        std.fmt.bufPrint(&buffer, format, .{scene.seed}) catch unreachable
+    else
+        "Other random numbers";
+    if (bar_button(title, lucide.dices, has_story)) player.change_seed();
+}
+
+/// The languages that the story is translated to, if there are any.
+fn draw_languages(scene: *const Scene) void {
+    var codes: [languages_max][]const u8 = undefined;
+    var count: u32 = 0;
+    var current: usize = 0;
+    var tokens = std.mem.tokenizeScalar(u8, scene.languages.slice(), '\n');
+    while (tokens.next()) |code| : (count += 1) {
+        if (count == codes.len) break;
+        codes[count] = code;
+        if (std.mem.eql(u8, code, scene.language.slice())) current = count;
+    }
+    if (count < 2) return;
+    var dropdown: core.widgets.DropdownWidget = undefined;
+    dropdown.init(@src(), .{ .selected_index = current, .label = codes[current] }, .{
+        .gravity_y = 0.5,
+        .margin = .{ .x = 4 },
+        .padding = .{ .x = 6, .y = 2, .w = 4, .h = 2 },
+        .style = .control,
+    });
+    defer dropdown.deinit();
+    if (!dropdown.dropped()) return;
+    for (codes[0..count]) |code| {
+        if (dropdown.addChoiceLabel(code)) player.speak(code);
+    }
+}
+
 fn bar_button(title: []const u8, icon: []const u8, is_enabled: bool) bool {
     const fill = dvui.themeGet().color(.control, .fill_hover);
     var button: dvui.WidgetData = undefined;
@@ -168,7 +216,8 @@ fn bar_button(title: []const u8, icon: []const u8, is_enabled: bool) bool {
     };
     const is_clicked = dvui.buttonIcon(@src(), title, icon, .{}, ink, .{
         .data_out = &button,
-        .id_extra = std.hash.Wyhash.hash(0, title[title.len - 4 ..]),
+        // A title may change, and each has its own icon.
+        .id_extra = @intFromPtr(icon.ptr),
         .min_size_content = .{ .w = 15, .h = 15 },
         .padding = .all(5),
         .margin = .{ .w = 2 },
@@ -242,6 +291,10 @@ fn draw_session(pane: *Pane, scene: *const Scene, id: dvui.Id) void {
             .padding = .{ .x = side_points, .y = 4, .w = side_points, .h = 24 },
         });
         defer page.deinit();
+        if (scene.is_right_to_left) dim_text(
+            "This language is written from right to left, which fizzy doesn't do yet.",
+            1,
+        );
         const rows = scene.rows.slice();
         const first = first_shown(rows, pane.rows_shown);
         if (first > 0) {
@@ -491,7 +544,10 @@ fn draw_end(scene: *const Scene) void {
     switch (scene.state) {
         .use => if (big_button("Resume", 2)) player.end_use(),
         .idle => if (scene.turns_count == 0) {
-            if (big_button("Play from the Start", 3)) player.restart();
+            if (scene.has_start and big_button("Play from the Start", 3)) player.restart();
+            if (scene.events.len > 0 and big_button("Show the Events", 4)) {
+                _ = sdk.host().revealSurface(story_events.surface_id);
+            }
         },
         .menu, .closed, .waiting => {},
     }

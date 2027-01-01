@@ -29,8 +29,12 @@ A script's preview is the story as it plays. fizzy shows a preview alone at firs
 it, puts the script beside it, and fizzy remembers that for every file with a preview, Markdown's
 too.
 
-- It begins where the story does. A story whose `story.krt` has no area begins nowhere: the command
-  *Play: Do a Command…* with `start harbour.talk_mara` starts an area of your choice.
+- It begins where the story does, unless `story.krt` has no area. *Play from Here*, in the
+  right-click menu too, begins with the area that the caret is in, or with the event of an `on`
+  line.
+- **Events**, in the sidebar, lists what a game can send, by level, with the areas that each event
+  reaches. *Play* plays one from a fresh story, in the level that answers it. *Send* sends it to
+  the one that plays.
 - Pick an option with a click or its number. The arrow at a divider goes back to before that turn.
   The bar above goes to the start or one turn back, copies the text played so far, and shows or
   hides the tags.
@@ -41,7 +45,12 @@ too.
   on the error goes to its place, and so does Ctrl, or Cmd on a Mac, and a click on a line, an
   option or a call.
 - The plugin stands in for the game: it shows what the story asks of it, and *Resume* ends what the
-  story waits for.
+  story waits for. An extern function gives its fallback, or what the command *Play: Do a Command…*
+  sets with `set open_hours = 9`.
+- The random numbers are the same each time. The dice take others, and the same choices are played
+  with them.
+- A translated story plays in any of its languages, from the catalogs in `l10n/` as they are saved.
+  One that is written from right to left doesn't read well, as fizzy can't draw it yet.
 
 ## Commands
 
@@ -53,6 +62,7 @@ They are in fizzy's command palette:
 | `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
 | `kreate.references`, `kreate.rename` | for what stands at the caret |
 | `kreate.playFromStart`, `kreate.playBack`, `kreate.playCopy` | as the bar above the played story |
+| `kreate.playHere`, `kreate.showEvents` | the area or the event at the caret, and the list of events |
 | `kreate.playPick` | picks the option with a number |
 | `kreate.playCommand` | does a command of `kreate play`: `send talk(harbour.mara)`, `set coins = 9`, `seed 7` |
 | `kreate.back`, `kreate.forward` | over the jumps from these lists and to definitions |
@@ -120,6 +130,7 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
   ask for.
 - `src/player_view.zig` draws the played story, `src/player.zig` has what fizzy knows of it, and
   `src/service/player.zig` plays it on kreate's thread, by way of `src/service/stand.zig`.
+  `src/service/events.zig` finds what can be played, for the list of `src/story_events.zig` too.
 
 `zig build test -Dquick` runs only the tests of kreate's side, without its safe build, in seconds.
 

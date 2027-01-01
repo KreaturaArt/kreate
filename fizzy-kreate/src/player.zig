@@ -86,6 +86,58 @@ pub fn go_back() void {
     if (can_go_back()) go_back_to(scene.turns_count - 1);
 }
 
+/// Begins anew with the commands `opening`, a line each.
+pub fn begin(opening: []const u8) void {
+    send(.{ .order = .begin, .words = .of(opening) });
+}
+
+/// Begins anew with the event or the area at a line of a script, which is from 0.
+pub fn begin_at(path: []const u8, line: u32) void {
+    follow(path);
+    send(.{ .order = .begin_at, .words = .of(path), .number = line });
+}
+
+/// Whether an event comes after something, and isn't what begins the session.
+pub fn can_send() bool {
+    return has_story() and scene.turns_count > 0;
+}
+
+/// Sends an event to the story as it stands, in the level that answers it.
+pub fn send_event(event: *const boundary.Event) void {
+    var commands = std.mem.tokenizeScalar(u8, event.opening.slice(), '\n');
+    while (commands.next()) |command| {
+        const is_level = std.mem.startsWith(u8, command, level_command);
+        if (!is_level or !is_in_level(scene.rows.slice(), command)) type_line(command);
+    }
+}
+
+const level_command = "level ";
+
+/// Whether `command` was the last that loaded a level.
+fn is_in_level(rows: []const PlayRow, command: []const u8) bool {
+    var index = rows.len;
+    while (index > 0) {
+        index -= 1;
+        if (rows[index].kind != .setting) continue;
+        const text = rows[index].text.slice();
+        if (std.mem.startsWith(u8, text, level_command)) return std.mem.eql(u8, text, command);
+    }
+    return false;
+}
+
+/// Plays the session in the language `code`.
+pub fn speak(code: []const u8) void {
+    send(.{ .order = .speak, .words = .of(code) });
+}
+
+/// Plays the session with other random numbers.
+pub fn change_seed() void {
+    // A short one is easy to tell someone.
+    const time: u128 = @bitCast(dvui.frameTimeNS());
+    const seed = 1 + std.hash.Wyhash.hash(scene.number, std.mem.asBytes(&time)) % 9999;
+    send(.{ .order = .seed, .number = @intCast(seed) });
+}
+
 /// Ends what the run waits for.
 pub fn end_use() void {
     type_line("resume");
@@ -156,4 +208,15 @@ test "the text of what was played" {
         "Hollis: Welcome, friend.\n\n> Buy bread\n\nYou eat.\n",
         writer.buffered(),
     );
+}
+
+test "the level that an event needs" {
+    const rows = [_]PlayRow{
+        .{ .kind = .setting, .text = .of("level fair") },
+        .{ .kind = .turn, .text = .of("send talk(fair.fenn)") },
+        .{ .kind = .setting, .text = .of("set coins = 9") },
+    };
+    try std.testing.expect(is_in_level(&rows, "level fair"));
+    try std.testing.expect(!is_in_level(&rows, "level market"));
+    try std.testing.expect(!is_in_level(rows[1..], "level fair"));
 }

@@ -96,6 +96,23 @@ test "a line of a script is played" {
     try testing.expectEqual(1, play.scene.turns_count);
 }
 
+test "a line is played once the story links" {
+    var play: Stall = undefined;
+    try play.init("var gold = 1\n");
+    defer play.deinit();
+    const path = try play.bench.path_of(fair);
+    play.bench.service.desk.put(path, try play.bench.text_of(fair));
+    play.bench.service.stand.send(&.{ .order = .open, .words = .of(path) });
+    const line = try line_of(&play, "// S9: counted per visit.");
+    play.bench.service.stand.send(&.{ .order = .begin_at, .words = .of(path), .number = line });
+    try play.bench.rest();
+    try play.look();
+    try testing.expectEqualStrings(
+        "level fair\nstart fair.fenn_stall\n",
+        try commands_of(&play),
+    );
+}
+
 fn says(play: *Stall, words: []const u8) bool {
     for (play.scene.rows.slice()) |*row| {
         if (std.mem.indexOf(u8, row.text.slice(), words) != null) return true;

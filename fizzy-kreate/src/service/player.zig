@@ -92,6 +92,10 @@ pub const Player = struct {
     seed: ?i32,
     language_memory: [code_bytes_max]u8,
     language_len: u32,
+    /// What to begin with once the story links for the first time: an order without its words,
+    /// which are in the memory, or null for the story's start.
+    opening: ?Play,
+    opening_memory: [boundary.words_bytes_max]u8,
     marks: Marks,
     session: kreate.session.Session,
     page: kreate.page.Page,
@@ -119,6 +123,7 @@ pub const Player = struct {
         player.take = null;
         player.link = null;
         player.trouble.clear();
+        player.opening = null;
         player.seed = null;
         player.language_len = 0;
         player.marks.clear();
@@ -174,7 +179,7 @@ pub const Player = struct {
             return;
         }
         if (play.order == .close) return player.forget();
-        const take = player.take orelse return;
+        const take = player.take orelse return player.postpone(play);
         player.marks.clear();
         // The writer saw another scene than there is now.
         const is_late = play.seen != player.number;
@@ -353,7 +358,27 @@ pub const Player = struct {
             player.take = take;
             player.page.clear();
             player.dress();
-            player.begin();
+            player.open_session();
+        }
+    }
+
+    /// Keeps the order of where to begin for when there is a story to play.
+    fn postpone(player: *Player, play: *const Play) void {
+        if (player.asked_len == 0) return;
+        if (play.order != .begin and play.order != .begin_at) return;
+        const words = play.words.slice();
+        @memcpy(player.opening_memory[0..words.len], words);
+        player.opening = play.*;
+        player.opening.?.words = .of(player.opening_memory[0..words.len]);
+    }
+
+    fn open_session(player: *Player) void {
+        const play = player.opening orelse return player.begin();
+        player.opening = null;
+        switch (play.order) {
+            .begin => player.begin_with(play.words.slice()),
+            .begin_at => player.begin_at(play.words.slice(), play.number),
+            else => unreachable,
         }
     }
 

@@ -95,6 +95,9 @@ pub const RowKind = enum(u8) {
     /// Found by going anywhere.
     file,
     text,
+    /// Of what a game can send.
+    level,
+    event,
 };
 
 /// A row of a list, which stands for a place in a file.
