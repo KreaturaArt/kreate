@@ -80,7 +80,7 @@ pub fn receive() void {
 }
 
 /// Shows it for a moment, and keeps it in fizzy's *Output*.
-fn tell(message: []const u8) void {
+pub fn tell(message: []const u8) void {
     dvui.toast(@src(), .{ .message = message, .timeout = 8_000_000 });
     sdk.host().logLine(.info, "kreate", message);
 }

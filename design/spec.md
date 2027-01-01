@@ -3019,9 +3019,14 @@ scene; what both have carries the same names.
    not, and for one of its folders, counted again after each change. While the player has another
    language, how much of it is translated stands beside them, from the catalogs as they are saved;
    while a text has no line ID yet, only the story's own numbers do, with the reason.
-9. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
-   a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
-   itself, such as watched expressions and hidden kinds, is in fizzy's settings.
+9. **The menu *Kreate*** has pieces of script for a writer who doesn't know the words yet: an area,
+   a cue, a character, a spoken line with a tone, an option, one that is offered once, a condition,
+   variations, a variable, a function, an answer to an event and a text template. One goes in at the
+   cursor, as far in as its line stands, and below that line if there is something on it. Each links
+   where it belongs and has the layout of §2.7.
+10. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
+    a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
+    itself, such as watched expressions and hidden kinds, is in fizzy's settings.
 
 ---
 

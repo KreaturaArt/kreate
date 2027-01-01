@@ -25,6 +25,9 @@ writer works on a [kreate](../README.md) story. It is at its beginning. So far i
 - **Word Count**, in the panel: the texts of the story, their words and characters, by what they are,
   by who speaks them and by folder, as `kreate stats` has them. A click on a folder shows its own.
   While the story plays in another language, how much of it is translated stands beside them.
+- **A menu *Kreate*** with pieces of script to begin from: an area, a cue, a line with a tone, an
+  option, a condition and others. One goes in where the caret is, or below its line if that has
+  something on it. Each is a command too, such as `kreate.insert.area`.
 - **The story played**, beside its script: see below.
 
 ## Playing a story
@@ -157,6 +160,7 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
 - `src/player_view.zig` draws the played story, `src/player.zig` has what fizzy knows of it, and
   `src/service/player.zig` plays it on kreate's thread, by way of `src/service/stand.zig`.
   `src/service/events.zig` finds what can be played, for the list of `src/story_events.zig` too.
+- `src/menu.zig` draws the menu *Kreate*, and `src/snippets.zig` has what it inserts.
 - `src/story_numbers.zig` shows what `src/service/census.zig` counts.
 
 `zig build test -Dquick` runs only the tests of kreate's side, without its safe build, in seconds.

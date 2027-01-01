@@ -271,6 +271,8 @@ test {
     _ = @import("service/story_tests_test.zig");
     _ = @import("service/test_script.zig");
     _ = @import("service/census_test.zig");
+    _ = @import("service/snippets_test.zig");
+    _ = @import("snippets.zig");
     _ = @import("service/stage.zig");
     _ = @import("service/stand.zig");
     _ = @import("service/service_test.zig");

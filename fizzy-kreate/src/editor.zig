@@ -57,6 +57,17 @@ pub fn write(path: []const u8, text: []const u8, arena: Allocator) bool {
     return true;
 }
 
+/// Puts `text` at `place`, as one step, with the caret behind it.
+pub fn insert(place: *const Place, text: []const u8, arena: Allocator) bool {
+    assert(text.len > 0);
+    return call("text.insert", .{
+        .text = text,
+        .line = place.line + 1,
+        .column = place.column + 1,
+        .path = place.path,
+    }, arena);
+}
+
 fn call(command: []const u8, args: anytype, arena: Allocator) bool {
     var written: std.Io.Writer.Allocating = .init(arena);
     std.zon.stringify.serialize(args, .{}, &written.writer) catch return false;
