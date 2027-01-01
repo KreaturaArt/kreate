@@ -154,6 +154,13 @@ pub fn type_line(line: []const u8) void {
     send(.{ .order = .command, .words = .of(line) });
 }
 
+/// Writes the session as a story test, `tests/NAME.krtest`. The page says what came of it.
+pub fn save_test(name: []const u8) void {
+    var buffer: [boundary.words_bytes_max]u8 = undefined;
+    const line = std.fmt.bufPrint(&buffer, "save-test {s}", .{name}) catch return;
+    type_line(line);
+}
+
 /// Puts the text that was played on the clipboard.
 pub fn copy_text() void {
     var text: std.Io.Writer.Allocating = .init(sdk.host().arena());
@@ -177,7 +184,7 @@ fn write_text(rows: []const PlayRow, writer: *std.Io.Writer) std.Io.Writer.Error
             },
             .option, .option_greyed => unreachable,
             // What is no text of the story's.
-            .turn, .setting, .call, .wait, .ended, .ran_out, .remark, .watch => {},
+            .turn, .setting, .call, .wait, .ended, .ran_out, .remark, .answer, .watch => {},
         }
     }
 }

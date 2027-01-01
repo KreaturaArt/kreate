@@ -15,6 +15,7 @@ const language = @import("language.zig");
 const list_view = @import("list_view.zig");
 const editor = @import("editor.zig");
 const player = @import("player.zig");
+const player_commands = @import("player_commands.zig");
 const problems = @import("problems.zig");
 const settings = @import("settings.zig");
 const story_events = @import("story_events.zig");
@@ -148,6 +149,10 @@ fn draw_bar(scene: *const Scene, is_text_hidden: bool) void {
     if (bar_button("Play from the caret", lucide.play, has_story)) play_here();
     if (bar_button("Back one turn", lucide.@"undo-2", player.can_go_back())) player.go_back();
     if (bar_button("Copy the text", lucide.copy, has_story)) player.copy_text();
+    if (bar_button("Save as a test…", lucide.@"flask-conical", scene.turns_count > 0)) {
+        // fizzy asks for the name.
+        sdk.host().runCommand(player_commands.save_test_id) catch {};
+    }
     const title = if (settings.shows_tags()) "Hide the tags" else "Show the tags";
     if (bar_button(title, lucide.hash, has_story)) {
         settings.set_shows_tags(!settings.shows_tags());
@@ -515,7 +520,7 @@ fn draw_remark(row: *const PlayRow) void {
         .wait => .{ "… ", mono },
         .ended => .{ "The run has ended.", body.withStyle(.italic) },
         .ran_out => .{ "The run has ended: nothing is left in ", body.withStyle(.italic) },
-        .remark => .{ "", body },
+        .remark, .answer => .{ "", body },
         .watch => .{ " = ", mono },
         .pick, .turn, .line, .bark, .option, .option_greyed => unreachable,
     };

@@ -22,7 +22,7 @@ fn write_rows(page: *const Page, writer: *Writer) !void {
         try testing.expectEqual(parts.speaker.len > 0, parts.name.len > 0);
         switch (row.kind) {
             .pick, .turn, .setting, .remark => continue,
-            .watch => unreachable,
+            .answer, .watch => unreachable,
             .line, .bark => {
                 for (page.spans_of(row)) |span| {
                     try testing.expect(span.start <= span.end and span.end <= parts.text.len);

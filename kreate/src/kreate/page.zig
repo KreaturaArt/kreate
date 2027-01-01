@@ -53,6 +53,9 @@ pub const Kind = enum(u8) {
     ran_out,
     /// What the console says of a command, or a run-time error of the story's.
     remark,
+    /// What a tool has the console answer to a command that plays nothing, such as `print`. The
+    /// console adds none.
+    answer,
     /// A value that a tool adds below a turn: the name is the expression that has it. The
     /// console adds none.
     watch,

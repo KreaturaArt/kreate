@@ -612,7 +612,8 @@ pub const Player = struct {
         player.type_line(line);
     }
 
-    /// Does a line of the console's. What it only says as text is told as remarks.
+    /// Does a line of the console's. What it only says as text is told too: as remarks where it
+    /// refuses, or else as its answer.
     fn type_line(player: *Player, line: []const u8) void {
         const console = player.take.?.console;
         const rows_before = player.page.rows_count;
@@ -620,7 +621,7 @@ pub const Player = struct {
         defer text.deinit();
         console.out = &text.writer;
         defer console.out = &player.nowhere.writer;
-        _ = console.run_line(line) catch {
+        const did = console.run_line(line) catch {
             return console.remark("there is no memory for what it says");
         };
         if (player.page.rows_count != rows_before) return;
@@ -628,7 +629,9 @@ pub const Player = struct {
         if (std.mem.eql(u8, said, "ok")) return;
         var lines = std.mem.splitScalar(u8, said, '\n');
         while (lines.next()) |said_line| {
-            if (said_line.len > 0) console.remark(said_line);
+            if (said_line.len == 0) continue;
+            const kind: kreate.page.Kind = if (did == .refused) .remark else .answer;
+            player.page.add(kind, null, &.{ .text = said_line });
         }
     }
 };

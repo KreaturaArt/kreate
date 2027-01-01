@@ -21,7 +21,15 @@ const Line = sdk.Command.Params(struct {
     }),
 });
 
+const Name = sdk.Command.Params(struct {
+    name: sdk.Command.Arg([]const u8, .{
+        .description = "The test's name, of letters, digits, '_' and '-': it is written to " ++
+            "tests/NAME.krtest.",
+    }),
+});
+
 pub const play_here_id = "kreate.playHere";
+pub const save_test_id = "kreate.saveTest";
 
 pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
     const commands = [_]sdk.Command{
@@ -58,6 +66,13 @@ pub fn register(host: *sdk.Host, owner: *sdk.Plugin) !void {
             .icon = lucide.terminal,
             .params = Line.params,
             .runWith = Line.bind(type_line),
+        },
+        .{
+            .id = save_test_id,
+            .title = "Save as Test…",
+            .icon = lucide.@"flask-conical",
+            .params = Name.params,
+            .runWith = Name.bind(save_test),
         },
         .{
             .id = "kreate.playCopy",
@@ -116,4 +131,12 @@ fn type_line(_: *anyopaque, args: Line.Args, call: *sdk.Command.Call) anyerror!v
     const line = std.mem.trim(u8, args.line, " \t");
     if (std.mem.indexOfScalar(u8, line, '\n') != null) return call.fail("one line at a time", .{});
     player.type_line(line);
+}
+
+fn save_test(_: *anyopaque, args: Name.Args, call: *sdk.Command.Call) anyerror!void {
+    const name = std.mem.trim(u8, args.name, " \t");
+    if (name.len == 0) return call.fail("a test has a name", .{});
+    if (std.mem.indexOfScalar(u8, name, '\n') != null) return call.fail("a name is one line", .{});
+    if (name.len > 64) return call.fail("the name is too long", .{});
+    player.save_test(name);
 }

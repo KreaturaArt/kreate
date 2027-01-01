@@ -233,6 +233,8 @@ pub const PlayKind = enum(u8) {
     ran_out,
     /// What there is to say of a command.
     remark,
+    /// What a command answers that plays nothing, such as `print`.
+    answer,
     /// The value of an expression that is watched, which is the name.
     watch,
     /// An option of the menu that waits, and one that can't be had.
