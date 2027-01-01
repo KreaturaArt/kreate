@@ -54,6 +54,30 @@ test("a schema's types", async () => {
     "?[] keyword.operator.type",
     "int support.type",
   ]);
+  assert.deepEqual(await read("ziggy_schema", "struct A { a: int = -2, b: ?bool = null, c: K = .k }"), [
+    "struct storage.type",
+    "A entity.name.type",
+    "a variable.other.property",
+    "int support.type",
+    "= keyword.operator.assignment",
+    "-2 constant.numeric",
+    "b variable.other.property",
+    "? keyword.operator.type",
+    "bool support.type",
+    "= keyword.operator.assignment",
+    "null constant.language",
+    "c variable.other.property",
+    "K entity.name.type",
+    "= keyword.operator.assignment",
+    ".k variable.other.enummember",
+  ]);
+  assert.deepEqual(await read("ziggy_schema", "    shop: Shop = .open(2.5),"), [
+    "shop variable.other.property",
+    "Shop entity.name.type",
+    "= keyword.operator.assignment",
+    ".open variable.other.enummember",
+    "2.5 constant.other.value",
+  ]);
   assert.deepEqual(await read("ziggy_schema", "    /// kreate: text 16"), [
     "///  comment.line.documentation",
     "kreate: keyword.other.directive",
