@@ -218,7 +218,7 @@ fn count_of(fact: *const Known, story: *const Story) u32 {
 }
 
 /// `text` without a part of a letter at its end.
-fn cut(text: []const u8) []const u8 {
+pub fn cut(text: []const u8) []const u8 {
     if (std.unicode.utf8ValidateSlice(text)) return text;
     for (1..@min(4, text.len + 1)) |count| {
         const shorter = text[0 .. text.len - count];

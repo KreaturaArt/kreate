@@ -20,6 +20,7 @@ const settings = @import("settings.zig");
 const story_events = @import("story_events.zig");
 const travel = @import("travel.zig");
 const variables = @import("variables.zig");
+const watched = @import("watched.zig");
 
 const Host = sdk.Host;
 
@@ -250,11 +251,13 @@ pub fn begin_frame(_: *anyopaque) void {
     search.receive();
     changes.receive();
     player.receive();
+    watched.follow();
 }
 
 /// The settings were changed in fizzy's own pane or its file, which fizzy has read by now.
 pub fn settings_changed(_: *anyopaque, _: []const u8) void {
     problems.show_again();
+    watched.settings_changed();
 }
 
 /// Ctrl+. as in Inky, or Cmd+. on a Mac. fizzy's list of keys can't take a plugin's.

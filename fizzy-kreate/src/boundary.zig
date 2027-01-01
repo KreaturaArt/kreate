@@ -98,6 +98,9 @@ pub const RowKind = enum(u8) {
     /// Of what a game can send.
     level,
     event,
+    /// Of what the writer watches.
+    watch,
+    add,
 };
 
 /// A row of a list, which stands for a place in a file.
@@ -196,6 +199,9 @@ pub const Order = enum(u8) {
     speak,
     /// Plays the session again with `number` as its seed.
     seed,
+    /// Watches the expressions in the words, a line each, in the place of those before, for as
+    /// long as the story is open. They stand below each turn unless `number` is 0.
+    watch,
     /// Forgets the story.
     close,
 };
@@ -227,6 +233,8 @@ pub const PlayKind = enum(u8) {
     ran_out,
     /// What there is to say of a command.
     remark,
+    /// The value of an expression that is watched, which is the name.
+    watch,
     /// An option of the menu that waits, and one that can't be had.
     option,
     option_greyed,
@@ -359,6 +367,25 @@ pub const Facts = extern struct {
     }
 };
 
+/// An expression that the writer watches.
+pub const Watch = extern struct {
+    text: Bytes = .empty,
+    /// As the console's `print` has it, or why it has none; empty before a story plays.
+    value: Bytes = .empty,
+    is_failure: bool = false,
+    /// The last turn changed it.
+    is_changed: bool = false,
+};
+
+pub const Watches = extern struct {
+    first: [*]const Watch = &.{},
+    len: u64 = 0,
+
+    pub fn slice(watches: Watches) []const Watch {
+        return watches.first[0..@intCast(watches.len)];
+    }
+};
+
 pub const PlayState = enum(u8) {
     /// No story plays.
     closed,
@@ -378,6 +405,8 @@ pub const Scene = extern struct {
     events: Events = .{},
     /// In the order of the files.
     facts: Facts = .{},
+    /// In the order they were given.
+    watches: Watches = .{},
     /// Why the story that plays is an older one, or why none plays, and where that is.
     trouble: Row = .{},
     /// The folder or the script of the story.
@@ -402,6 +431,8 @@ pub const Scene = extern struct {
     state: PlayState = .closed,
     /// The first rows went, as there were too many.
     is_cut: bool = false,
+    /// The watches stand below each turn.
+    has_watches_below: bool = false,
 
     pub const empty: Scene = .{};
 };
@@ -409,7 +440,10 @@ pub const Scene = extern struct {
 /// The memory of a scene, with the bytes it points to.
 pub const scene_bytes_max: u32 = 4 * 1024 * 1024;
 
-pub const words_bytes_max: u32 = 1024;
+/// Of an order.
+pub const words_bytes_max: u32 = 4096;
+/// The expressions of a story that are watched at once.
+pub const watches_max: u32 = 64;
 
 /// More than anyone scrolls through; what is typed next finds the others.
 pub const items_max: u32 = 64;
@@ -471,5 +505,6 @@ comptime {
     assert(@sizeOf(Play) == 32);
     assert(@sizeOf(Event) == 88);
     assert(@sizeOf(Fact) == 96);
-    assert(@sizeOf(Scene) == 224);
+    assert(@sizeOf(Watch) == 40);
+    assert(@sizeOf(Scene) == 240);
 }

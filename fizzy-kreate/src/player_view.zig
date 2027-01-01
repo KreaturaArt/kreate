@@ -152,6 +152,7 @@ fn draw_bar(scene: *const Scene, is_text_hidden: bool) void {
     if (bar_button(title, lucide.hash, has_story)) {
         settings.set_shows_tags(!settings.shows_tags());
     }
+    if (scene.watches.len > 0) draw_watches_button();
     draw_seed(scene, has_story);
     draw_languages(scene);
     var buffer: [64]u8 = undefined;
@@ -165,6 +166,14 @@ fn draw_bar(scene: *const Scene, is_text_hidden: bool) void {
         .gravity_y = 0.5,
         .color_text = .{ .color = text_color(0.6) },
     });
+}
+
+fn draw_watches_button() void {
+    const shows = settings.shows_watches();
+    const title = if (shows) "Hide the watched values" else "Show the watched values";
+    if (bar_button(title, if (shows) lucide.@"eye-off" else lucide.eye, true)) {
+        settings.set_shows_watches(!shows);
+    }
 }
 
 fn play_here() void {
@@ -381,11 +390,13 @@ fn draw_paragraph(rows: []const PlayRow, start: u32, flash: f32, marks: *Landmar
 fn draw_turn(row: *const PlayRow) void {
     const color = dvui.themeGet().color(.highlight, .fill);
     if (row.turns_before > 0) {
-        if (small_icon("Back to before this", lucide.@"undo-2")) {
+        if (list_view.small_icon("Back to before this", lucide.@"undo-2", 0)) {
             player.go_back_to(row.turns_before);
         }
     } else if (player.can_go_back()) {
-        if (small_icon("Again from here", lucide.@"rotate-ccw")) player.go_back_to(1);
+        if (list_view.small_icon("Again from here", lucide.@"rotate-ccw", 0)) {
+            player.go_back_to(1);
+        }
     }
     const font = if (row.kind == .pick)
         dvui.Font.theme(.body).withWeight(.bold)
@@ -404,26 +415,6 @@ fn draw_turn(row: *const PlayRow) void {
         .margin = .{ .x = 8 },
         .color_fill = .{ .color = color.opacity(0.35) },
     });
-}
-
-fn small_icon(title: []const u8, icon: []const u8) bool {
-    const ink: dvui.IconRenderOptions = .{ .stroke_color = .{ .color = text_color(0.45) } };
-    const fill = dvui.themeGet().color(.control, .fill_hover);
-    var button: dvui.WidgetData = undefined;
-    const is_clicked = dvui.buttonIcon(@src(), title, icon, .{}, ink, .{
-        .data_out = &button,
-        .min_size_content = .all(12),
-        .padding = .all(3),
-        .margin = .{ .w = 5 },
-        .gravity_y = 0.5,
-        .color_fill = .{ .color = core.widgets.hoverRestFill(fill) },
-        .color_fill_hover = .{ .color = fill },
-        .border = .all(0),
-    });
-    core.widgets.tooltip(@src(), .{
-        .active_rect = button.borderRectScale().r,
-    }, "{s}", .{title}, .{});
-    return is_clicked;
 }
 
 /// A line of the story's, with the ones that are glued to it.
@@ -525,6 +516,7 @@ fn draw_remark(row: *const PlayRow) void {
         .ended => .{ "The run has ended.", body.withStyle(.italic) },
         .ran_out => .{ "The run has ended: nothing is left in ", body.withStyle(.italic) },
         .remark => .{ "", body },
+        .watch => .{ " = ", mono },
         .pick, .turn, .line, .bark, .option, .option_greyed => unreachable,
     };
     const color = if (row.kind == .remark) list_view.color_of(.failure) else text_color(0.55);
@@ -535,6 +527,8 @@ fn draw_remark(row: *const PlayRow) void {
     });
     defer layout.deinit();
     const options: dvui.Options = .{ .font = font, .color_text = .{ .color = color } };
+    // Only a watched expression has a name.
+    layout.addText(row.name.slice(), options);
     layout.addText(before, options);
     layout.addText(row.text.slice(), options);
 }

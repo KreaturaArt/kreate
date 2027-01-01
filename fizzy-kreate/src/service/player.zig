@@ -16,7 +16,9 @@ const Marks = @import("marks.zig").Marks;
 const scene_module = @import("scene.zig");
 const stage = @import("stage.zig");
 const path_bytes_max = @import("desk.zig").path_bytes_max;
+const Watches = @import("watches.zig").Watches;
 
+const Console = kreate.console.Console;
 const Link = stage.Link;
 const Play = boundary.Play;
 const PlayState = boundary.PlayState;
@@ -87,6 +89,7 @@ pub const Player = struct {
     /// How many links it made, which numbers them.
     links_count: u64,
     asks: Asks,
+    watches: Watches,
     trouble: Trouble,
     /// Of the last scene.
     number: u64,
@@ -113,6 +116,7 @@ pub const Player = struct {
         player.take = null;
         player.links_count = 0;
         player.asks.init();
+        player.watches.init();
         player.number = 0;
         player.replays_count = 0;
         player.nowhere = .init(&.{});
@@ -129,6 +133,7 @@ pub const Player = struct {
         player.take = null;
         player.link = null;
         player.asks.forget();
+        player.watches.clear();
         player.trouble.clear();
         player.opening = null;
         player.seed = null;
@@ -141,6 +146,7 @@ pub const Player = struct {
     pub fn deinit(player: *Player) void {
         player.forget();
         player.asks.deinit();
+        player.watches.deinit();
     }
 
     /// Does the next order, if there is one.
@@ -175,7 +181,10 @@ pub const Player = struct {
 
     fn show(player: *Player, clerk: *Clerk) void {
         player.number += 1;
-        if (player.take) |take| player.asks.prepare(player.link.?, take.story_of());
+        if (player.take) |take| {
+            player.asks.prepare(player.link.?, take.story_of());
+            player.watches.read_all(player.link.?, take.story_of());
+        }
         const scene = scene_module.make(player, clerk.stand.start());
         clerk.stand.finish(&scene);
     }
@@ -188,6 +197,7 @@ pub const Player = struct {
             return;
         }
         if (play.order == .close) return player.forget();
+        if (play.order == .watch) return player.watch(words, play.number != 0);
         const take = player.take orelse return player.postpone(play);
         player.marks.clear();
         take.changes.remember(player.link.?.facts, take.story_of());
@@ -197,7 +207,7 @@ pub const Player = struct {
         // The writer saw another scene than there is now.
         const is_late = play.seen != player.number;
         switch (play.order) {
-            .open, .close => unreachable,
+            .open, .close, .watch => unreachable,
             .restart => player.restart(),
             .back_to => if (!is_late) player.go_back(play.number),
             .pick => if (!is_late) {
@@ -446,11 +456,13 @@ pub const Player = struct {
     }
 
     fn new_take(player: *Player, link: *Link) stage.Error!*Take {
+        player.watches.is_fresh = true;
         return Take.set_up(link, &.{
             .io = player.io,
             .path = player.story_path(),
             .session = &player.session,
             .page = &player.page,
+            .follower = .{ .context = player, .acted = follow_command },
             .out = &player.nowhere.writer,
         });
     }
@@ -531,6 +543,24 @@ pub const Player = struct {
         const seed_before = player.seed;
         player.seed = seed;
         if (!player.play_over()) player.seed = seed_before;
+    }
+
+    /// Watches the expressions `words`, a line each, and has them below each turn that was
+    /// played, or takes those there were away.
+    fn watch(player: *Player, words: []const u8, are_below: bool) void {
+        const were_below = player.watches.are_below;
+        player.watches.set(words, are_below);
+        if (!are_below and !were_below) return;
+        if (player.take == null or player.session.full) return;
+        player.marks.clear();
+        _ = player.play_over();
+    }
+
+    fn follow_command(context: *anyopaque, console: *Console, is_turn: bool) void {
+        const player: *Player = @ptrCast(@alignCast(context));
+        // What only dresses the story has no page.
+        const page = console.page orelse return;
+        if (is_turn) player.watches.add_below(page, player.link.?, console.runner.story);
     }
 
     /// Plays the whole session again on a fresh story of the same link; whether it could.

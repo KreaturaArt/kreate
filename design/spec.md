@@ -2977,6 +2977,11 @@ scene; what both have carries the same names.
 6. **Variables.** Each variable's value and type, those that the last turn changed marked, and the
    writer's watched expressions (§11.4.6). Setting a value is a `set` of the session. How often
    each area, cue and named option played stands there too, and marking one as played is a `seen`.
+
+   A watched expression has its value in the story as it stands, seen from the area the run is in,
+   or why it has none, and a change of the story checks it again. If wanted, the values stand below
+   each turn in the player too, where one without a value is left out. Up to 64 are watched in a
+   story, some 4 KB in all, and each story has its own.
 7. **Tests.** The story tests (§11.2) with their results. *Save as Test* writes the player's
    session, as `save-test` does, and never over a test that is there.
 8. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,

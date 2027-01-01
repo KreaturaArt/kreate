@@ -161,6 +161,7 @@ pub const Setting = struct {
     path: []const u8,
     session: *kreate.session.Session,
     page: *kreate.page.Page,
+    follower: kreate.console.Follower,
     out: *std.Io.Writer,
 };
 
@@ -190,6 +191,7 @@ pub const Take = struct {
             .linking = link.linking,
             .session = setting.session,
             .page = setting.page,
+            .follower = setting.follower,
             .out = setting.out,
         });
         const memory = try arena.alignedAlloc(u8, alignment, story_bytes);

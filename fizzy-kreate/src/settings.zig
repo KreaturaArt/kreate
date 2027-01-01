@@ -18,6 +18,13 @@ const Settings = struct {
     shows_tags: Value(bool, .{
         .description = "The player shows the tags of a line behind it.",
     }) = .init(true),
+    shows_watches: Value(bool, .{
+        .description = "The player shows the values of the watched expressions below each turn.",
+    }) = .init(false),
+    watched_expressions: Value([]const u8, .{
+        .description = "What Variables watches: a line for each expression, with its story's " ++
+            "path and a tab before it. It is changed there.",
+    }) = .init(""),
 };
 const Schema = sdk.settings.Schema(Settings);
 
@@ -46,23 +53,50 @@ pub fn shows_tags() bool {
     return values.shows_tags.get();
 }
 
+pub fn shows_watches() bool {
+    return values.shows_watches.get();
+}
+
+/// Of every story, as watched.zig reads and writes them.
+pub fn watched_expressions() []const u8 {
+    return values.watched_expressions.get();
+}
+
 /// Shows all kinds but those in `kinds`, from now on.
 pub fn set_hidden_information(kinds: []const u8) void {
-    keep(kinds, shows_tags());
+    var changed = values;
+    changed.hidden_information.set(kinds);
+    keep(&changed);
 }
 
 pub fn set_shows_tags(shows: bool) void {
-    keep(hidden_information(), shows);
+    var changed = values;
+    changed.shows_tags.set(shows);
+    keep(&changed);
 }
 
-/// Has fizzy keep the settings with these values.
-fn keep(hidden_kinds: []const u8, tags_are_shown: bool) void {
+pub fn set_shows_watches(shows: bool) void {
+    var changed = values;
+    changed.shows_watches.set(shows);
+    keep(&changed);
+}
+
+pub fn set_watched_expressions(lines: []const u8) void {
+    var changed = values;
+    changed.watched_expressions.set(lines);
+    keep(&changed);
+}
+
+/// Has fizzy keep the settings as `changed`, whose texts are copied.
+fn keep(changed: *const Settings) void {
     const host = sdk.host();
     var blob: std.Io.Writer.Allocating = .init(host.arena());
     std.zon.stringify.serialize(.{
-        .hidden_information = hidden_kinds,
-        .next_problem_key = has_next_problem_key(),
-        .shows_tags = tags_are_shown,
+        .hidden_information = changed.hidden_information.get(),
+        .next_problem_key = changed.next_problem_key.get(),
+        .shows_tags = changed.shows_tags.get(),
+        .shows_watches = changed.shows_watches.get(),
+        .watched_expressions = changed.watched_expressions.get(),
     }, .{}, &blob.writer) catch return;
     Schema.applyZon(&values, blob.written());
     Schema.store(host, id, values);

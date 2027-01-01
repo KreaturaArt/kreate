@@ -38,6 +38,9 @@ too.
 - **Variables**, in the sidebar, lists what the story holds, with what the last turn changed
   standing out. Click a value to set another. A variable of an area has one from the area's first
   visit on. *Plays* says how often each area, cue and named option played, and marks one as seen.
+- **Watched** expressions stand at the top of the *Variables*, such as `coins > 3` or
+  `relics.salt_charm.name`, each with its value as the story stands, or why it has none. The eye in
+  the player's bar shows them below each turn too. fizzy's settings keep them for each story.
 - Pick an option with a click or its number. The arrow at a divider goes back to before that turn.
   The bar above goes to the start or one turn back, copies the text played so far, and shows or
   hides the tags.

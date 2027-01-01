@@ -58,6 +58,8 @@ fn fill(player: *Player, memory: []align(8) u8, first: u32) Failure!Scene {
         .text = try rows.copy(trouble.text()),
         .kind = .failure,
     };
+    scene.watches = try player.watches.show(&rows);
+    scene.has_watches_below = player.watches.are_below;
     const take = player.take orelse return scene;
     const story = take.story_of();
     try set_story(player, story, &rows, &scene);

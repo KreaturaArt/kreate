@@ -138,6 +138,12 @@ pub fn change_seed() void {
     send(.{ .order = .seed, .number = @intCast(seed) });
 }
 
+/// Watches the expressions `words`, a line each, instead of those before.
+pub fn watch(words: []const u8, are_below: bool) void {
+    assert(words.len <= boundary.words_bytes_max);
+    send(.{ .order = .watch, .words = .of(words), .number = @intFromBool(are_below) });
+}
+
 /// Ends what the run waits for.
 pub fn end_use() void {
     type_line("resume");
@@ -171,7 +177,7 @@ fn write_text(rows: []const PlayRow, writer: *std.Io.Writer) std.Io.Writer.Error
             },
             .option, .option_greyed => unreachable,
             // What is no text of the story's.
-            .turn, .setting, .call, .wait, .ended, .ran_out, .remark => {},
+            .turn, .setting, .call, .wait, .ended, .ran_out, .remark, .watch => {},
         }
     }
 }

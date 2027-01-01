@@ -37,6 +37,9 @@ pub const Options = struct {
     hides_buttons: bool = false,
     /// Draws what else stands at the right of the row at `index`, in the row's box.
     draw_end: ?*const fn (index: u32, is_hovered: bool) void = null,
+    /// Draws an entry in the place of the text of the row at `index`; false, and nothing, for
+    /// a row that isn't written in.
+    draw_entry: ?*const fn (index: u32) bool = null,
     /// What a list without rows says.
     nothing: []const u8,
 };
@@ -146,6 +149,7 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
             if (button(title, number)) act = .{ .button = @intCast(number) };
         }
     };
+    if (options.draw_entry) |draw_entry| if (draw_entry(index)) return act;
     var label: dvui.WidgetData = undefined;
     dvui.labelNoFmt(@src(), row.text.slice(), .{ .align_y = 0.5 }, .{
         .data_out = &label,
@@ -157,8 +161,10 @@ fn draw_row(options: *const Options, index: u32, place: dvui.Rect) ?@FieldType(C
     if (dvui.clicked(box.data(), .{}) and act == null) act = .open;
     const width = label.options.fontGet().textSize(row.text.slice()).w;
     if (width > label.contentRect().w + 1) {
+        // What stands at the right may have one of its own.
+        const hovered = if (options.draw_end != null) &label else box.data();
         core.widgets.tooltip(@src(), .{
-            .active_rect = box.data().borderRectScale().r,
+            .active_rect = hovered.borderRectScale().r,
         }, "{s}", .{row.text.slice()}, .{ .id_extra = index });
     }
     return act;
@@ -192,6 +198,29 @@ pub fn button(title: []const u8, number: usize) bool {
         .padding = .{ .x = 6, .w = 6 },
         .style = .control,
     });
+}
+
+/// A small icon to click, which a tooltip explains. At a `side` of 1 it stands at the right.
+pub fn small_icon(title: []const u8, drawing: []const u8, side: f32) bool {
+    const ink_color = dvui.themeGet().color(.window, .text).opacity(0.45);
+    const ink: dvui.IconRenderOptions = .{ .stroke_color = .{ .color = ink_color } };
+    const fill = dvui.themeGet().color(.control, .fill_hover);
+    var shown: dvui.WidgetData = undefined;
+    const is_clicked = dvui.buttonIcon(@src(), title, drawing, .{}, ink, .{
+        .data_out = &shown,
+        .min_size_content = .all(12),
+        .padding = .all(3),
+        .margin = .{ .w = 5 },
+        .gravity_x = side,
+        .gravity_y = 0.5,
+        .color_fill = .{ .color = core.widgets.hoverRestFill(fill) },
+        .color_fill_hover = .{ .color = fill },
+        .border = .all(0),
+    });
+    core.widgets.tooltip(@src(), .{
+        .active_rect = shown.borderRectScale().r,
+    }, "{s}", .{title}, .{});
+    return is_clicked;
 }
 
 /// One of a few that a list shows one of, which is `is_chosen` or not.
@@ -246,6 +275,8 @@ fn icon_of(kind: RowKind) []const u8 {
         .text => lucide.text,
         .level => lucide.map,
         .event => lucide.zap,
+        .watch => lucide.eye,
+        .add => lucide.plus,
     };
 }
 
