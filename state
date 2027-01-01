@@ -4381,7 +4381,7 @@ issue 99006829-fb18-47cf-bccc-2edf5396e017 395 7432380553
 issue 0a986d4c-74cc-41fa-956e-2e160a97b191 396 7435158789
  title 434f16cce0f4de98cb291b9eff64258c
  body b214a14789034285964c707e48ad7340
- state open
+ state closed completed
  labels spec status:ready
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
