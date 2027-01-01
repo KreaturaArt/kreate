@@ -10,7 +10,6 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate = @import("kreate");
-const compiler = @import("compiler");
 const Context = @import("context.zig").Context;
 const Stage = @import("play_stage.zig").Stage;
 const Status = @import("root.zig").Status;
@@ -18,7 +17,6 @@ const Status = @import("root.zig").Status;
 const Console = kreate.console.Console;
 const Did = kreate.console.Did;
 const Story = kreate.Story;
-const Path = compiler.story_state_keys.Path;
 const Writer = std.Io.Writer;
 
 const usage = "usage: kreate play [DIR] [--start PATH] [--language CODE]\n";
@@ -93,7 +91,7 @@ pub fn play_seeded(context: *const Context, playing: *const Playing, seed: u32) 
         const did = run_shown(&stage, line) catch return .failed;
         if (did != .acted) return .failed;
     }
-    run_session(&stage, area, seed) catch return .failed;
+    run_session(&stage, playing, area, seed) catch return .failed;
     return .ok;
 }
 
@@ -118,23 +116,23 @@ fn run_shown(stage: *Stage, line: []const u8) Writer.Error!Did {
     return stage.take.console.run_line(line);
 }
 
-fn run_session(stage: *Stage, area: u32, seed: u32) Writer.Error!void {
+fn run_session(
+    stage: *Stage,
+    playing: *const Playing,
+    area: u32,
+    seed: u32,
+) Writer.Error!void {
     const context = stage.context;
     const out = context.out;
     const story = stage.take.console.runner.story;
     try write_tags(story, out);
     try out.writeAll("A number picks an option, 'help' lists the commands.\n");
-    var buffer: [Path.bytes_max + 16]u8 = undefined;
-    var line: Writer = .fixed(&buffer);
-    try line.print("seed {d}", .{seed});
-    _ = try run_shown(stage, line.buffered());
-
-    line = .fixed(&buffer);
-    try line.writeAll("start ");
-    const declaration = story.linked.tables.areas[area].declaration.to_int();
-    const path: Path = .of(&story.linked.tree, declaration);
-    try path.write(&story.linked.tree, &line);
-    var end: End = .{ .played = try run_shown(stage, line.buffered()) == .acted };
+    var buffer: [kreate.console.start_command_bytes_max]u8 = undefined;
+    const seed_line = std.fmt.bufPrint(&buffer, "seed {d}", .{seed}) catch unreachable;
+    _ = try run_shown(stage, seed_line);
+    const start_line = kreate.console.start_area_command(story, area, &buffer);
+    var end: End = .{ .played = try run_shown(stage, start_line) == .acted };
+    stage.session.begins_at_start = end.played and playing.start == null;
     // Until the reader leaves, or the input ends.
     while (true) {
         try end.tell(stage.take.console, out);

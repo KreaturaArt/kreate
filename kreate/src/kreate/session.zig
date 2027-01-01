@@ -162,6 +162,9 @@ pub const Session = struct {
     end: u32,
     /// It had more commands than it holds, and can't be played again.
     full: bool,
+    /// Its first turn starts the story where a reader does (§8.2.1), wherever that is when it
+    /// is played again. The tool says so after that turn.
+    begins_at_start: bool,
 
     pub fn init(session: *Session) void {
         for (&session.tapes) |*tape| tape.clear();
@@ -170,6 +173,7 @@ pub const Session = struct {
         session.next = 0;
         session.end = 0;
         session.full = false;
+        session.begins_at_start = false;
     }
 
     /// Notes a command that acted on `story`, `text` as it is typed, before the steps it starts
@@ -184,6 +188,11 @@ pub const Session = struct {
         const kind: Kind = .of(action);
         assert((kind == .pick) == (place != null));
         if (session.full) return;
+        // Another first turn than the one it had.
+        const is_replay = session.plays();
+        if (kind.is_turn() and !is_replay and session.turns_count() == 0) {
+            session.begins_at_start = false;
+        }
         const tape = &session.tapes[session.current];
         // It takes the place of what waits.
         tape.cut(session.played);

@@ -30,8 +30,15 @@ pub fn play_again(console: *Console, turns_fewer: u32, shown: Shown) Writer.Erro
     const shown_from = if (shown == .all) 0 else session.last_turn();
     var discarding: Writer.Discarding = .init(&.{});
     var count: u32 = 0;
-    while (session.next_command(console.runner.story)) |next| {
+    var start_buffer: [console_module.start_command_bytes_max]u8 = undefined;
+    while (session.next_command(console.runner.story)) |as_noted| {
         assert(count < session_module.commands_max);
+        var next = as_noted;
+        if (session.begins_at_start and next.kind == .turn and session.turns_count() == 0) {
+            // A story that has none any more stops at the area it had.
+            const line = console_module.start_command(console.runner.story, &start_buffer);
+            next.text = line orelse next.text;
+        }
         const shows = count >= shown_from;
         count += 1;
         console.out = if (shows) out else &discarding.writer;

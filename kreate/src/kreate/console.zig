@@ -72,6 +72,31 @@ pub fn is_number(line: []const u8) bool {
     return true;
 }
 
+/// The longest of `start_command`.
+pub const start_command_bytes_max = "start ".len + Path.bytes_max;
+
+/// The command that starts `story` where a stand-alone reader does (§8.2.1), or null for one
+/// without an area to start in.
+pub fn start_command(story: *const Story, buffer: *[start_command_bytes_max]u8) ?[]const u8 {
+    const area = story.linked.start() orelse return null;
+    return start_area_command(story, area, buffer);
+}
+
+/// The command that starts the area of this record.
+pub fn start_area_command(
+    story: *const Story,
+    area: u32,
+    buffer: *[start_command_bytes_max]u8,
+) []const u8 {
+    const declaration = story.linked.tables.areas[area].declaration.to_int();
+    var line: Writer = .fixed(buffer);
+    line.writeAll("start ") catch unreachable;
+    // A path fits `Path.bytes_max`.
+    krtest_write.write_path(story, &line, declaration) catch unreachable;
+    assert(line.end > "start ".len);
+    return line.buffered();
+}
+
 /// Who answers the story's externs and plays its steps.
 pub const Plays = enum { console, game };
 

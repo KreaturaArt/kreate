@@ -210,6 +210,51 @@ test "a pick finds its option in a changed menu, or stops the session" {
     }
 }
 
+test "a session that began at the story's start begins where that is now" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const Case = struct { begins: bool, turns: []const []const u8, came: []const u8 };
+    const cases = [_]Case{
+        .{ .begins = true, .turns = &.{"start a"}, .came = "> start b\n| B.\n" },
+        .{ .begins = false, .turns = &.{"start a"}, .came = "The session stops before it" },
+        // Another first turn.
+        .{ .begins = true, .turns = &.{ "start a", "back", "start c" }, .came = "> start c\n| C." },
+    };
+    const tail = "area c\n    cue d\n        | C.\n    end cue\nend area\n";
+    for (cases) |case| {
+        var temporary = testing.tmpDir(.{});
+        defer temporary.cleanup();
+        var changing: Changing = .{ .arena = arena, .bench = .init(arena, temporary.dir) };
+        const head = "area {s}\n    cue d\n        | {s}.\n    end cue\nend area\n" ++ tail;
+        const file: std.Io.Dir.WriteFileOptions = .{ .sub_path = "a.krt", .data = undefined };
+        var before = file;
+        before.data = try std.fmt.allocPrint(arena, head, .{ "a", "A" });
+        try temporary.dir.writeFile(testing.io, before);
+        const context = changing.bench.context();
+        const session = try arena.create(kreate.session.Session);
+        changing.stage = Stage.open(&context, "a.krt", session).?;
+        defer changing.stage.close();
+        for (case.turns) |turn| {
+            if (std.mem.eql(u8, turn, "back")) {
+                try testing.expect(changing.stage.renew(false));
+                try play_again(changing.stage.take.console, 1, .all);
+                continue;
+            }
+            _ = try changing.stage.take.console.run_line(turn);
+            if (session.played == 1 and std.mem.eql(u8, turn, "start a")) {
+                session.begins_at_start = case.begins;
+            }
+        }
+        var after = file;
+        after.data = try std.fmt.allocPrint(arena, head, .{ "b", "B" });
+        try temporary.dir.writeFile(testing.io, after);
+        const came = try changing.reload();
+        errdefer std.debug.print("{s}", .{came});
+        try testing.expect(std.mem.indexOf(u8, came, case.came) != null);
+    }
+}
+
 test "a session goes on without what a changed story refuses, and stops at a turn" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

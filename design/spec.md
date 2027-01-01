@@ -2807,6 +2807,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
       named, and the playing goes on.
    4. What wasn't played stays in the session until the next command that acts, which takes its
       place. So a writer who deletes an option and puts it back is where they were.
+   5. A session that began at the story's start (§8.2.1), and at no area that was named, begins at
+      what is the start now. So the first area may get another name.
 
    In a dev build whose core plays (§11.3.8), these commands are refused: what a game did can't be
    undone.
