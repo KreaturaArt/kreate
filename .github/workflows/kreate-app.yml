@@ -139,7 +139,7 @@ jobs:
           cd -
           for seconds in 0 15 30 60 120; do
             sleep "$seconds"
-            if zig build msvcup-setup; then exit 0; fi
+            if mise run libraries; then exit 0; fi
           done
           exit 1
 

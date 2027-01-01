@@ -31,6 +31,19 @@ description = "Open a sample story in Kreate, with a profile of its own"
 depends = ["build"]
 run = 'zig-out/bin/kreate --profile "$FIZZY_PROFILE" ../samples/story'
 
+[tasks.libraries]
+description = "Fetch what `package` for Windows links with, from Microsoft, into fizzy's package"
+# As `zig build msvcup-setup` in fizzy's own folder. From here that gets paths relative to this
+# folder, and its last part takes only absolute ones.
+run = '''
+hash_of() { sed -n "s/^ *\.hash = \"\($1-.*\)\",$/\1/p" "$2"; }
+fizzy="$PWD/zig-pkg/$(hash_of fizzy build.zig.zon)"
+tools="$PWD/zig-pkg/$(hash_of velopack_zig "$fizzy/build.zig.zon")/tools"
+VELOPACK_ZIG_ENV_FILE="$tools/msvcup.env" \
+  VELOPACK_ZIG_GEN_SCRIPT="$tools/gen_zig_libc_msvc.zig" \
+  bash "$tools/setup-msvc.sh" "$fizzy/.velopack-msvc"
+'''
+
 [tasks.package]
 description = "Build the installer for a target into zig-out/"
 usage = 'arg "[target]" help="Such as x86_64-windows-msvc, or else this machine"'

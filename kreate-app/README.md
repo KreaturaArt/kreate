@@ -58,6 +58,6 @@ folder that has to ignore the case of names:
 cd kreate-app/zig-pkg/fizzy-0.2.0-*
 mkdir .velopack-msvc-real .velopack-msvc && ciopfs .velopack-msvc-real .velopack-msvc
 mise //kreate-app:fetch x86_64-windows-msvc
-mise exec -- zig build msvcup-setup                # in kreate-app/
+mise run libraries                                 # in kreate-app/
 mise //kreate-app:package x86_64-windows-msvc
 ```

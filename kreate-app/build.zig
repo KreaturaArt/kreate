@@ -49,11 +49,6 @@ pub fn build(b: *std.Build) !void {
         .{ .name = "kreate", .module = plugin.module("plugin") },
     });
     try fizzy.addPackageSteps(b, editor);
-    // Microsoft's libraries have to be there before the build for Windows is so much as set up.
-    const libraries = b.step("msvcup-setup", "Fetch what `package` for Windows links with");
-    if (editor.builder.top_level_steps.get("msvcup-setup")) |fetching| {
-        libraries.dependOn(&fetching.step);
-    }
     b.installArtifact(editor.artifact("kreate"));
     add_lint(b);
 }
