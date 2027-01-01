@@ -3031,6 +3031,10 @@ scene; what both have carries the same names.
    variations, a variable, a function, an answer to an event and a text template. One goes in at the
    cursor, as far in as its line stands, and below that line if there is something on it. Each links
    where it belongs and has the layout of §2.7.
+
+   The last rows are help, in the browser: this spec at the heading for what stands at the cursor,
+   be it a word of kreate's, text, or what the line is; the writer's guide (§19); and
+   [concepts.md](../docs/concepts.md).
 10. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
     a new script or a test, when asked for; and nothing else in the story's folder. What it keeps for
     itself, such as watched expressions and hidden kinds, is in fizzy's settings.

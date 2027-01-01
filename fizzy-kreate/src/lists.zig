@@ -8,6 +8,7 @@ const core = @import("core");
 const sdk = @import("fizzy_sdk");
 const changes = @import("changes.zig");
 const editor = @import("editor.zig");
+const help = @import("help.zig");
 const language = @import("language.zig");
 const list_view = @import("list_view.zig");
 const menu = @import("menu.zig");
@@ -36,6 +37,7 @@ pub fn register(host: *Host, owner: *sdk.Plugin) !void {
     try register_commands(host, owner);
     try player_commands.register(host, owner);
     try new_files.register(host, owner);
+    try help.register(host, owner);
     try menu.register(host, owner);
     try host.registerFileRowDecorator(.{ .owner = owner, .draw = draw_mark });
     try host.registerMenuSection(.{

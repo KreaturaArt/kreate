@@ -17,6 +17,9 @@ pub const limits = @import("limits.zig");
 pub const matches = @import("completions.zig").matches;
 /// Whether a word can name something of a story.
 pub const is_name = @import("compiler").story_files.is_name;
+/// Every word of kreate's: the keywords, and the built-ins with their `@`.
+pub const keywords = @import("core").keywords.keywords;
+pub const builtins = @import("core").builtins.builtins;
 pub const uri = @import("uri.zig");
 pub const TextStore = @import("text_store.zig").TextStore;
 

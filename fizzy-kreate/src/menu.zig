@@ -1,6 +1,6 @@
-//! The menu *Kreate* beside fizzy's own (spec §11.6.9): what a writer begins with, and pieces of
-//! script for one who doesn't know the words yet. Each row is a command, which a person's own keys
-//! and a script can call too. macOS draws its menus itself, from the same rows.
+//! The menu *Kreate* beside fizzy's own (spec §11.6.9): what a writer begins with, pieces of
+//! script for one who doesn't know the words yet, and help. Each row is a command, which a
+//! person's own keys and a script can call too. macOS draws its menus itself, from the same rows.
 
 const std = @import("std");
 const dvui = @import("dvui");
@@ -9,6 +9,7 @@ const core = @import("core");
 const sdk = @import("fizzy_sdk");
 const changes = @import("changes.zig");
 const editor = @import("editor.zig");
+const help = @import("help.zig");
 const language = @import("language.zig");
 const new_files = @import("new_files.zig");
 const player_commands = @import("player_commands.zig");
@@ -37,7 +38,13 @@ const rows = rows: {
         .{ .title = "Add the Tool Files' Schemas", .command = new_files.schemas_id },
         .{},
     };
-    break :rows making ++ inserting;
+    const helping = [_]Row{
+        .{},
+        .{ .title = "Help for What Stands Here", .command = help.here_id },
+        .{ .title = "The Writer's Guide", .command = help.guide_id },
+        .{ .title = "How a Game Talks to a Story", .command = help.concepts_id },
+    };
+    break :rows making ++ inserting ++ helping;
 };
 
 fn command_of(comptime snippet: Snippet) [:0]const u8 {

@@ -289,6 +289,7 @@ test {
     _ = @import("service/census_test.zig");
     _ = @import("service/snippets_test.zig");
     _ = @import("service/maker_test.zig");
+    _ = @import("service/help_topics_test.zig");
     _ = @import("snippets.zig");
     _ = @import("service/stage.zig");
     _ = @import("service/stand.zig");
