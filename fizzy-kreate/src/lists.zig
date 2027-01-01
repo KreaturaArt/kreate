@@ -2,6 +2,7 @@
 //! in the file tree, and the key for the next problem.
 
 const std = @import("std");
+const assert = std.debug.assert;
 const dvui = @import("dvui");
 const lucide = @import("icons").tvg.lucide;
 const core = @import("core");
@@ -112,12 +113,46 @@ fn register_surfaces(host: *Host, owner: *sdk.Plugin) !void {
             .draw = search.draw_search,
         },
     };
-    for (surfaces) |surface| {
-        var registered = surface;
-        registered.owner = owner;
-        registered.scrolls_itself = true;
-        try host.registerSurface(registered);
-    }
+    comptime assert(surfaces.len == scopes.len);
+    for (surfaces, 0..) |surface, index| try register_scoped(host, owner, surface, @intCast(index));
+}
+
+/// Registers `surface` to draw in a scope of its own, the one at `index`.
+fn register_scoped(host: *Host, owner: *sdk.Plugin, surface: sdk.Surface, index: u32) !void {
+    assert(index < scopes.len);
+    assert(surface.ctx == null);
+    const scope = &scopes[index];
+    scope.* = .{ .draw = surface.draw, .id_extra = index + 1 };
+    var registered = surface;
+    registered.owner = owner;
+    registered.scrolls_itself = true;
+    registered.ctx = scope;
+    registered.draw = draw_scoped;
+    try host.registerSurface(registered);
+}
+
+/// A surface's own draw, and the widget ids it has apart from the others'.
+const Scope = struct {
+    draw: *const fn (ctx: ?*anyopaque) anyerror!dvui.App.Result,
+    id_extra: u32,
+};
+
+/// One for each of the surfaces above.
+var scopes: [8]Scope = undefined;
+
+/// Draws a surface in a box of its own. When a region swaps one view for another, fizzy draws
+/// the one going out again in the same place, and the lists of two views would have the same
+/// widget ids (`list_view.zig`).
+fn draw_scoped(ctx: ?*anyopaque) anyerror!dvui.App.Result {
+    const scope: *const Scope = @ptrCast(@alignCast(ctx.?));
+    assert(scope.id_extra > 0 and scope.id_extra <= scopes.len);
+    var box = dvui.box(@src(), .{ .dir = .vertical }, .{
+        .expand = .both,
+        .background = false,
+        .id_extra = scope.id_extra,
+    });
+    defer box.deinit();
+    return scope.draw(null);
 }
 
 const Rename = sdk.Command.Params(struct {
