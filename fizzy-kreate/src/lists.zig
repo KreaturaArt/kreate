@@ -11,6 +11,7 @@ const editor = @import("editor.zig");
 const language = @import("language.zig");
 const list_view = @import("list_view.zig");
 const menu = @import("menu.zig");
+const new_files = @import("new_files.zig");
 const outline = @import("outline.zig");
 const player_commands = @import("player_commands.zig");
 const player = @import("player.zig");
@@ -34,6 +35,7 @@ pub fn register(host: *Host, owner: *sdk.Plugin) !void {
     try register_surfaces(host, owner);
     try register_commands(host, owner);
     try player_commands.register(host, owner);
+    try new_files.register(host, owner);
     try menu.register(host, owner);
     try host.registerFileRowDecorator(.{ .owner = owner, .draw = draw_mark });
     try host.registerMenuSection(.{

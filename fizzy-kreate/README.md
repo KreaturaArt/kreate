@@ -25,8 +25,12 @@ writer works on a [kreate](../README.md) story. It is at its beginning. So far i
 - **Word Count**, in the panel: the texts of the story, their words and characters, by what they are,
   by who speaks them and by folder, as `kreate stats` has them. A click on a folder shows its own.
   While the story plays in another language, how much of it is translated stands beside them.
-- **A menu *Kreate*** with pieces of script to begin from: an area, a cue, a line with a tone, an
-  option, a condition and others. One goes in where the caret is, or below its line if that has
+- **New Story…** and **New Script…**, in the menu *Kreate*. A new story plays at once, and stands in
+  the open folder or in one that you choose. It is in the *File* menu too, and in the file list while
+  no folder is open. A new script begins with an area named after it. Its name is seen from the
+  story's folder: `harbour/pier` makes `harbour/pier.krt`.
+- **The menu *Kreate*** also has pieces of script to begin from: an area, a cue, a line with a tone,
+  an option, a condition and others. One goes in where the caret is, or below its line if that has
   something on it. Each is a command too, such as `kreate.insert.area`.
 - **The story played**, beside its script: see below.
 
@@ -84,6 +88,9 @@ They are in fizzy's command palette:
 | --- | --- |
 | `kreate.showProblems`, `kreate.showOutline`, `kreate.goToAnything`, `kreate.showWordCount` | show the list |
 | `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
+| `kreate.newStory`, `kreate.newScript` | make one, with the name given |
+| `kreate.addSchemas` | writes the schemas of `story.ziggy` and `cast.ziggy`, as `kreate init` does |
+| `kreate.insert.area`, and others | put a piece of script at the caret |
 | `kreate.references`, `kreate.rename` | for what stands at the caret |
 | `kreate.playFromStart`, `kreate.playBack`, `kreate.playCopy` | as the bar above the played story |
 | `kreate.playHere`, `kreate.showEvents` | the area or the event at the caret, and the list of events |
@@ -161,6 +168,7 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
   `src/service/player.zig` plays it on kreate's thread, by way of `src/service/stand.zig`.
   `src/service/events.zig` finds what can be played, for the list of `src/story_events.zig` too.
 - `src/menu.zig` draws the menu *Kreate*, and `src/snippets.zig` has what it inserts.
+  `src/new_files.zig` asks `src/service/maker.zig` for new files.
 - `src/story_numbers.zig` shows what `src/service/census.zig` counts.
 
 `zig build test -Dquick` runs only the tests of kreate's side, without its safe build, in seconds.

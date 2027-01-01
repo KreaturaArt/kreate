@@ -90,8 +90,7 @@ pub const all = [_]Snippet{
 
 /// A story that plays at once: `story.krt` of a new folder.
 pub const story =
-    \\// Each text and each option shows once in a visit. Play goes on with the next cue of the area
-    \\// that has something to show.
+    \\// A cue's text and each option show once in a visit to the area.
     \\area start
     \\    cue arrive
     \\        | The last boat has left.
@@ -108,7 +107,7 @@ pub const story =
 
 /// A new script, which begins with the area `name`.
 pub fn script_of(arena: Allocator, name: []const u8) Allocator.Error![]const u8 {
-    assert(is_name(name));
+    assert(name.len > 0);
     return std.fmt.allocPrint(arena,
         \\area {s}
         \\    cue arrive
@@ -117,13 +116,6 @@ pub fn script_of(arena: Allocator, name: []const u8) Allocator.Error![]const u8 
         \\end area
         \\
     , .{name});
-}
-
-/// Whether `text` can be the name of a file and of its area, and of a story's folder.
-pub fn is_name(text: []const u8) bool {
-    if (text.len == 0 or text.len > 64 or std.ascii.isDigit(text[0])) return false;
-    for (text) |byte| if (!std.ascii.isAlphanumeric(byte) and byte != '_') return false;
-    return true;
 }
 
 /// What goes into a text, and at which byte.
@@ -177,11 +169,4 @@ test "a snippet stands as far in as the caret's line" {
     try expect_inserted("    | One.\n    | Two.\n", 7, "a\nb", between);
     try expect_inserted("one", 3, "a", "one\na");
     try expect_inserted("one\r\ntwo", 1, "a", "one\na\r\ntwo");
-}
-
-test "names" {
-    for ([_][]const u8{ "pier", "old_pier2", "P" }) |name| try testing.expect(is_name(name));
-    for ([_][]const u8{ "", "2nd", "a b", "a/b", "ä", "a-b" }) |name| {
-        try testing.expect(!is_name(name));
-    }
 }

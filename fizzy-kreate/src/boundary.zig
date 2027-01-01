@@ -190,6 +190,16 @@ pub const Found = extern struct {
     pub const empty: Found = .{};
 };
 
+/// New files for the writer.
+pub const Making = enum(u8) {
+    /// A folder with a story that plays at once.
+    story,
+    /// A script that begins with an area named after it. The name may begin with folders.
+    script,
+    /// The schemas of the tool files, as `kreate init` writes them.
+    schemas,
+};
+
 /// What the player is told.
 pub const Order = enum(u8) {
     /// Plays the story of the open file at the path in the words, from its start, unless it
@@ -596,6 +606,16 @@ pub const calls = struct {
     pub extern fn kreate_service_tests(tests: *Tests) callconv(.c) State;
     /// The story's numbers, once they are counted anew: they hold until the next ones.
     pub extern fn kreate_service_numbers(numbers: *Numbers) callconv(.c) State;
+    /// Writes new files, at once, also while the service doesn't run: whether it did. `near` is
+    /// the folder for a new story, or else a file or a folder of the story that gets them. `said`
+    /// is the path of the new script, what came of the schemas, or why there is none. It holds
+    /// until the next call.
+    pub extern fn kreate_service_make(
+        making: Making,
+        near: Bytes,
+        name: Bytes,
+        said: *Bytes,
+    ) callconv(.c) bool;
 };
 
 comptime {

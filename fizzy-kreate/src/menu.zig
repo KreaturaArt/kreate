@@ -1,6 +1,6 @@
-//! The menu *Kreate* beside fizzy's own (spec §11.6.9): pieces of script for a writer who doesn't
-//! know the words yet. Each row is a command, which a person's own keys and a script can call too.
-//! macOS draws its menus itself, from the same rows.
+//! The menu *Kreate* beside fizzy's own (spec §11.6.9): what a writer begins with, and pieces of
+//! script for one who doesn't know the words yet. Each row is a command, which a person's own keys
+//! and a script can call too. macOS draws its menus itself, from the same rows.
 
 const std = @import("std");
 const dvui = @import("dvui");
@@ -10,6 +10,7 @@ const sdk = @import("fizzy_sdk");
 const changes = @import("changes.zig");
 const editor = @import("editor.zig");
 const language = @import("language.zig");
+const new_files = @import("new_files.zig");
 const player_commands = @import("player_commands.zig");
 const snippets = @import("snippets.zig");
 
@@ -26,11 +27,17 @@ const Row = struct {
 };
 
 const rows = rows: {
-    var all: [snippets.all.len]Row = undefined;
-    for (&all, snippets.all) |*row, snippet| {
+    var inserting: [snippets.all.len]Row = undefined;
+    for (&inserting, snippets.all) |*row, snippet| {
         row.* = .{ .title = "Insert " ++ snippet.title, .command = command_of(snippet) };
     }
-    break :rows all;
+    const making = [_]Row{
+        .{ .title = "New Story…", .command = new_files.story_id },
+        .{ .title = "New Script…", .command = new_files.script_id },
+        .{ .title = "Add the Tool Files' Schemas", .command = new_files.schemas_id },
+        .{},
+    };
+    break :rows making ++ inserting;
 };
 
 fn command_of(comptime snippet: Snippet) [:0]const u8 {

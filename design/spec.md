@@ -3019,8 +3019,15 @@ scene; what both have carries the same names.
    not, and for one of its folders, counted again after each change. While the player has another
    language, how much of it is translated stands beside them, from the catalogs as they are saved;
    while a text has no line ID yet, only the story's own numbers do, with the reason.
-9. **The menu *Kreate*** has pieces of script for a writer who doesn't know the words yet: an area,
-   a cue, a character, a spoken line with a tone, an option, one that is offered once, a condition,
+9. **The menu *Kreate*** begins things. *New Story* makes a folder, in the open one or in one that
+   the writer chooses, with a `story.krt` that plays at once, and never in the folder of another
+   story. *New Script* makes a file of the open story that begins with an area named after it; its
+   name is seen from the story's root and may begin with folders. Neither writes over a file, and a
+   name that the story couldn't have is refused. Another row writes the schemas of the tool files,
+   as `kreate init` does, without the hook, which would need the `kreate` command.
+
+   Below are pieces of script for a writer who doesn't know the words yet: an area, a cue, a
+   character, a spoken line with a tone, an option, one that is offered once, a condition,
    variations, a variable, a function, an answer to an event and a text template. One goes in at the
    cursor, as far in as its line stands, and below that line if there is something on it. Each links
    where it belongs and has the layout of §2.7.

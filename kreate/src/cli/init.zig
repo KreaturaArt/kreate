@@ -24,10 +24,7 @@ pub fn init(context: *const Context, arguments: []const []const u8) Status {
         return .failed;
     };
     defer folder.close(context.io);
-    var status: Status = .ok;
-    for (story_templates.all) |template| {
-        if (!write_schema(context, folder, path, template)) status = .failed;
-    }
+    var status: Status = if (write_schemas(context, folder, path)) .ok else .failed;
     const has_written = init_hook.write(context, folder) catch |failure| switch (failure) {
         error.OutOfMemory => blk: {
             context.err.writeAll("kreate: no memory for the pre-commit hook\n") catch {};
@@ -36,6 +33,17 @@ pub fn init(context: *const Context, arguments: []const []const u8) Status {
     };
     if (!has_written) status = .failed;
     return status;
+}
+
+/// Writes the schemas of the tool files into `folder`, the one at `path`, but for those that are
+/// there; false when one can't be written.
+pub fn write_schemas(context: *const Context, folder: std.Io.Dir, path: []const u8) bool {
+    assert(path.len > 0);
+    var is_whole = true;
+    for (story_templates.all) |template| {
+        if (!write_schema(context, folder, path, template)) is_whole = false;
+    }
+    return is_whole;
 }
 
 /// Writes `template`'s schema into `folder`, or says that one is there; false when it can't.

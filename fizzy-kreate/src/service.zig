@@ -15,6 +15,7 @@ const counter_module = @import("service/counter.zig");
 const Counter = counter_module.Counter;
 const desk_module = @import("service/desk.zig");
 const Stand = @import("service/stand.zig").Stand;
+const Maker = @import("service/maker.zig").Maker;
 const wire = @import("service/wire.zig");
 
 const Bytes = boundary.Bytes;
@@ -116,6 +117,9 @@ pub const Service = struct {
 
 /// The one there is, which only fizzy's thread changes.
 var the_service: ?*Service = null;
+
+/// Only fizzy's thread has it make something.
+var maker: Maker = undefined;
 
 /// A failed check of the service's ends fizzy as one of the plugin's does.
 pub const panic = std.debug.FullPanic(end_fizzy);
@@ -248,6 +252,18 @@ const exports = struct {
         numbers.* = running.stand.receive_numbers() orelse return .nothing;
         return .found;
     }
+
+    fn kreate_service_make(
+        making: boundary.Making,
+        near: Bytes,
+        name: Bytes,
+        said: *Bytes,
+    ) callconv(.c) bool {
+        var threaded: std.Io.Threaded = .init_single_threaded;
+        const has_made = maker.make(threaded.io(), making, near.slice(), name.slice());
+        said.* = .of(maker.said());
+        return has_made;
+    }
 };
 
 comptime {
@@ -272,6 +288,7 @@ test {
     _ = @import("service/test_script.zig");
     _ = @import("service/census_test.zig");
     _ = @import("service/snippets_test.zig");
+    _ = @import("service/maker_test.zig");
     _ = @import("snippets.zig");
     _ = @import("service/stage.zig");
     _ = @import("service/stand.zig");
