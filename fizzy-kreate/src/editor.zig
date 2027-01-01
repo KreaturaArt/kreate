@@ -41,12 +41,26 @@ pub fn text_of(path: []const u8, arena: Allocator) ?[]const u8 {
     return document.owner.documentBytes(document, path, arena) catch null;
 }
 
-/// Makes `text` the text of the open file at `path`.
+/// Makes `text` the text of the open file at `path`. The caret stays on its line, where fizzy
+/// would put it behind the last change.
 pub fn write(path: []const u8, text: []const u8, arena: Allocator) bool {
-    var args: std.Io.Writer.Allocating = .init(arena);
-    std.zon.stringify.serialize(.{ .text = text, .path = path }, .{}, &args.writer) catch
-        return false;
-    return sdk.host().callCommand("text.write", args.written(), arena) == .ok;
+    const here = caret(arena);
+    if (!call("text.write", .{ .text = text, .path = path }, arena)) return false;
+    const place = here orelse return true;
+    if (!std.mem.eql(u8, place.path, path)) return true;
+    // The text is written, wherever the caret is.
+    _ = call("text.goToLine", .{
+        .line = place.line + 1,
+        .column = place.column + 1,
+        .path = path,
+    }, arena);
+    return true;
+}
+
+fn call(command: []const u8, args: anytype, arena: Allocator) bool {
+    var written: std.Io.Writer.Allocating = .init(arena);
+    std.zon.stringify.serialize(args, .{}, &written.writer) catch return false;
+    return sdk.host().callCommand(command, written.written(), arena) == .ok;
 }
 
 /// The byte offset of a line and a column in `text`, both from 0, or the nearest there is.

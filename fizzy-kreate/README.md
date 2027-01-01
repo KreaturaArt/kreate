@@ -11,7 +11,36 @@ writer works on a [kreate](../README.md) story. It is at its beginning. So far i
   needs no `kreate` command. In a Ziggy file only completion and formatting work so far, as fizzy
   points at nothing in a file that has no colours.
 
-Planned are a list of the story's problems, and the story played beside its text.
+- **Problems**, in the panel: the errors of the whole story, what there is to know about it, and the
+  comments that begin with `TODO`. A click on a row goes to its place. For an error in an open file
+  there is a button that fixes it, where kreate knows how. *Hide These* leaves out a kind of
+  information. The file tree shows how many errors a file has.
+- **Outline**, in the sidebar: the areas, cues, options, functions and variables of the open file.
+  It follows the caret.
+- **Go to Anything**, in the sidebar: files, declarations, and lines with what you type in them.
+- **References** of what stands at the caret, and its new name everywhere with **Rename…**. Both are
+  in the right-click menu too. A rename writes the files that aren't open to the disk, and one Undo
+  in an open file takes back only that file's part of it.
+
+Planned is the story played beside its text.
+
+## Commands
+
+They are in fizzy's command palette:
+
+| Command | What it does |
+| --- | --- |
+| `kreate.showProblems`, `kreate.showOutline`, `kreate.goToAnything` | show the list |
+| `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
+| `kreate.references`, `kreate.rename` | for what stands at the caret |
+| `kreate.back`, `kreate.forward` | over the jumps from these lists and to definitions |
+
+*Next Problem* has the key Ctrl+., or Cmd+. on a Mac, while a file of a story is open. A setting of
+the plugin turns it off. To give the others a key, name the command in fizzy's `keybinds.zon`:
+
+```zig
+.{ .keys = "ctrl+shift+f", .command = "kreate.goToAnything" },
+```
 
 ## Which fizzy
 
@@ -58,10 +87,15 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
 - `plugin.zig` is what the plugin registers with fizzy.
 - `src/highlight.zig` has the colours, one table for dark themes and one for light ones.
 - `src/language.zig` has the calls of fizzy's text editor, which come in every frame and don't wait.
+- `src/lists.zig` has the lists, commands, keys and marks that the plugin adds, and each list a file
+  of its own: `problems.zig`, `outline.zig`, `references.zig` and `search.zig`, drawn by
+  `list_view.zig`. `src/changes.zig` writes what a rename or a fix changes, and `src/travel.zig` goes
+  to a place and back.
 - `src/service.zig` is kreate behind them, an object of its own, as only that can be compiled with
   safety checks in a plugin that has none. `src/boundary.zig` is what the two know of each other.
 - `src/service/desk.zig` is where they leave their questions and answers, `src/service/clerk.zig`
-  the thread that has the language server answer them.
+  the thread that has the language server answer them. `src/service/errands.zig` is what the lists
+  ask for.
 
 fizzy answers commands on a socket ([its CONTROL.md][control]), also when it runs without a screen
 (`SDL_VIDEO_DRIVER=offscreen`), so what the plugin does can be tried by a script.
