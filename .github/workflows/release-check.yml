@@ -1,0 +1,54 @@
+# Whether everything has one version and is as a release needs it (release/, docs/releasing.md).
+name: release-check
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &paths
+      - "release/**"
+      - "CHANGELOG.md"
+      - "ICON.png"
+      - "**/build.zig.zon"
+      - "fizzy-kreate/plugin.zig.zon"
+      - "godot-kreate/addon/kreate.gdextension"
+      - "editors/vscode/package*.json"
+      - "kreate/tools/lint.zig"
+      - ".github/workflows/release-check.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: release
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          working_directory: release
+          cache: ${{ github.ref_type != 'tag' }}
+
+      - name: Run CI
+        run: mise run ci
+
+      - name: Check that the tag is this version's
+        if: github.ref_type == 'tag'
+        run: mise run check "$GITHUB_REF_NAME"
+
+      - name: Say what is missing for a release
+        if: github.ref_type != 'tag'
+        run: mise run check | tee -a "$GITHUB_STEP_SUMMARY"

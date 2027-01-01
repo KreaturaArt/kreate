@@ -61,23 +61,7 @@ pub fn build(b: *std.Build) void {
         run.has_side_effects = true;
         test_step.dependOn(&run.step);
     }
-    test_step.dependOn(add_release_tests(b, filters));
     add_lint(b);
-}
-
-/// The tests of what the release workflow runs, for this machine alone.
-fn add_release_tests(b: *std.Build, filters: []const []const u8) *std.Build.Step {
-    const run = b.addRunArtifact(b.addTest(.{
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("tools/release.zig"),
-            .target = b.graph.host,
-        }),
-        .filters = filters,
-    }));
-    // They read the plugin's own files.
-    run.setCwd(b.path("."));
-    run.has_side_effects = true;
-    return &run.step;
 }
 
 /// The colours of a story's data: copies of Ziggy's two parsers (ziggy/README.md).
@@ -137,12 +121,11 @@ fn add_lint(b: *std.Build) void {
     }));
     lint.setCwd(b.path("."));
     lint.has_side_effects = true;
-    lint.addArgs(&.{ "src", "tools", "ziggy", "plugin.zig", "build.zig" });
+    lint.addArgs(&.{ "src", "ziggy", "plugin.zig", "build.zig" });
     const style = b.step("lint", "Check TigerStyle rules and the format of the Zig sources");
     style.dependOn(&lint.step);
     const paths = [_]std.Build.LazyPath{
-        b.path("build.zig"), b.path("plugin.zig"), b.path("src"), b.path("tools"),
-        b.path("ziggy"),
+        b.path("build.zig"), b.path("plugin.zig"), b.path("src"), b.path("ziggy"),
     };
     style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
 }

@@ -154,7 +154,7 @@
     "bundle": "node scripts/bundle.mjs",
     "test": "node --test",
     "test:editor": "node in_editor/run.mjs",
-    "package": "vsce package --no-dependencies --readme-path out/README.md --out kreate.vsix"
+    "package": "vsce package --no-dependencies --readme-path out/README.md --changelog-path out/CHANGELOG.md --out kreate.vsix"
   },
   "devDependencies": {
     "@types/node": "22.9.3",

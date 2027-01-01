@@ -1,0 +1,16 @@
+[tools]
+zig = "0.17.1"
+
+[tasks.check]
+description = "Say what is missing for a release, or whether a tag can be released"
+usage = 'arg "[tag]" help="Such as v0.1.0, or else what the version here would need"'
+run = 'zig build && zig-out/bin/release .. check ${usage_tag:+"$usage_tag"}'
+
+[tasks.version]
+description = "Give every part a new version, as in `mise run version 0.2.0`"
+usage = 'arg "<version>" help="The next version"'
+run = 'zig build && zig-out/bin/release .. version "${usage_version?}"'
+
+[tasks.ci]
+description = "Run formatting, lint and the tool's tests"
+run = ["zig build lint", "zig build test"]

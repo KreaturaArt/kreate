@@ -1,8 +1,9 @@
 // Bundles the extension into out/, for the desktop and for the browser, with the licences of
-// everything in it (out/THIRD_PARTY.md) and a README that names kreate's commit (out/README.md).
+// everything in it (out/THIRD_PARTY.md), a README that names kreate's commit (out/README.md), and the
+// repository's changelog, which is of every part (out/CHANGELOG.md).
 
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -47,6 +48,7 @@ writeFileSync(
   join(extension, "out", "THIRD_PARTY.md"),
   `# What this extension has in it, and its licences\n\n${sections.join("\n")}`,
 );
+copyFileSync(join(extension, "../../CHANGELOG.md"), join(extension, "out", "CHANGELOG.md"));
 
 const git = (...parameters) =>
   execFileSync("git", parameters, { cwd: extension, encoding: "utf8" }).trim();

@@ -31,7 +31,6 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
   spec a place in a script is about.
 - `src/building.zig` has `src/service/builder.zig` write the linked story.
 - `src/story_numbers.zig` shows what `src/service/census.zig` counts.
-- `tools/release.zig` checks a tag, and makes a release of the six libraries.
 
 ## Trying it
 
@@ -42,56 +41,18 @@ fizzy answers commands on a socket ([its CONTROL.md][control]), also when it run
 
 ## A release
 
-fizzy's plugin store holds no plugins. It has the address of a manifest for each, a list of every
-release with what it was built for, and fizzy takes the newest one that it can load. Ours is the
-one file of the GitHub release `fizzy-manifest`, which every release of the plugin replaces.
-
-1. Set the version in `plugin.zig.zon`, and its entry in `CHANGELOG.md` with the day:
-   `## 0.1.0 (2027-01-31)`. What stands below it becomes the release's notes.
-2. `mise exec -- zig run tools/release.zig -- check fizzy/v0.1.0` says what is still missing.
-3. Commit, push, and wait for the workflow
-   [fizzy-kreate.yml](../.github/workflows/fizzy-kreate.yml).
-   [fizzy-kreate-release.yml](../.github/workflows/fizzy-kreate-release.yml), started by hand
-   (**Run workflow**), does all that a release does, but for the publishing.
-4. Tag that commit `fizzy/v0.1.0`, and push the tag. The workflow builds the library for each
-   system, and then waits for a yes in the environment `fizzy-release`. Its artifact `release` has
-   everything as it will be. After the yes come the GitHub release `fizzy/v0.1.0`, a look whether
-   its files can be fetched, and the manifest. fizzy's store reads that every six hours.
-
-If the publishing fails halfway, **Re-run failed jobs** goes on with the same files. A version that
-is out can't be replaced: a fix is a new version.
-
-Before the first release:
-
-- The repository's settings need an environment `fizzy-release` with the maintainer as its
-  reviewer, for tags `fizzy/v*`. GitHub makes a missing environment by itself, without a reviewer,
-  and then nothing waits for a yes.
-- After it, the store learns of the plugin by a pull request to
-  [fizzyedit/plugins](https://github.com/fizzyedit/plugins), once, with the file
-  `registry/kreate.json`:
-
-  ```json
-  {
-    "id": "kreate",
-    "name": "kreate",
-    "homepage": "https://github.com/KreaturaArt/kreate",
-    "manifest_url": "https://github.com/KreaturaArt/kreate/releases/download/fizzy-manifest/manifest.json"
-  }
-  ```
-
-  It takes the description and the tags from the manifest, and the page that it shows from the
-  repository's root: `README.md` and `ICON.png`, a copy of the plugin's own.
+The plugin comes out with everything else here: [docs/releasing.md](../docs/releasing.md).
 
 ## A new SDK of fizzy's
 
 fizzy loads a plugin only if both were built with the same plugin SDK, by its fingerprint. Once a
 week [fizzy-kreate-sdk.yml](../.github/workflows/fizzy-kreate-sdk.yml) looks for a newer one, and
-builds and tests the plugin with it. If the fingerprint moved, or something no longer works, it
-opens a pull request. While that is open it looks no further: to have a later SDK instead, close
+builds and tests the plugin and [the app](../kreate-app/README.md) with it. If the fingerprint
+moved, or something no longer works, it opens a pull request. While that is open it looks no further: to have a later SDK instead, close
 it and start the workflow by hand. It needs **Allow GitHub Actions to create and approve pull
 requests** in the repository's settings.
 
-`mise //fizzy-kreate:sdk 0.2.33` pins one by hand. The README names the SDK too, and which fizzy
+`mise //fizzy-kreate:sdk 0.2.33` pins one by hand, in the app too. The README names the SDK too, and which fizzy
 has it. fizzies with the earlier SDK keep the plugin's earlier release.
 
 [control]: https://github.com/fizzyedit/fizzy/blob/main/docs/CONTROL.md
