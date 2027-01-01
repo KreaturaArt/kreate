@@ -25,7 +25,7 @@ var state: u8 = 0;
 
 var plugin: sdk.Plugin = .{
     .state = undefined,
-    .vtable = &.{},
+    .vtable = &.{ .beginFrame = shut_panel },
     .id = plugin_id,
     .display_name = "Home",
 };
@@ -62,8 +62,16 @@ const rows = [_]Row{
 /// Whether the page has the licences in place of everything else.
 var shows_licences = false;
 
+/// fizzy declares its places in the first frame, and the Panel shows a view from the next.
+const panel_frames_max: u32 = 8;
+
+/// The frames in which a first start may still shut the Panel, and zero once it has.
+var panel_frames_left: u32 = 0;
+
 pub fn register(host: *sdk.Host) !void {
     assert(state == 0);
+    assert(panel_frames_left == 0);
+    if (is_first_start(host)) panel_frames_left = panel_frames_max;
     plugin.state = @ptrCast(&state);
     try host.registerPlugin(&plugin);
     try host.registerSurface(.{
@@ -74,6 +82,35 @@ pub fn register(host: *sdk.Host) !void {
         .scrolls_itself = true,
         .draw = draw,
     });
+}
+
+/// Whether the profile has no layout yet, which fizzy writes once it has drawn.
+fn is_first_start(host: *const sdk.Host) bool {
+    const plugins = host.plugins_dir orelse return false;
+    assert(std.fs.path.isAbsolute(plugins));
+    const profile = std.fs.path.dirname(plugins) orelse return false;
+    var buffer: [std.fs.max_path_bytes]u8 = undefined;
+    const path = std.fmt.bufPrint(&buffer, "{s}/layout.zon", .{profile}) catch return false;
+    std.Io.Dir.accessAbsolute(dvui.io, path, .{}) catch |err| return err == error.FileNotFound;
+    return false;
+}
+
+/// Shuts the Panel on a first start, as a person would, so that `layout.zon` keeps it shut.
+/// shortcut: fizzy opens it first and the app shuts it after, until fizzy takes a layout to begin
+/// with from the app (issue cf54c9e).
+fn shut_panel(_: *anyopaque) void {
+    if (panel_frames_left == 0) return;
+    assert(panel_frames_left <= panel_frames_max);
+    panel_frames_left -= 1;
+    const host = sdk.host();
+    for (host.surfaces.items) |*surface| {
+        if (!sdk.keywords.accepts(sdk.keywords.ide.panel, surface.keywords)) continue;
+        // Only the view that the Panel shows shuts it.
+        if (host.hideSurface(surface.id)) {
+            panel_frames_left = 0;
+            return;
+        }
+    }
 }
 
 fn draw(_: ?*anyopaque) anyerror!dvui.App.Result {
