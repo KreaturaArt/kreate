@@ -14,6 +14,7 @@ const Clerk = @import("service/clerk.zig").Clerk;
 const counter_module = @import("service/counter.zig");
 const Counter = counter_module.Counter;
 const desk_module = @import("service/desk.zig");
+const Stand = @import("service/stand.zig").Stand;
 const wire = @import("service/wire.zig");
 
 const Bytes = boundary.Bytes;
@@ -29,6 +30,7 @@ pub const Service = struct {
     host: boundary.Host,
     desk: Desk,
     counter: Counter,
+    stand: Stand,
     clerk: Clerk,
     thread: ?std.Thread,
     /// What fizzy's thread was last given.
@@ -43,7 +45,8 @@ pub const Service = struct {
         service.host = host.*;
         service.desk.init(service.threaded.io());
         service.counter.init(service.threaded.io(), &service.desk.left);
-        service.clerk.init(&service.desk, &service.counter, &service.host);
+        service.stand.init(service.threaded.io(), &service.desk.left);
+        service.clerk.init(&service.desk, &service.counter, &service.stand, &service.host);
         service.thread = null;
     }
 
@@ -223,6 +226,16 @@ const exports = struct {
         const running = the_service orelse return .nothing;
         return running.counter.receive(errand, found);
     }
+
+    fn kreate_service_play(play: *const boundary.Play) callconv(.c) void {
+        if (the_service) |running| running.stand.send(play);
+    }
+
+    fn kreate_service_scene(scene: *boundary.Scene) callconv(.c) State {
+        const running = the_service orelse return .nothing;
+        scene.* = running.stand.receive() orelse return .nothing;
+        return .found;
+    }
 };
 
 comptime {
@@ -239,6 +252,9 @@ test {
     _ = @import("service/errands_test.zig");
     _ = @import("service/desk.zig");
     _ = @import("service/outbox.zig");
+    _ = @import("service/player_test.zig");
+    _ = @import("service/stage.zig");
+    _ = @import("service/stand.zig");
     _ = @import("service/service_test.zig");
     _ = wire;
     _ = lsp_server;

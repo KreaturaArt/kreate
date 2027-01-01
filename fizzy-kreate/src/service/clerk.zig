@@ -13,6 +13,8 @@ const counter_module = @import("counter.zig");
 const desk_module = @import("desk.zig");
 const errands = @import("errands.zig");
 const outbox_module = @import("outbox.zig");
+const Player = @import("player.zig").Player;
+const Stand = @import("stand.zig").Stand;
 const wire = @import("wire.zig");
 
 const Desk = desk_module.Desk;
@@ -41,6 +43,7 @@ pub const Turn = union(enum) {
 pub const Clerk = struct {
     desk: *Desk,
     counter: *Counter,
+    stand: *Stand,
     host: *const boundary.Host,
     io: std.Io,
     /// Whether there is a server.
@@ -63,6 +66,7 @@ pub const Clerk = struct {
     said_memory: [1024]u8,
     /// What is wrong with the stories.
     board: Board,
+    player: Player,
     job: counter_module.Job,
 
     room: desk_module.Room,
@@ -78,14 +82,17 @@ pub const Clerk = struct {
         clerk: *Clerk,
         desk: *Desk,
         counter: *Counter,
+        stand: *Stand,
         host: *const boundary.Host,
     ) void {
         clerk.desk = desk;
         clerk.counter = counter;
+        clerk.stand = stand;
         clerk.said = "";
         clerk.board.init();
         clerk.host = host;
         clerk.io = desk.io;
+        clerk.player.init(desk.io);
         clerk.is_serving = false;
         clerk.has_file_events = true;
         clerk.story_mebibytes = limits.story_mebibytes_default;
@@ -99,6 +106,7 @@ pub const Clerk = struct {
 
     pub fn deinit(clerk: *Clerk) void {
         clerk.close_server();
+        clerk.player.deinit();
     }
 
     /// Works until the desk says to stop: what the service's thread does.
@@ -144,8 +152,13 @@ pub const Clerk = struct {
         return .worked;
     }
 
-    /// Does what waits at the counter, now that the server knows every text there is.
+    /// Does what waits on the stand and at the counter, now that the server knows every text
+    /// there is.
     fn take_errand(clerk: *Clerk, now: Timestamp) Turn {
+        if (clerk.player.take_order(clerk)) {
+            clerk.host.wake();
+            return .worked;
+        }
         if (clerk.counter.take(&clerk.job)) |errand| {
             errands.run(clerk, errand, &clerk.job, now);
             clerk.note_links();
@@ -156,6 +169,10 @@ pub const Clerk = struct {
         clerk.server.tick(now) catch unreachable;
         clerk.read_messages();
         clerk.note_links();
+        if (clerk.player.follow(clerk)) {
+            clerk.host.wake();
+            return .worked;
+        }
         if (clerk.board.is_new) {
             clerk.board.show(clerk, now);
             clerk.host.wake();
@@ -210,6 +227,7 @@ pub const Clerk = struct {
         clerk.is_serving = false;
         clerk.board.init();
         clerk.board.show_nothing(clerk);
+        clerk.player.lose_server(clerk);
     }
 
     fn say(clerk: *Clerk, comptime format: []const u8, arguments: anytype) void {

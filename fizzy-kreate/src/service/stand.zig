@@ -1,0 +1,122 @@
+//! Where fizzy's thread and the player (player.zig) meet: fizzy leaves orders, which are done
+//! one after the other, and finds the scene as it is once they are done. Neither waits for the
+//! other.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const boundary = @import("../boundary.zig");
+const Tray = @import("tray.zig").Tray;
+
+const Play = boundary.Play;
+const Scene = boundary.Scene;
+
+/// A writer's hand is slower than the clerk, but for a link that takes its time.
+const orders_max: u32 = 16;
+
+const Sent = struct {
+    play: Play,
+    words: [boundary.words_bytes_max]u8,
+
+    fn set(sent: *Sent, play: *const Play) void {
+        const words = play.words.slice();
+        assert(words.len <= sent.words.len);
+        @memcpy(sent.words[0..words.len], words);
+        sent.play = play.*;
+        sent.play.words = .of(sent.words[0..words.len]);
+    }
+};
+
+/// It must stay where it is.
+pub const Stand = struct {
+    io: std.Io,
+    lock: std.Io.Mutex,
+    /// The clerk's bell, which is the desk's.
+    left: *std.Io.Event,
+    /// A ring of those that weren't taken, from `first` on.
+    orders: [orders_max]Sent,
+    first: u32,
+    count: u32,
+    /// The one that the clerk is at.
+    taken: Sent,
+    scene: Tray(Scene, boundary.scene_bytes_max),
+
+    /// The memory isn't filled.
+    pub fn init(stand: *Stand, io: std.Io, left: *std.Io.Event) void {
+        stand.io = io;
+        stand.lock = .init;
+        stand.left = left;
+        stand.first = 0;
+        stand.count = 0;
+        stand.scene.init();
+    }
+
+    // What fizzy's thread does.
+
+    /// Leaves an order. One too many is lost, and so is one whose words are too long.
+    pub fn send(stand: *Stand, play: *const Play) void {
+        if (play.words.len > boundary.words_bytes_max) return;
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        if (stand.count == orders_max) return;
+        stand.orders[(stand.first + stand.count) % orders_max].set(play);
+        stand.count += 1;
+        stand.left.set(stand.io);
+    }
+
+    /// The scene, if it is another one than the last.
+    pub fn receive(stand: *Stand) ?Scene {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        return stand.scene.take();
+    }
+
+    // What the clerk does.
+
+    /// The next order, which holds until the one after it.
+    pub fn take(stand: *Stand) ?*const Play {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        if (stand.count == 0) return null;
+        stand.taken.set(&stand.orders[stand.first].play);
+        stand.first = (stand.first + 1) % orders_max;
+        stand.count -= 1;
+        return &stand.taken.play;
+    }
+
+    /// The memory for the next scene.
+    pub fn start(stand: *Stand) []align(8) u8 {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        return stand.scene.start();
+    }
+
+    pub fn finish(stand: *Stand, scene: *const Scene) void {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        stand.scene.finish(scene.*);
+    }
+};
+
+const testing = std.testing;
+
+test "orders come in their order, and one too many is lost" {
+    const memory = try testing.allocator.create(Stand);
+    defer testing.allocator.destroy(memory);
+    var left: std.Io.Event = .unset;
+    memory.init(testing.io, &left);
+    try testing.expectEqual(null, memory.take());
+    for (0..3) |_| {
+        for (0..orders_max + 1) |number| {
+            var words: [8]u8 = undefined;
+            const text = std.fmt.bufPrint(&words, "set {d}", .{number}) catch unreachable;
+            memory.send(&.{ .order = .command, .number = @intCast(number), .words = .of(text) });
+            words = @splat('x');
+        }
+        for (0..orders_max) |number| {
+            const play = memory.take().?;
+            try testing.expectEqual(number, play.number);
+            try testing.expect(std.mem.startsWith(u8, play.words.slice(), "set "));
+        }
+        try testing.expectEqual(null, memory.take());
+    }
+}

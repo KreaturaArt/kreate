@@ -9,8 +9,9 @@ const boundary = @import("../boundary.zig");
 const Bytes = boundary.Bytes;
 const Row = boundary.Row;
 
-/// It must stay where it is. Its owner's lock is held for `take`, `start` and `finish`.
-pub fn Tray(comptime half_bytes: u32) type {
+/// A tray of `Found`, whose records are in a half with their bytes. It must stay where it is. Its
+/// owner's lock is held for `take`, `start` and `finish`.
+pub fn Tray(comptime Found: type, comptime half_bytes: u32) type {
     return struct {
         const Self = @This();
 
@@ -19,7 +20,7 @@ pub fn Tray(comptime half_bytes: u32) type {
         shown: u1,
         /// The other one has something newer.
         is_ready: bool,
-        found: boundary.Found,
+        found: Found,
 
         /// The memory isn't filled.
         pub fn init(tray: *Self) void {
@@ -29,7 +30,7 @@ pub fn Tray(comptime half_bytes: u32) type {
         }
 
         /// What was put there since the last time, or null.
-        pub fn take(tray: *Self) ?boundary.Found {
+        pub fn take(tray: *Self) ?Found {
             if (!tray.is_ready) return null;
             tray.is_ready = false;
             tray.shown ^= 1;
@@ -47,7 +48,7 @@ pub fn Tray(comptime half_bytes: u32) type {
             return &tray.halves[tray.shown ^ 1];
         }
 
-        pub fn finish(tray: *Self, found: boundary.Found) void {
+        pub fn finish(tray: *Self, found: Found) void {
             assert(!tray.is_ready);
             tray.found = found;
             tray.is_ready = true;
@@ -79,6 +80,21 @@ pub fn Sheet(comptime Record: type) type {
         pub fn list(sheet: *const Self) []Record {
             const first: [*]Record = @ptrCast(sheet.memory.ptr);
             return first[0..sheet.count];
+        }
+
+        /// Room for records of another kind that stay.
+        pub fn reserve_list(
+            sheet: *Self,
+            comptime Other: type,
+            count: u32,
+        ) error{NoRoom}![]Other {
+            comptime assert(@alignOf(Other) <= @alignOf(Record));
+            // The start of the memory is aligned.
+            const padding = sheet.bytes_start % @alignOf(Other);
+            _ = try sheet.reserve(padding);
+            const room = try sheet.reserve(@as(usize, count) * @sizeOf(Other));
+            const first: [*]Other = @ptrCast(@alignCast(room.ptr));
+            return first[0..count];
         }
 
         /// Room for `len` bytes that stay.
@@ -115,7 +131,7 @@ pub fn Sheet(comptime Record: type) type {
 const testing = std.testing;
 
 test "one half is looked at while the other is filled" {
-    var tray: Tray(1024) = undefined;
+    var tray: Tray(boundary.Found, 1024) = undefined;
     tray.init();
     try testing.expectEqual(null, tray.take());
     for (1..4) |number| {

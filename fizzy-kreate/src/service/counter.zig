@@ -17,8 +17,8 @@ const State = boundary.State;
 /// All of a story's script (spec §11.5.9), twice.
 const files_bytes_max: u32 = 8 * 1024 * 1024;
 
-const RowsTray = Tray(boundary.rows_bytes_max);
-const FilesTray = Tray(files_bytes_max);
+const RowsTray = Tray(Found, boundary.rows_bytes_max);
+const FilesTray = Tray(Found, files_bytes_max);
 
 /// What an errand is about.
 pub const Job = struct {

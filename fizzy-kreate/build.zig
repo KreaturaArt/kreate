@@ -20,7 +20,7 @@ pub fn build(b: *std.Build) void {
     // The icons that fizzy itself has, which its SDK brings along.
     const core = plugin.module.import_table.get("core").?;
     if (core.import_table.get("icons")) |icons| plugin.module.addImport("icons", icons);
-    const service = add_service(b, target);
+    const service = add_service(b, target, .safe);
     plugin.module.addObject(b.addObject(.{ .name = "service", .root_module = service }));
     fizzy.plugin.install(b, plugin.lib, .{});
 
@@ -29,8 +29,17 @@ pub fn build(b: *std.Build) void {
         "test-filter",
         "Only run tests whose names contain this text (repeatable)",
     ) orelse &.{};
+    const is_quick = b.option(
+        bool,
+        "quick",
+        "Only run the service's tests, compiled in debug mode, which takes seconds",
+    ) orelse false;
     const test_step = b.step("test", "Run the plugin's tests");
-    for ([_]*std.Build.Module{ plugin.module, service }) |module| {
+    const tested: []const *std.Build.Module = if (is_quick)
+        &.{add_service(b, target, .debug)}
+    else
+        &.{ plugin.module, service };
+    for (tested) |module| {
         const run = b.addRunArtifact(b.addTest(.{ .root_module = module, .filters = filters }));
         // Tests read the repository's samples, which the build cache doesn't track.
         run.setCwd(b.path("."));
@@ -44,13 +53,20 @@ pub fn build(b: *std.Build) void {
 /// that are compiled without safety checks, as itself. A module can ask for the checks alone,
 /// but `std.debug.assert` checks nothing then, being the plugin's own std's: an object has a std
 /// for itself.
-fn add_service(b: *std.Build, target: std.Build.ResolvedTarget) *std.Build.Module {
-    const kreate = b.dependency("kreate", .{ .target = target, .optimize = .safe, .lsp = true });
+fn add_service(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.lang.Optimize,
+) *std.Build.Module {
+    const kreate = b.dependency("kreate", .{ .target = target, .optimize = optimize, .lsp = true });
     return b.createModule(.{
         .root_source_file = b.path("src/service.zig"),
         .target = target,
-        .optimize = .safe,
-        .imports = &.{.{ .name = "lsp_server", .module = kreate.module("lsp_server") }},
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "lsp_server", .module = kreate.module("lsp_server") },
+            .{ .name = "kreate", .module = kreate.module("kreate") },
+        },
         // A library has it, and so has a thread in fizzy's process.
         .pic = true,
         .link_libc = true,

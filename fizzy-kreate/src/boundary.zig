@@ -171,6 +171,138 @@ pub const Found = extern struct {
     pub const empty: Found = .{};
 };
 
+/// What the player is told.
+pub const Order = enum(u8) {
+    /// Plays the story of the open file at the path in the words, from its start, unless it
+    /// plays that one already.
+    open,
+    /// Begins anew, where the session began.
+    restart,
+    /// Goes back to where `number` turns were done.
+    back_to,
+    /// Picks the option `number` of the menu that waits, from 1.
+    pick,
+    /// Does a command of the console (spec §11.4.3).
+    command,
+    /// Forgets the story.
+    close,
+};
+
+pub const Play = extern struct {
+    words: Bytes = .empty,
+    /// The scene that the writer saw, for `back_to` and `pick`: of any other, the number may
+    /// mean something else, and nothing is done.
+    seen: u64 = 0,
+    number: u32 = 0,
+    order: Order,
+};
+
+/// What a row of the player's is.
+pub const PlayKind = enum(u8) {
+    /// The option that was picked, and another command that moved the run.
+    pick,
+    turn,
+    /// A command that set something.
+    setting,
+    line,
+    /// A line beside the run.
+    bark,
+    /// What the host was called for, and what the run waits on.
+    call,
+    wait,
+    ended,
+    /// A run found nothing left in the area that the text names.
+    ran_out,
+    /// What there is to say of a command.
+    remark,
+    /// An option of the menu that waits, and one that can't be had.
+    option,
+    option_greyed,
+
+    pub fn is_turn(kind: PlayKind) bool {
+        return kind == .pick or kind == .turn;
+    }
+};
+
+/// Letters of a line that are said with stress, or in a style, which is named.
+pub const Span = extern struct { start: u32, end: u32, style: Bytes };
+
+pub const Spans = extern struct {
+    first: [*]const Span = &.{},
+    len: u64 = 0,
+
+    pub fn slice(spans: Spans) []const Span {
+        return spans.first[0..@intCast(spans.len)];
+    }
+};
+
+pub const PlayRow = extern struct {
+    text: Bytes = .empty,
+    /// Who speaks, as the story shows it.
+    name: Bytes = .empty,
+    tone: Bytes = .empty,
+    /// Each with a newline after it.
+    tags: Bytes = .empty,
+    spans: Spans = .{},
+    /// Where it is written, as in `Row`; an empty path for what stands nowhere.
+    path: Bytes = .empty,
+    line: u32 = 0,
+    column: u32 = 0,
+    /// How many turns were done before it.
+    turns_before: u32 = 0,
+    kind: PlayKind = .line,
+    /// The next line continues it.
+    glue: bool = false,
+    /// It wasn't there, or read otherwise, before the story changed.
+    is_new: bool = false,
+};
+
+pub const PlayRows = extern struct {
+    first: [*]const PlayRow = &.{},
+    len: u64 = 0,
+
+    pub fn slice(rows: PlayRows) []const PlayRow {
+        return rows.first[0..@intCast(rows.len)];
+    }
+};
+
+pub const PlayState = enum(u8) {
+    /// No story plays.
+    closed,
+    /// A story is to play, and doesn't link yet.
+    waiting,
+    /// No run is going.
+    idle,
+    menu,
+    /// The run waits until the host is done.
+    use,
+};
+
+/// The player as it stands.
+pub const Scene = extern struct {
+    rows: PlayRows = .{},
+    options: PlayRows = .{},
+    /// Why the story that plays is an older one, or why none plays, and where that is.
+    trouble: Row = .{},
+    /// The folder or the script of the story.
+    story: Bytes = .empty,
+    /// Another one for each scene.
+    number: u64 = 0,
+    turns_count: u32 = 0,
+    /// Commands that the changed story can't do, and waits with.
+    waiting_count: u32 = 0,
+    /// How often the session was played again as the story changed, which makes rows new.
+    replays_count: u32 = 0,
+    state: PlayState = .closed,
+    /// The first rows went, as there were too many.
+    is_cut: bool = false,
+
+    pub const empty: Scene = .{};
+};
+
+/// The memory of a scene, with the bytes it points to.
+pub const scene_bytes_max: u32 = 4 * 1024 * 1024;
+
 pub const words_bytes_max: u32 = 1024;
 
 /// More than anyone scrolls through; what is typed next finds the others.
@@ -213,6 +345,10 @@ pub const calls = struct {
     /// What an errand found, once: `nothing` where none is out. It holds until the next one of
     /// its kind is found.
     pub extern fn kreate_service_receive(errand: Errand, found: *Found) callconv(.c) State;
+    /// Tells the player to do something, after what it was told before.
+    pub extern fn kreate_service_play(play: *const Play) callconv(.c) void;
+    /// The player, once it isn't as it was: it holds until the next one.
+    pub extern fn kreate_service_scene(scene: *Scene) callconv(.c) State;
 };
 
 comptime {
@@ -224,4 +360,8 @@ comptime {
     assert(@sizeOf(Row) == 80);
     assert(@sizeOf(FileText) == 40);
     assert(@sizeOf(Found) == 48);
+    assert(@sizeOf(Span) == 24);
+    assert(@sizeOf(PlayRow) == 112);
+    assert(@sizeOf(Play) == 32);
+    assert(@sizeOf(Scene) == 152);
 }
