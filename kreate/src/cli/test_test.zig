@@ -328,7 +328,7 @@ test "kreate test: each failure says what was expected and what came" {
     const ran = try run_test(arena_state.allocator(), temporary.dir, &.{ "test", "shop" });
     try testing.expectEqualStrings(
         \\shop/tests/fail.krtest:1: 'load' needs a 'save' before it
-        \\shop/tests/fail.krtest:2: the story met error NoRun
+        \\shop/tests/fail.krtest:2: no run is active
         \\shop/tests/fail.krtest:4: expected | Hello.; came | Welcome.
         \\shop/tests/fail.krtest:5: expected hollis: (cold); came hollis: (warm) | Luck is 1.
         \\shop/tests/fail.krtest:6: expected options: "Buy"; came "Buy", "Fight", ~"Steal", "Leave"

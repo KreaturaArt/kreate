@@ -140,6 +140,26 @@ test "kreate play: a run that meets an error hasn't ended the story" {
     try testing.expect(std.mem.indexOf(u8, played.out, "The story has ended") == null);
 }
 
+test "kreate play: what can't be done right now is said in words" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    var temporary = testing.tmpDir(.{});
+    defer temporary.cleanup();
+    const cwd = temporary.dir;
+    try cwd.writeFile(testing.io, .{
+        .sub_path = "a.krt",
+        .data = "area a\n    cue c\n        do ? Leave\n    end cue\nend area\n",
+    });
+    const input = "start a\nresume\n1\nresume\n";
+    const played = try run_play(arena_state.allocator(), cwd, &.{ .path = "a.krt" }, input);
+    try testing.expectEqual(Status.ok, played.status);
+    for ([_][]const u8{
+        "a run is active already, and another starts only after its end\n",
+        "no use waits for 'resume'\n",
+        "no run is active\n",
+    }) |text| try testing.expect(std.mem.indexOf(u8, played.out, text) != null);
+}
+
 test "kreate play: back, again and reload" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();

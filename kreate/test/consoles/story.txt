@@ -249,7 +249,7 @@ no option 9: 2 are offered
 > pick "Nothing"
 no option "Nothing" is offered
 > resume
-the story met error NothingWaits
+no use waits for 'resume'
 > set coins = "many"
 'coins' holds a whole number, not a text
 > set nothing = 1

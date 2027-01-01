@@ -365,8 +365,22 @@ pub fn keep_lines(transcript: *Transcript, output: *const kreate.output.Output) 
     }
 }
 
-/// A run-time error the story met, and where.
+/// What a command asked for that can't be done right now, which is no error of the story's.
+fn refusal_text(failure: anyerror) ?[]const u8 {
+    return switch (failure) {
+        error.RunActive => "a run is active already, and another starts only after its end",
+        error.NoRun => "no run is active",
+        error.NothingWaits => "no use waits for 'resume'",
+        error.NoMenu => "no options are offered",
+        error.Refused => "the option is greyed, and refuses without a word",
+        error.UseWaiting => "a use waits for 'resume' first",
+        else => null,
+    };
+}
+
+/// A run-time error the story met, and where, or why it can't do what was asked.
 pub fn report_error(runner: *Runner, line: u32, failure: anyerror) void {
+    if (refusal_text(failure)) |text| return runner.fail(line, "{s}", .{text});
     var buffer: [512]u8 = undefined;
     var writer: Writer = .fixed(&buffer);
     if (runner.story.fault) |fault| {
