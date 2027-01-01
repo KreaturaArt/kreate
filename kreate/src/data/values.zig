@@ -63,7 +63,7 @@ fn escape_end(span: []const u8, at: u32) u32 {
     if (span[at] != '\\') return at + 1;
     return switch (span[at + 1]) {
         'x' => at + 4,
-        'u' => @intCast(std.mem.indexOfScalarPos(u8, span, at, '}').? + 1),
+        'u' => at + read_unicode_escape(span[at..]).?.length,
         else => at + 2,
     };
 }
@@ -107,16 +107,44 @@ fn write_escaped(writer: *std.Io.Writer, body: []const u8) std.Io.Writer.Error!v
                 index += 2;
             },
             'u' => {
-                const close = std.mem.indexOfScalarPos(u8, body, index, '}').?;
-                const value = std.fmt.parseInt(u21, body[index + 1 .. close], 16) catch unreachable;
+                const found = read_unicode_escape(body[index - 2 ..]).?;
                 var bytes: [4]u8 = undefined;
-                const length = std.unicode.utf8Encode(value, &bytes) catch unreachable;
+                const length = std.unicode.utf8Encode(found.code_point, &bytes) catch unreachable;
                 try writer.writeAll(bytes[0..length]);
-                index = close + 1;
+                index = index - 2 + found.length;
             },
             else => unreachable,
         }
     }
+}
+
+pub const UnicodeEscape = struct {
+    /// Never a surrogate.
+    code_point: u21,
+    /// The bytes it is written in: 6, or 12 for a pair.
+    length: u32,
+};
+
+/// The `\uHHHH` at the start of `text`, or the pair `\uD83D\uDE00` of a character above U+FFFF,
+/// as in JSON. Null if it isn't one, or is half a pair.
+pub fn read_unicode_escape(text: []const u8) ?UnicodeEscape {
+    const first = read_hex_digits(text) orelse return null;
+    if (std.unicode.utf16IsLowSurrogate(first)) return null;
+    if (!std.unicode.utf16IsHighSurrogate(first)) return .{ .code_point = first, .length = 6 };
+    const second = read_hex_digits(text[6..]) orelse return null;
+    const code_point = std.unicode.utf16DecodeSurrogatePair(&.{ first, second }) catch return null;
+    assert(code_point > 0xffff);
+    return .{ .code_point = code_point, .length = 12 };
+}
+
+fn read_hex_digits(text: []const u8) ?u16 {
+    if (text.len < 6 or text[0] != '\\' or text[1] != 'u') return null;
+    var value: u16 = 0;
+    for (text[2..6]) |byte| {
+        const digit = std.fmt.charToDigit(byte, 16) catch return null;
+        value = value * 16 + digit;
+    }
+    return value;
 }
 
 /// Writes `text`, which is UTF-8, as a string in quotes.
@@ -154,9 +182,9 @@ pub fn parse_float(span: []const u8) f64 {
 
 test "strings decode their escapes and lines" {
     var buffer: [64]u8 = undefined;
-    const escaped = "\"a\\n\\x41\\u{e9}\\\"\"";
+    const escaped = "\"a\\n\\x41\\u00e9\\uD83D\\ude00\\\"\"";
     try std.testing.expectEqualStrings(
-        "a\nAé\"",
+        "a\nAé😀\"",
         try decode_string(.string_escaped, escaped, &buffer),
     );
     const lines = "\\\\one\n    \\\\two";
@@ -169,7 +197,7 @@ test "strings decode their escapes and lines" {
 }
 
 test "a decoded byte's place in the string as written" {
-    const escaped = "\"a\\n\\x41\\u{e9}b\"";
+    const escaped = "\"a\\n\\x41\\u00e9b\"";
     // `a`, `\n`, `A`, two bytes of `é`, `b` and the end.
     for ([_]u32{ 1, 2, 4, 8, 14, 14, 15 }, 0..) |expected, index| {
         try std.testing.expectEqual(expected, offset_in(.string_escaped, escaped, @intCast(index)));

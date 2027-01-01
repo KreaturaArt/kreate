@@ -7,6 +7,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const file_bytes = @import("file_bytes.zig");
+const values = @import("values.zig");
 const is_control = file_bytes.is_control;
 
 pub const Tag = enum(u8) {
@@ -52,7 +53,7 @@ pub const Tokenizer = struct {
     index: u32 = 0,
     /// Not in a schema's default: a schema has no `//` comments.
     takes_comments: bool = true,
-    /// The first byte so far that no file may hold, and why.
+    /// The first byte or `\u` so far that no file may hold, and why.
     fault: ?file_bytes.Fault = null,
 
     pub fn init(source: []const u8) Tokenizer {
@@ -176,8 +177,7 @@ pub const Tokenizer = struct {
         }
     }
 
-    /// After `\` in a string: `n t r " \ / b f`, `xHH` or `u{H…}` (at most 6 digits, a
-    /// Unicode scalar value).
+    /// After `\` in a string: `n t r " \ / b f`, `xHH` or `uHHHH`.
     fn scan_escape(tokenizer: *Tokenizer) bool {
         const byte = tokenizer.peek_byte(0);
         tokenizer.index += 1;
@@ -195,20 +195,18 @@ pub const Tokenizer = struct {
         }
     }
 
+    /// After `\u`: its four digits, and the second half of a pair after its first. A half alone
+    /// is no character, which stock ziggy reads as U+FFFD (spec §3.6.4).
     fn scan_unicode_escape(tokenizer: *Tokenizer) bool {
-        if (tokenizer.peek_byte(0) != '{') return false;
-        tokenizer.index += 1;
-        var value: u32 = 0;
-        var digits: u32 = 0;
-        while (is_hex(tokenizer.peek_byte(0))) : (digits += 1) {
-            if (digits == 6) return false;
-            value = value * 16 + hex_value(tokenizer.peek_byte(0));
-            tokenizer.index += 1;
-        }
-        if (digits == 0 or tokenizer.peek_byte(0) != '}') return false;
-        tokenizer.index += 1;
-        assert(digits <= 6);
-        return value <= 0x10ffff and !(value >= 0xd800 and value <= 0xdfff);
+        const start = tokenizer.index - 2;
+        const rest = tokenizer.source[start..];
+        const found = values.read_unicode_escape(rest) orelse {
+            tokenizer.record(.{ .start = start, .kind = .unicode_escape });
+            return false;
+        };
+        assert(found.length == 6 or found.length == 12);
+        tokenizer.index = start + found.length;
+        return true;
     }
 
     /// After `\`: a second `\` starts a string line that runs to the end of its line.
@@ -344,16 +342,6 @@ fn is_digit(byte: u8, base: u8) bool {
     };
 }
 
-fn hex_value(byte: u8) u32 {
-    assert(is_hex(byte));
-    return switch (byte) {
-        '0'...'9' => byte - '0',
-        'a'...'f' => byte - 'a' + 10,
-        'A'...'F' => byte - 'A' + 10,
-        else => unreachable,
-    };
-}
-
 fn expect_tags(source: []const u8, expected: []const Tag) !void {
     var tokenizer: Tokenizer = .init(source);
     for (expected) |tag| try std.testing.expectEqual(tag, tokenizer.next().tag);
@@ -392,9 +380,13 @@ test "numbers and words" {
 }
 
 test "strings, escapes and string lines" {
-    try expect_tags("\"plain\" \"a\\n\\u{1F600}\\x41\"", &.{ .string, .string_escaped });
+    try expect_tags("\"plain\" \"a\\n\\u00e9\\ud83d\\uDE00\\x41\"", &.{ .string, .string_escaped });
     try expect_tags("\"\\q\"", &.{ .invalid, .invalid });
-    try expect_tags("\"\\u{d800}\"", &.{ .invalid, .invalid });
+    for ([_][]const u8{ "u{e9}", "ud800", "ude00", "ud800\\u0041", "u00e", "u00g0" }) |escape| {
+        var buffer: [32]u8 = undefined;
+        const source = try std.fmt.bufPrint(&buffer, "\"a\\{s}\"", .{escape});
+        try expect_fault(source, 2, .unicode_escape);
+    }
     try expect_tags("\"open", &.{.invalid});
     try expect_tags("\\\\ one\n\\\\ two\n", &.{ .string_line, .string_line });
 }

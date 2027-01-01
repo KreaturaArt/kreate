@@ -9,12 +9,14 @@ pub const Fault = struct {
     start: u32,
     kind: Kind,
 
-    pub const Kind = enum { control_byte, not_utf8 };
+    pub const Kind = enum { control_byte, not_utf8, unicode_escape };
 
     pub fn message(fault: Fault) []const u8 {
         return switch (fault.kind) {
             .control_byte => "a control byte can't stand here",
             .not_utf8 => "not valid UTF-8",
+            .unicode_escape => "a character is written '\\u00e9', four hex digits, and one " ++
+                "above U+FFFF as two halves: '\\ud83d\\ude00'",
         };
     }
 };

@@ -195,7 +195,7 @@ test "a story's texts follow its language, and get another without it" {
     // A replaced file keeps each template and its translation, and that of each other text
     // that stays the same.
     const document = "{ \"owl\": .{ " ++ owl_rules ++
-        ", .name = \"Uhu\", .plural = [\"owl\", \"\\u{6f}wls\"] }, " ++
+        ", .name = \"Uhu\", .plural = [\"owl\", \"\\u006fwls\"] }, " ++
         "\"fox\": .{ .name = \"Fox\", .plural = [\"fox\", \"foxes\"], " ++ fox_rules ++ " }, " ++
         "\"hen\": .{ .name = \"Hen\", .plural = [\"hen\", \"hens\"], " ++ hen_rules ++ " } }";
     const size = Story.data_memory_bytes(document.len);

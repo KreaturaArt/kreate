@@ -138,7 +138,7 @@ const market =
     \\    .start_coins = 7,
     \\    .tax = 0.25,
     \\    .open = true,
-    \\    .name = "Saff\u{f6}n",
+    \\    .name = "Saff\u00f6n",
     \\    .spices = {
     \\        "saffron": .{ .base_price = 9, .plural = ["saffron", "saffrons"], .rival = .clove,
     \\            .rarity = .rare },

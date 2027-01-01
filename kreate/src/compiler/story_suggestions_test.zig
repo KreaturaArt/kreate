@@ -160,7 +160,7 @@ test "of two fields, entries or items as close in data none is suggested" {
 test "a path in a string with an escape has no suggestion" {
     try expect_diagnostics(&entries("",
         \\{
-        \\    "moth": .{ .power = 1, .grows_into = .moth, .voice = "p\u{6f}rt.wrne" },
+        \\    "moth": .{ .power = 1, .grows_into = .moth, .voice = "p\u006frt.wrne" },
         \\}
         \\
     ),
