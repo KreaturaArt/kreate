@@ -4032,7 +4032,7 @@ issue 91cf952b-e21f-48b6-9e46-cf1eb042beba 369 7428446587
 issue 1d075fae-0c07-443b-8321-63280bc66dc3 370 7428446959
  title 95750f7c0e54a6a0aa7133786be9944d
  body 3ba9781ccc486ecee6a11456a1a71793
- state open
+ state closed completed
  labels cli status:in-progress
  assignees
  header bc497212d5ced81d537a9e4f2d2eee6a
