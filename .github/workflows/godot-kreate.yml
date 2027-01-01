@@ -1,3 +1,5 @@
+# Checks the Godot plugin, and builds its addon for every system. release.yml calls it, and
+# publishes the godot-kreate.zip that it keeps.
 name: godot-kreate
 
 on:
@@ -15,6 +17,7 @@ on:
       - "kreate/**"
       - "samples/story/**"
       - ".github/workflows/godot-kreate.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -37,13 +40,14 @@ jobs:
         uses: jdx/mise-action@v4
         with:
           working_directory: godot-kreate
-          cache: true
+          cache: ${{ github.ref_type != 'tag' }}
 
       # Zig's packages (mise.toml sends them to ~/.cache/zig-pkg), so a run doesn't fetch
       # them again from servers that sometimes fail or refuse. A package's folder is named
       # by its hash: a restored older cache only holds more. Each workflow has its own key,
       # for a key once saved isn't saved again, and each fetches packages of its own.
       - name: Cache Zig packages
+        if: github.ref_type != 'tag'
         uses: actions/cache@v6
         with:
           path: ~/.cache/zig-pkg
@@ -52,3 +56,38 @@ jobs:
 
       - name: Run CI
         run: mise run ci
+
+  addon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: godot-kreate
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # Without a cache: what is published is built from nothing but the repository and its pinned
+      # tools and packages.
+      - name: Set up mise tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          working_directory: godot-kreate
+          cache: false
+
+      - name: Build it for every system
+        run: mise run release
+
+      - name: Pack it
+        working-directory: godot-kreate/zig-out/release
+        run: zip --recurse-paths --quiet godot-kreate.zip addons
+
+      - name: Keep it
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: godot-kreate.zip
+          path: godot-kreate/zig-out/release/godot-kreate.zip
+          if-no-files-found: error

@@ -1,8 +1,8 @@
 # Keeps up with fizzy's SDK. fizzy loads a plugin only if both have the same fingerprint of it, so
 # a new SDK can leave the plugin without a library for it. Once a week this looks for one, pins
-# it, and builds and tests the plugin with it. If the fingerprint moved, or the plugin needs work,
-# it opens a pull request. While one is open it does nothing. fizzy-kreate/DEVELOPMENT.md says
-# what to do with it.
+# it, there and in Kreate, the app, which is a fizzy too, and builds and tests both with it. If the
+# fingerprint moved, or something needs work, it opens a pull request. While one is open it does
+# nothing. fizzy-kreate/DEVELOPMENT.md says what to do with it.
 name: fizzy-kreate-sdk
 
 on:
@@ -77,7 +77,7 @@ jobs:
           set -euo pipefail
           mkdir "$RUNNER_TEMP/found"
           mise run sdk "$SDK_VERSION"
-          git diff --output="$RUNNER_TEMP/found/pin.patch" -- .
+          git diff --output="$RUNNER_TEMP/found/pin.patch" -- . ../kreate-app
           cat "$RUNNER_TEMP/found/pin.patch"
         env:
           SDK_VERSION: ${{ steps.find.outputs.version }}
@@ -86,14 +86,16 @@ jobs:
         if: steps.find.outputs.version
         run: mise run fetch
 
-      - name: Build and test the plugin with it
+      - name: Build and test the plugin and the app with it
         id: try
         if: steps.find.outputs.version
         continue-on-error: true
         run: |
           set -o pipefail
-          { zig build -Doptimize=ReleaseFast && zig build test; } 2>&1 |
-            tee "$RUNNER_TEMP/try.txt"
+          {
+            zig build -Doptimize=ReleaseFast && zig build test &&
+              cd ../kreate-app && mise run fetch && mise run build
+          } 2>&1 | tee "$RUNNER_TEMP/try.txt"
 
       - name: See whether it needs a release
         id: compare
@@ -103,7 +105,8 @@ jobs:
           found="$RUNNER_TEMP/found"
           if [ "$WORKS" != success ]; then
             {
-              echo "The plugin **doesn't build, or fails its tests,** with it. How that ends:"
+              echo "The plugin or the app **doesn't build, or fails its tests,** with it. How" \
+                "that ends:"
               echo
               echo '````'
               tail -n 60 "$RUNNER_TEMP/try.txt" | cut -c 1-400
@@ -114,14 +117,14 @@ jobs:
           fi
           built=$(jq --raw-output .abi_fingerprint zig-out/sdk-meta.json)
           released=none
-          if gh release download fizzy-manifest --pattern manifest.json --output out.json; then
+          if gh release download --pattern fizzy-manifest.json --output out.json; then
             released=$(jq --raw-output '.releases[-1].abi_fingerprint' out.json)
           fi
           if [ "$built" = "$released" ]; then
             echo "The plugin's newest release has its fingerprint $built: nothing to do." |
               tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "The plugin builds with it, and its tests pass. The fingerprint is" \
+            echo "The plugin and the app build with it, and the tests pass. The fingerprint is" \
               "\`$built\`; that of the plugin's newest release is \`$released\`." \
               > "$found/why.md"
             echo "needed=true" >> "$GITHUB_OUTPUT"
@@ -165,13 +168,16 @@ jobs:
           set -euo pipefail
           branch="fizzy-kreate/sdk-$SDK_VERSION"
           title="(change) fizzy: SDK $SDK_VERSION"
-          # The change may touch the two pins and nothing else.
-          git apply --include=fizzy-kreate/build.zig.zon --include=fizzy-kreate/plugin.zig.zon \
-            "$RUNNER_TEMP/found/pin.patch"
+          # The change may touch the pins and nothing else.
+          pins=(
+            fizzy-kreate/build.zig.zon fizzy-kreate/plugin.zig.zon
+            kreate-app/build.zig.zon kreate-app/.config/dotnet-tools.json
+          )
+          git apply "${pins[@]/#/--include=}" "$RUNNER_TEMP/found/pin.patch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$branch"
-          git commit --message "$title" -- fizzy-kreate/build.zig.zon fizzy-kreate/plugin.zig.zon
+          git commit --message "$title" -- "${pins[@]}"
           git push --force origin "$branch"
           {
             echo "fizzy has a new plugin SDK, $SDK_VERSION."
@@ -181,7 +187,7 @@ jobs:
             echo "The README says which SDK the plugin is made with, and which fizzy has it: look" \
               "whether that is still right. GitHub runs no checks for a pull request by a" \
               "workflow: close it and open it again to start them. Once merged," \
-              "\`fizzy-kreate/DEVELOPMENT.md\` has the steps of a release."
+              "\`docs/releasing.md\` has the steps of a release."
           } > "$RUNNER_TEMP/body.md"
           draft=()
           if [ "$WORKS" != true ]; then draft=(--draft); fi

@@ -1,0 +1,215 @@
+# Releases everything here at once. A tag `vX.Y.Z` has each part's own workflow test and build it,
+# and puts together what they built. Once the maintainer says yes in the environment `release`, that
+# becomes the GitHub release, where Kreate finds its updates and fizzy's store the plugin. After
+# another yes the extension goes to VS Code's marketplace and to Open VSX. Started by hand on a
+# branch, the workflow does the same up to the first yes. docs/releasing.md has the steps.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two releases at once would each add themselves to the same manifest for fizzy's store.
+concurrency:
+  group: release
+
+jobs:
+  check:
+    uses: ./.github/workflows/release-check.yml
+
+  kreate:
+    needs: check
+    uses: ./.github/workflows/kreate.yml
+
+  vscode:
+    needs: check
+    uses: ./.github/workflows/vscode.yml
+
+  godot:
+    needs: check
+    uses: ./.github/workflows/godot-kreate.yml
+
+  fizzy:
+    needs: check
+    uses: ./.github/workflows/fizzy-kreate.yml
+
+  app:
+    needs: check
+    uses: ./.github/workflows/kreate-app.yml
+    with:
+      installers: true
+    secrets: inherit
+
+  # The release as it will be, to look at before the yes: the artifact `release`.
+  gather:
+    needs: [kreate, vscode, godot, fizzy, app]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up mise tools
+        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          working_directory: release
+          cache: false
+
+      - name: Fetch what was built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: parts
+
+      # Only where GitHub says that there is no release is this the first. Anything else that goes
+      # wrong stops it: a manifest without the releases before would take them from everyone whose
+      # fizzy needs one of those.
+      - name: Fetch the manifest that fizzy's store reads now
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name \
+            > latest.txt 2> problem.txt
+          then
+            gh release download "$(cat latest.txt)" --pattern fizzy-manifest.json \
+              --output before.json
+          elif grep -q "HTTP 404" problem.txt; then
+            echo "There is none: this is the first release."
+          else
+            cat problem.txt
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: Gather the release
+        run: |
+          set -euo pipefail
+          (cd release && mise exec -- zig build)
+          before=()
+          if [ -f before.json ]; then before=(before.json); fi
+          release/zig-out/bin/release . gather parts gathered "$GITHUB_REPOSITORY" \
+            "$(date --utc +%F)" "${before[@]}"
+          cat gathered/notes.md gathered/checksums.txt gathered/fizzy-manifest.json
+          cat gathered/notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: gathered
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: gather
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Fetch the release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      # A draft until every file is there, so nobody finds half of it.
+      - name: Publish it on GitHub
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum --check --quiet checksums.txt
+          state=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft || echo none)
+          if [ "$state" = false ]; then
+            # This job failed below, and runs again. What is out must be what is here.
+            gh release download "$GITHUB_REF_NAME" --pattern checksums.txt --output out.txt
+            cmp out.txt checksums.txt
+            exit 0
+          fi
+          if [ "$state" = true ]; then gh release delete "$GITHUB_REF_NAME" --yes; fi
+          cut --delimiter=" " --fields=3 checksums.txt > names.txt
+          mapfile -t names < names.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "kreate ${GITHUB_REF_NAME#v}" --notes-file notes.md \
+            "${names[@]}" checksums.txt
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+
+      - name: Check that every file can be fetched, as anyone would
+        run: |
+          set -euo pipefail
+          address="https://github.com/$GITHUB_REPOSITORY/releases"
+          mkdir fetched
+          while read -r _ name; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+              --output "fetched/$name" "$address/download/$GITHUB_REF_NAME/$name"
+          done < release/checksums.txt
+          (cd fetched && sha256sum --check ../release/checksums.txt)
+          # What fizzy's store reads.
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+            --output latest.json "$address/latest/download/fizzy-manifest.json"
+          cmp latest.json release/fizzy-manifest.json
+
+  # Each registry on its own: when one fails, "Re-run failed jobs" does only that one again. Both
+  # can know this workflow by its file's name and the environment, without a token that is stored.
+  registry:
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        registry: [marketplace, open-vsx]
+    name: registry (${{ matrix.registry }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: editors/vscode
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+
+      - name: Fetch the packages
+        run: npm ci --ignore-scripts
+
+      - name: Fetch kreate.vsix
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kreate.vsix
+          path: editors/vscode
+
+      - name: Publish to the Visual Studio Marketplace
+        if: matrix.registry == 'marketplace'
+        run: npx --no-install vsce publish --oidc --skip-duplicate --packagePath kreate.vsix
+
+      # Open VSX trusts a workflow only for an extension that it already has, so the first
+      # version needs a token. Without the secret, ovsx takes the workflow's identity.
+      - name: Publish to Open VSX
+        if: matrix.registry == 'open-vsx'
+        run: |
+          if [ -z "$OVSX_PAT" ]; then unset OVSX_PAT; fi
+          npx --no-install ovsx publish --skip-duplicate --packagePath kreate.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

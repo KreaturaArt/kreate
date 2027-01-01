@@ -25,6 +25,7 @@ on:
       - "samples/**"
       - "design/spec.md"
       - ".github/workflows/kreate.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:

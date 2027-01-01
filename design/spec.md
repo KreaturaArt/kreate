@@ -4367,6 +4367,12 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     would change Ziggy, `kreate_data`'s decode of one schema and one document, the linker, hot
     reload and the language server, to spare one copy of five cases in the samples
     ([ziggy-proposals.md](ziggy-proposals.md), proposal 2).
+85. Decided on 2027-01-01 by the maintainer: everything here has one version and comes out together,
+    by one tag `vX.Y.Z` and as one GitHub release ([releasing.md](../docs/releasing.md)). A fix in
+    one plugin is a new version of all.
+86. Decided on 2027-01-01 by the maintainer: writers get an app, *Kreate*, which is fizzy with its
+    files, its text editor and kreate's plugin built in, and nothing else. It is packed the way
+    fizzy's own releases are, for Windows and macOS, and for Linux as that takes no more work.
 
 ---
 

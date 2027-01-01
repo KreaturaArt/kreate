@@ -23,6 +23,8 @@ the game sends events, and kreate answers with lines, options and barks.
 - **A plugin for [fizzy](https://github.com/fizzyedit/fizzy)**, an editor written in Zig: the story
   plays beside its script and follows every change, with its events, variables and tests at hand
   ([fizzy-kreate/](fizzy-kreate/README.md)). It isn't released yet.
+- **An app for writers,** Kreate: that editor with nothing in it but files, text and the plugin, for
+  Windows, macOS and Linux ([kreate-app/](kreate-app/README.md)). It isn't released yet.
 - **Translated from the start:** every text gets an ID of its own, goes to translators as PO,
   XLIFF or CSV, and comes back checked ([docs/translation.md](docs/translation.md)).
 
@@ -63,6 +65,7 @@ the game sends events, and kreate answers with lines, options and barks.
 | Godot plugin | Built, for Godot 4.7 ([godot-kreate](godot-kreate/README.md)): the director, a dialog box, the editor's dock, a debugger tab and exports, with a demo; tried without a window so far |
 | VS Code extension | Built, with the language server in it as WebAssembly ([editors/vscode](editors/vscode/README.md)); not published yet |
 | fizzy plugin | Built ([fizzy-kreate](fizzy-kreate/README.md)): the language server, the story played beside its script, its tests and word count; not released, as no fizzy release has its SDK yet |
+| Kreate, the app | Built ([kreate-app](kreate-app/README.md)): a small fizzy with the plugin in it, and installers for it; not released yet |
 
 ## A taste of kreate
 
@@ -238,6 +241,7 @@ Helix with this checkout's server and grammar without touching your Helix config
 | [design/ink-shortcomings.md](design/ink-shortcomings.md) | The ink features the goals rule out, with evidence |
 | [design/explorations/](design/explorations/README.md) | The eight rounds of design, with reports |
 | [samples/README.md](samples/README.md) | The kreate samples |
+| [docs/releasing.md](docs/releasing.md) | How a version of everything here comes out |
 | [editors/README.md](editors/README.md) | The language server and the grammar in Helix, Neovim and Zed |
 | [godot-kreate/SPIKES.md](godot-kreate/SPIKES.md) | What the spikes for the Godot plugin found |
 | [tree-sitter-kreate/README.md](tree-sitter-kreate/README.md) | The tree-sitter grammar, its queries and the dvui sample |
