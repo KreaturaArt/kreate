@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "tree-sitter-kreate/**"
+      - "tree-sitter-krtest/**"
       - "design/**"
       - "samples/**"
       - "kreate/src/compiler/format*.zig"
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "tree-sitter-kreate/**"
+      - "tree-sitter-krtest/**"
       - "design/**"
       - "samples/**"
       - "kreate/src/compiler/format*.zig"
@@ -57,4 +59,8 @@ jobs:
         run: zig build
 
       - name: Run CI
+        run: mise run ci
+
+      - name: Run the CI of the story tests' grammar
+        working-directory: tree-sitter-krtest
         run: mise run ci

@@ -1,0 +1,8 @@
+.zig-cache/
+zig-out/
+zig-pkg/
+*.a
+*.so
+*.o
+*.wasm
+log.html

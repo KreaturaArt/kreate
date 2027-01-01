@@ -1,0 +1,222 @@
+==================
+commands that act
+==================
+
+// A comment, and a blank line.
+seed -7
+
+level fair
+level
+start fair.stall(hurried = true, price = 1.5)
+send talk(fair.fenn)
+send use(board, .lantern)
+send happen(.sacrificed, spent = .moth)
+set hand = .hare + .moth
+set hand = []
+set deck_count(.hare, 2) = 3
+set name = "Old \"Tom\""
+seen fair.stall.first
+resume
+language de_AT
+data relics "tests/daily_relics.ziggy"
+pick "Leave"
+  pick 2
+save
+load
+
+---
+
+(source_file
+  (comment)
+  (seed
+    (integer))
+  (level
+    (path
+      (identifier)))
+  (level)
+  (start
+    (path
+      (identifier)
+      (identifier))
+    (settings
+      (setting
+        (identifier)
+        (boolean))
+      (setting
+        (identifier)
+        (decimal))))
+  (send
+    (path
+      (identifier)
+      (identifier)))
+  (send
+    (path
+      (identifier))
+    (item))
+  (send
+    (item)
+    (setting
+      (identifier)
+      (set_value
+        (item))))
+  (set
+    (path
+      (identifier))
+    (set_value
+      (item)
+      (item)))
+  (set
+    (path
+      (identifier))
+    (set_value))
+  (set
+    (path
+      (identifier))
+    (arguments
+      (set_value
+        (item))
+      (integer))
+    (integer))
+  (set
+    (path
+      (identifier))
+    (string
+      (escape_sequence)
+      (escape_sequence)))
+  (seen
+    (path
+      (identifier)
+      (identifier)
+      (identifier)))
+  (resume)
+  (language
+    (identifier))
+  (data
+    (path
+      (identifier))
+    (string))
+  (pick
+    (string))
+  (pick
+    (integer))
+  (save)
+  (load))
+
+==================
+commands that check
+==================
+
+expect | You sit down. // still text
+expect |
+expect fair.fenn: (sly) | Fine. 2 coins.
+expect fair.fenn: (sly)
+expect fair.fenn: | Fine.
+expect options: "Buy, now", ~"Haggle",
+    "Leave"
+expect options: "Leave"
+expect var coins == 3
+expect ended
+expect call pay(3, .ferryman)
+expect wait choose_card()
+expect render cards.owl.rules(damage = 6) | Deal 6 damage.
+expect render cards.owl.rules | Deal 6 damage.
+
+---
+
+(source_file
+  (expect_line
+    (text))
+  (expect_line)
+  (expect_line
+    (path
+      (identifier)
+      (identifier))
+    (identifier)
+    (text))
+  (expect_line
+    (path
+      (identifier)
+      (identifier))
+    (identifier))
+  (expect_line
+    (path
+      (identifier)
+      (identifier))
+    (text))
+  (expect_options
+    (title
+      (string))
+    (title
+      (string))
+    (title
+      (string)))
+  (expect_options
+    (title
+      (string)))
+  (expect_var
+    (path
+      (identifier))
+    (integer))
+  (expect_ended)
+  (expect_call
+    (path
+      (identifier))
+    (arguments
+      (integer)
+      (set_value
+        (item))))
+  (expect_call
+    (path
+      (identifier))
+    (arguments))
+  (expect_render
+    (path
+      (identifier)
+      (identifier)
+      (identifier))
+    (settings
+      (setting
+        (identifier)
+        (integer)))
+    (text))
+  (expect_render
+    (path
+      (identifier)
+      (identifier)
+      (identifier))
+    (text)))
+
+==================
+names that are commands elsewhere
+==================
+
+set seed = 3
+set level.expect = 1
+start start
+
+---
+
+(source_file
+  (set
+    (path
+      (identifier))
+    (integer))
+  (set
+    (path
+      (identifier)
+      (identifier))
+    (integer))
+  (start
+    (path
+      (identifier))))
+
+==================
+a command that doesn't read is an error
+:error
+==================
+
+seed
+expect ended
+
+---
+

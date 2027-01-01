@@ -1,0 +1,15 @@
+.{
+    .name = .tree_sitter_krtest,
+    .fingerprint = 0x60f7621b8ed66f05,
+    .minimum_zig_version = "0.17.1",
+    .version = "0.1.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "bindings",
+        "src",
+        "queries",
+        "README.md",
+    },
+}

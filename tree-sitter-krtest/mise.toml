@@ -1,0 +1,50 @@
+[tools]
+tree-sitter = "0.27.2"
+zig = "0.17.1"
+
+[env]
+# grammar.js runs in the CLI's own QuickJS: no Node.js needed.
+TREE_SITTER_JS_RUNTIME = "native"
+
+[tasks.generate]
+description = "Generate the parser from grammar.js"
+run = "tree-sitter generate"
+
+[tasks.check-generated]
+description = "Fail when the committed parser differs from grammar.js"
+run = '''
+tree-sitter generate
+git diff --exit-code -- src
+'''
+
+[tasks.test-corpus]
+description = "Run the corpus tests"
+run = "tree-sitter test"
+
+[tasks.parse-samples]
+description = "Parse the story tests of ../samples: no ERROR or MISSING nodes"
+run = '''
+status=0
+for file in $(find ../samples -name '*.krtest' | sort); do
+  tree=$(tree-sitter parse "$file" 2>/dev/null)
+  if ! printf '%s\n' "$tree" | grep -q '^(source_file' ||
+    printf '%s\n' "$tree" | grep -q 'ERROR\|MISSING'; then
+    echo "error: $file"
+    status=1
+  fi
+done
+exit $status
+'''
+
+[tasks.test-zig]
+description = "Build the Zig package"
+run = "zig build"
+
+[tasks.ci]
+description = "Run every check, one after another"
+run = [
+  { task = "check-generated" },
+  { task = "test-corpus" },
+  { task = "parse-samples" },
+  { task = "test-zig" },
+]

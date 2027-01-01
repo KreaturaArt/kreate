@@ -238,6 +238,7 @@ Helix with this checkout's server and grammar without touching your Helix config
 | [editors/README.md](editors/README.md) | The language server and the grammar in Helix, Neovim and Zed |
 | [godot-kreate/SPIKES.md](godot-kreate/SPIKES.md) | What the spikes for the Godot plugin found |
 | [tree-sitter-kreate/README.md](tree-sitter-kreate/README.md) | The tree-sitter grammar, its queries and the dvui sample |
+| [tree-sitter-krtest/README.md](tree-sitter-krtest/README.md) | The tree-sitter grammar of story tests |
 | [tree-sitter-kreate/SPEC_REVIEW.md](tree-sitter-kreate/SPEC_REVIEW.md) | The grammar compared with the spec |
 
 ## Development
