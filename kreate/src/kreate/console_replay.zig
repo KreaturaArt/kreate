@@ -5,6 +5,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const console_module = @import("console.zig");
+const krtest_read = @import("krtest_read.zig");
 const session_module = @import("session.zig");
 
 const Console = console_module.Console;
@@ -42,10 +43,12 @@ pub fn play_again(console: *Console, turns_fewer: u32, shown: Shown) Writer.Erro
         if (!shows) try write_typed(&next, out);
         if (next.kind == .setting) {
             try out.writeAll("The story refuses it now: it is left out.\n");
+            remark_command(console, "left out, as the story refuses it now: ", &next);
             session.pass();
             continue;
         }
         session.stop();
+        remark_command(console, "the session stops before ", &next);
         try out.print("The session stops before it: {d} wait{s}. 'reload' tries again, " ++
             "and the next command that acts takes their place.\n", .{
             session.waiting_count(),
@@ -74,6 +77,17 @@ fn play_command(console: *Console, next: *const Next) Writer.Error!bool {
     }
     assert(session.played >= played);
     return session.played > played;
+}
+
+/// Says something of a command to the one who reads the page.
+fn remark_command(console: *Console, comptime about: []const u8, next: *const Next) void {
+    if (console.page == null) return;
+    var buffer: [krtest_read.line_bytes_max + about.len]u8 = undefined;
+    var text: Writer = .fixed(&buffer);
+    text.writeAll(about) catch unreachable;
+    // A long one is cut.
+    next.write(&text) catch {};
+    console.remark(text.buffered());
 }
 
 fn write_typed(next: *const Next, out: *Writer) Writer.Error!void {

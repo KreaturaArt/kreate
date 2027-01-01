@@ -24,6 +24,8 @@ const krtest_run = @import("krtest_run.zig");
 const krtest_expect = @import("krtest_expect.zig");
 const krtest_write = @import("krtest_write.zig");
 const languages = @import("languages.zig");
+const output_module = @import("output.zig");
+const page_module = @import("page.zig");
 const session_module = @import("session.zig");
 const observer = @import("observer.zig");
 const story_module = @import("story.zig");
@@ -89,6 +91,8 @@ pub const Options = struct {
     /// Keeps the commands that act, for a tool that can make the story anew and play them
     /// again (console_replay.zig).
     session: ?*session_module.Session = null,
+    /// Keeps what is played as rows, for a tool that draws them.
+    page: ?*page_module.Page = null,
     out: *Writer,
 };
 
@@ -110,6 +114,7 @@ pub const Console = struct {
     transcript: krtest_run.Transcript,
     fields: []const compiler.story_event_data.Field,
     session: ?*session_module.Session,
+    page: ?*page_module.Page,
     out: *Writer,
     recording: console_record.Recording,
     /// What a check or a run says, written after the lines that came before it.
@@ -135,6 +140,7 @@ pub const Console = struct {
         console.transcript.clear();
         console.fields = options.fields;
         console.session = options.session;
+        console.page = options.page;
         console.out = options.out;
         console.plays = options.plays;
         console.messages = .fixed(&console.messages_buffer);
@@ -194,6 +200,7 @@ pub const Console = struct {
             krtest_read.release(script, mark);
             for (script.failures()) |failure| {
                 try console.out.print("column {d}: {s}\n", .{ failure.column, failure.message });
+                console.remark(failure.message);
             }
             return if (script.failures().len == 0) .nothing else .refused;
         };
@@ -241,6 +248,7 @@ pub const Console = struct {
         if (acted) if (console.session) |session| session.note(story, action, line, picked);
         // One the story doesn't tell of: `save`, or an extern function's result.
         if (!refused) if (console.typed) |untold| {
+            if (console.page) |page| page.add(.setting, null, &.{ .text = untold });
             console.recording.command(untold, console.settled);
             if (console.settled) console.settle(action == .set);
             if (console.settled and action == .set) try console.write_waiting();
@@ -307,7 +315,7 @@ pub const Console = struct {
             .step => |step| try console.take_step(step),
             .failed => |failure| {
                 krtest_run.keep_lines(&console.transcript, &story.run.output);
-                try console.write_transcript(null);
+                try console.write_transcript(&story.run.output, .line, null);
                 recording.spoil(.story_error);
                 if (console.plays == .game and console.typed == null) {
                     krtest_run.report_error(&console.runner, 1, failure);
@@ -353,6 +361,7 @@ pub const Console = struct {
             else => writes and line.end > 0 and console_record.is_one_line(line.buffered()),
         };
         if (console.typed) |typed| {
+            if (console.page) |page| add_act(page, story, notice, typed);
             recording.command(typed, console.settled);
         } else {
             try console.say("game: ");
@@ -388,9 +397,13 @@ pub const Console = struct {
         console.barked = sent == .barked;
         try console.say(@tagName(sent));
         try console.say("\n");
-        if (sent != .barked) return;
-        krtest_run.keep_lines(&console.transcript, &console.runner.story.run.bark);
-        try console.write_transcript(null);
+        if (sent != .barked) {
+            if (sent != .started) console.remark(@tagName(sent));
+            return;
+        }
+        const bark = &console.runner.story.run.bark;
+        krtest_run.keep_lines(&console.transcript, bark);
+        try console.write_transcript(bark, .bark, null);
     }
 
     fn take_step(console: *Console, step: story_module.Step) Writer.Error!void {
@@ -404,7 +417,7 @@ pub const Console = struct {
             .finished => transcript.note(0, .{ .ended = null }),
             .ran_out => transcript.note(0, .{ .ended = step.area }),
         }
-        try console.write_transcript(console.find_waiting_call());
+        try console.write_transcript(&story.run.output, .line, console.find_waiting_call());
         console.settled = is_settled(story);
         if (!console.settled) return;
         console.settle(true);
@@ -576,12 +589,25 @@ pub const Console = struct {
     fn write_messages(console: *Console) Writer.Error!void {
         const messages = console.messages.buffered();
         console.messages.end = 0;
-        if (messages.len > 0) try console.say(messages);
+        if (messages.len == 0) return;
+        try console.say(messages);
+        var lines = std.mem.splitScalar(u8, std.mem.trimEnd(u8, messages, "\n"), '\n');
+        while (lines.next()) |line| console.remark(line);
     }
 
-    /// Writes and records the transcript, and empties it: `waiting_call` is its call that
-    /// the run waits on.
-    fn write_transcript(console: *Console, waiting_call: ?u32) Writer.Error!void {
+    /// Tells the one who reads the page something about a command.
+    pub fn remark(console: *Console, text: []const u8) void {
+        if (console.page) |page| page.add(.remark, null, &.{ .text = text });
+    }
+
+    /// Writes and records the transcript, and empties it. Its lines are those that `output`
+    /// begins with, and `waiting_call` is its call that the run waits on.
+    fn write_transcript(
+        console: *Console,
+        output: *const output_module.Output,
+        kind: page_module.Kind,
+        waiting_call: ?u32,
+    ) Writer.Error!void {
         const transcript = &console.transcript;
         defer transcript.clear();
         const story = console.runner.story;
@@ -595,10 +621,14 @@ pub const Console = struct {
             var buffer: [Path.bytes_max]u8 = undefined;
             const speaker = krtest_expect.speaker_path(story, line.speaker, &buffer);
             try krtest_expect.write_printed(console.out, speaker, line);
+            if (console.page) |page| page.add_line(story, output, @intCast(place), kind);
             try console.say("\n");
         }
         for (moments[next..]) |moment| try console.write_moment(moment, waiting_call);
-        if (transcript.full) try console.say("more came than the console keeps\n");
+        if (transcript.full) {
+            try console.say("more came than the console keeps\n");
+            console.remark("more came than the console keeps");
+        }
     }
 
     fn write_moment(
@@ -608,6 +638,7 @@ pub const Console = struct {
     ) Writer.Error!void {
         const story = console.runner.story;
         const out = console.out;
+        if (console.page) |page| add_moment(page, console, moment.what, waiting_call);
         switch (moment.what) {
             .call => |place| {
                 const transcript = &console.transcript;
@@ -664,6 +695,71 @@ pub const Console = struct {
         }
     }
 };
+
+/// Adds a typed command that the story told of.
+fn add_act(
+    page: *page_module.Page,
+    story: *const Story,
+    notice: Notice,
+    typed: []const u8,
+) void {
+    const tables = &story.linked.tables;
+    switch (notice) {
+        .pick => |place| {
+            const menu = &story.run.menu;
+            const title = menu.text_of(menu.lines[story.offered()[place].title].text);
+            page.add(.pick, page_module.option_place(story, place), &.{ .text = title });
+        },
+        .start => |start| {
+            const area = tables.areas[start.area].declaration.to_int();
+            page.add(.turn, page_module.place_of_declaration(story, area), &.{ .text = typed });
+        },
+        .send => |send| {
+            // An event that nobody answers is no turn (§11.4.5).
+            const kind: page_module.Kind = if (send.sent == .unanswered) .setting else .turn;
+            page.add(kind, null, &.{ .text = typed });
+        },
+        .@"resume" => page.add(.turn, null, &.{ .text = typed }),
+        else => page.add(.setting, null, &.{ .text = typed }),
+    }
+}
+
+fn add_moment(
+    page: *page_module.Page,
+    console: *const Console,
+    what: krtest_run.Moment.What,
+    waiting_call: ?u32,
+) void {
+    const story = console.runner.story;
+    const tables = &story.linked.tables;
+    var buffer: [krtest_read.line_bytes_max]u8 = undefined;
+    var text: Writer = .fixed(&buffer);
+    switch (what) {
+        .call => |place| {
+            const transcript = &console.transcript;
+            const called = transcript.calls[place];
+            const declaration = tables.routines[called.routine].declaration.to_int();
+            // A call too long for a line is cut.
+            krtest_write.write_call_bare(
+                story,
+                &text,
+                called.routine,
+                called.arguments,
+                &transcript.heap,
+            ) catch {};
+            const kind: page_module.Kind = if (waiting_call == place) .wait else .call;
+            const at = page_module.place_of_declaration(story, declaration);
+            page.add(kind, at, &.{ .text = text.buffered() });
+        },
+        .ended => |ran_out| {
+            const area = ran_out orelse return page.add(.ended, null, &.{});
+            const declaration = tables.areas[area].declaration.to_int();
+            krtest_write.write_path(story, &text, declaration) catch {};
+            const at = page_module.place_of_declaration(story, declaration);
+            page.add(.ran_out, at, &.{ .text = text.buffered() });
+        },
+    }
+}
 
 /// Whether the run is over or waits for a pick or a `resume` that hasn't come.
 fn is_settled(story: *const Story) bool {

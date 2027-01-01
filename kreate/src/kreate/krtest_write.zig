@@ -87,6 +87,17 @@ pub fn write_call(
     heap: *const Heap,
 ) Writer.Error!void {
     try out.print("{s} ", .{verb});
+    try write_call_bare(story, out, routine, arguments, heap);
+}
+
+/// `pay(3, .hare, "Hollis")`.
+pub fn write_call_bare(
+    story: *const Story,
+    out: *Writer,
+    routine: u32,
+    arguments: []const Value,
+    heap: *const Heap,
+) Writer.Error!void {
     try write_path(story, out, story.linked.tables.routines[routine].declaration.to_int());
     try out.writeAll("(");
     for (arguments, 0..) |argument, place| {

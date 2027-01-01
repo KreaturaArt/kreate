@@ -99,6 +99,7 @@ pub const console = @import("console.zig");
 /// The commands that acted since a story was fresh, played again on a fresh one (§11.4.5).
 pub const session = @import("session.zig");
 pub const console_replay = @import("console_replay.zig");
+pub const page = @import("page.zig");
 /// Why `Story.set_data` refused a document.
 pub const Diagnostic = @import("kreate_data").Diagnostic;
 pub const sample_testing = @import("sample_testing.zig");

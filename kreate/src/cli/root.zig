@@ -143,6 +143,7 @@ test {
     _ = play_module;
     _ = @import("play_test.zig");
     _ = @import("play_again_test.zig");
+    _ = @import("play_page_test.zig");
     _ = lines_module;
     _ = @import("lines_test.zig");
     _ = export_module;
