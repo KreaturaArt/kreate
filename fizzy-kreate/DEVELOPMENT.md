@@ -11,7 +11,7 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
 
 - `plugin.zig` is what the plugin registers with fizzy.
 - `src/highlight.zig` has the colours, one table for dark themes and one for light ones. `ziggy/`
-  has copies of Ziggy's two grammars, with queries of our own.
+  pairs Ziggy's two parsers, from the package kreate pins, with queries of our own.
 - `src/language.zig` has the calls of fizzy's text editor, which come in every frame and don't wait.
 - `src/lists.zig` has the lists, commands, keys and marks that the plugin adds, and each list a file
   of its own: `problems.zig`, `outline.zig`, `references.zig` and `search.zig`, drawn by

@@ -26,7 +26,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
-    const ziggy = ziggy_grammars(b, target, optimize);
+    const ziggy = ziggy_grammars(b, target, optimize) orelse return;
     // The library for fizzy, and the module "plugin" for an app that links it in (kreate-app/).
     for ([_]*std.Build.Module{ plugin.module, plugin.static }) |module| {
         module.addImport("tree-sitter-kreate", grammar.module("tree-sitter-kreate"));
@@ -64,26 +64,32 @@ pub fn build(b: *std.Build) void {
     add_lint(b);
 }
 
-/// The colours of a story's data: copies of Ziggy's two parsers (ziggy/README.md).
+/// The colours of a story's data: the parsers of the Ziggy that kreate's build.zig.zon pins,
+/// with queries of our own (ziggy/README.md). kreate's pin is the one, so the two never differ;
+/// null while that lazy package is being fetched, and the build runs again once it is.
 fn ziggy_grammars(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
-) *std.Build.Module {
-    const module = b.createModule(.{
+) ?*std.Build.Module {
+    const kreate = b.dependency("kreate", .{ .target = target, .optimize = optimize, .lsp = true });
+    const ziggy = kreate.builder.lazyDependency("ziggy", .{
+        .target = target,
+        .optimize = optimize,
+    }) orelse return null;
+    return b.createModule(.{
         .root_source_file = b.path("ziggy/grammars.zig"),
         .target = target,
         .optimize = optimize,
         .pic = true,
-        .link_libc = true,
+        .imports = &.{
+            .{ .name = "tree-sitter-ziggy", .module = ziggy.module("tree-sitter-ziggy") },
+            .{
+                .name = "tree-sitter-ziggy-schema",
+                .module = ziggy.module("tree-sitter-ziggy-schema"),
+            },
+        },
     });
-    module.addIncludePath(b.path("ziggy"));
-    module.addCSourceFiles(.{
-        .root = b.path("ziggy"),
-        .files = &.{ "data_parser.c", "schema_parser.c" },
-        .flags = &.{"-std=c11"},
-    });
-    return module;
 }
 
 /// kreate and its language server, behind C's calls (src/service.zig). fizzy only loads plugins

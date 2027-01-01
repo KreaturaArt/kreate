@@ -1,15 +1,11 @@
 # Ziggy's grammars
 
-The generated tree-sitter parsers of [Ziggy](https://github.com/kristoff-it/ziggy), for the colours
-of a story's data and its schemas. They are copies, as Ziggy's Zig package leaves them out, of its
-v0.3.0, commit `7fc62a537ba3e3a84287025b5b794e0cfaadef2f`:
-
-| Here | There |
-| --- | --- |
-| `data_parser.c` | `tree-sitter-ziggy/src/parser.c` |
-| `schema_parser.c` | `tree-sitter-ziggy-schema/src/parser.c` |
-| `tree_sitter/parser.h` | `tree-sitter-ziggy/src/tree_sitter/parser.h` |
-| `LICENSE` | `tree-sitter-ziggy/LICENSE` |
+The colours of a story's data and its schemas. The tree-sitter parsers are those of the Ziggy
+that kreate pins, KreaturaArt's [fork](https://github.com/KreaturaArt/ziggy) (spec decision 85):
+its package has them as the modules `tree-sitter-ziggy` and `tree-sitter-ziggy-schema`, and
+`build.zig` takes them through kreate's own dependency, so the plugin and kreate's language
+server always read the same Ziggy. Before that fork, this folder held copies of the parsers, as
+Ziggy's v0.3.0 package left them out.
 
 The queries, `data.scm` and `schema.scm`, are kreate's own: fizzy's text editor knows no capture
-within another and no predicate.
+within another and no predicate. `grammars.zig` pairs each parser with its queries.
