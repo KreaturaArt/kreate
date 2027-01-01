@@ -63,6 +63,8 @@ pub fn carve_schema(carver: *memory_carver.Carver, bytes: u32) schema_module.Buf
         .declarations = carver.take(schema_module.Declaration, bytes / 4 + base),
         .members = carver.take(schema_module.Member, bytes / 2 + base),
         .types = carver.take(schema_module.Type, bytes + base),
+        // Each node of a default's value takes a byte and more: `a: int = 0,`.
+        .default_nodes = carver.take(document_module.Node, bytes / 2 + base),
     };
     assert(carver.counting or buffers.types.len == bytes + base);
     return buffers;

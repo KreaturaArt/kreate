@@ -17,6 +17,8 @@ const Diagnostic = @import("diagnostic.zig").Diagnostic;
 const text_template_slots = @import("text_template_slots.zig");
 const markers = @import("schema_markers.zig");
 const resolve = @import("schema_resolve.zig");
+const defaults = @import("schema_defaults.zig");
+const document_module = @import("document.zig");
 
 pub const none: u32 = std.math.maxInt(u32);
 
@@ -75,6 +77,23 @@ pub const Marker = struct {
 /// The doc comment's lines, without the marker line: a source span, `start == end` if none.
 pub const Doc = struct { start: u32 = 0, end: u32 = 0 };
 
+/// A field's default, the value after its `=` as a document writes it (spec §3.6.4): a source
+/// span, `start == end` if the field has none, and its value's node.
+pub const Default = struct {
+    start: u32 = 0,
+    end: u32 = 0,
+    /// The place of the value among the schema's default nodes.
+    node: u32 = 0,
+
+    pub fn is_given(default: Default) bool {
+        assert(default.start <= default.end);
+        return default.start < default.end;
+    }
+};
+
+/// A default holds at most this many values: a case's value, and the values in that.
+pub const default_nodes_max = 64;
+
 pub const Declaration = struct {
     kind: DeclarationKind,
     name_start: u32,
@@ -98,12 +117,16 @@ pub const Member = struct {
     type: u32,
     marker: Marker = .{},
     doc: Doc = .{},
+    /// A struct field's default; a union's case has none.
+    default: Default = .{},
 };
 
 pub const Buffers = struct {
     declarations: []Declaration,
     members: []Member,
     types: []Type,
+    /// The nodes of the fields' defaults; a schema without any needs none.
+    default_nodes: []document_module.Node = &.{},
 };
 
 pub const Error = error{
@@ -121,6 +144,9 @@ pub const Schema = struct {
     declarations: []const Declaration,
     members: []const Member,
     types: []const Type,
+    /// The nodes of the fields' defaults, numbered for a document with
+    /// `document.default_index`.
+    default_nodes: []const document_module.Node = &.{},
     /// A struct may leave out its lists and maps, which then read as empty (spec §3.6.4).
     /// Not for a file of a tool's own, where one missing is a mistake.
     lists_optional: bool = true,
@@ -153,6 +179,31 @@ pub const Schema = struct {
         const declaration = schema.declarations[index];
         assert(declaration.name_start < declaration.name_end);
         return schema.source[declaration.name_start..declaration.name_end];
+    }
+
+    /// The number of a field's default value in a document of this schema, or null if it has
+    /// none: a document's `node` reads it once `read_defaults` gave it the schema's.
+    pub fn default_value(schema: *const Schema, member: u32) ?u32 {
+        const default = schema.members[member].default;
+        if (!default.is_given()) return null;
+        assert(default.node < schema.default_nodes.len);
+        return document_module.default_index(default.node);
+    }
+
+    /// A document that reads this schema's defaults.
+    pub fn read_defaults(
+        schema: *const Schema,
+        document: document_module.Document,
+    ) document_module.Document {
+        return document.with_defaults(schema.default_nodes, schema.source);
+    }
+
+    /// A field's default as it is written, or null if it has none.
+    pub fn default_text(schema: *const Schema, member: u32) ?[]const u8 {
+        const default = schema.members[member].default;
+        if (!default.is_given()) return null;
+        assert(default.end <= schema.source.len);
+        return schema.source[default.start..default.end];
     }
 
     pub fn member_name(schema: *const Schema, index: u32) []const u8 {
@@ -225,10 +276,12 @@ pub fn parse(
         .declarations = buffers.declarations[0..parser.declaration_count],
         .members = buffers.members[0..parser.member_count],
         .types = buffers.types[0..parser.type_count],
+        .default_nodes = buffers.default_nodes[0..parser.default_node_count],
     };
     try resolve.check(&schema, buffers, path, diagnostic);
     try markers.check(&schema, path, has_document, diagnostic);
     try text_template_slots.check(&schema, buffers, path, has_document, diagnostic);
+    try defaults.check(&schema, path, diagnostic);
     return schema;
 }
 
@@ -243,6 +296,7 @@ const Parser = struct {
     declaration_count: u32 = 0,
     member_count: u32 = 0,
     type_count: u32 = 0,
+    default_node_count: u32 = 0,
     root_marker: Marker = .{},
     root_doc: Doc = .{},
     /// The declarations whose bodies are open, innermost on top.
@@ -374,6 +428,7 @@ const Parser = struct {
         assert(name.tag == .identifier);
         const kind = parser.buffers.declarations[declaration].kind;
         var member_type: u32 = none;
+        var default: Default = .{};
         const after_name = parser.tokenizer.next();
         var separator = after_name;
         if (after_name.tag == .colon) {
@@ -382,6 +437,13 @@ const Parser = struct {
         } else if (kind == .@"struct") {
             return parser.fail(after_name.start, "expected ':' and the field's type", .{});
         }
+        if (separator.tag == .equal) {
+            if (kind == .@"union") {
+                return parser.fail(separator.start, "a union's case takes no default", .{});
+            }
+            default = try parser.parse_default(separator);
+            separator = parser.tokenizer.next();
+        }
         if (parser.member_count == parser.buffers.members.len) return error.SchemaBufferFull;
         parser.buffers.members[parser.member_count] = .{
             .name_start = name.start,
@@ -389,6 +451,7 @@ const Parser = struct {
             .type = member_type,
             .marker = docs.marker,
             .doc = docs.doc,
+            .default = default,
         };
         parser.member_count += 1;
         parser.buffers.declarations[declaration].member_count += 1;
@@ -398,6 +461,46 @@ const Parser = struct {
             .brace_right => parser.tokenizer.index = separator.start,
             else => return parser.fail(separator.start, "expected ',' or '}}'", .{}),
         }
+    }
+
+    /// The value after a field's `=`, read as a document writes it, into the default nodes;
+    /// the tokenizer goes on after it. schema_defaults.zig checks it against the field's type
+    /// once every type is known.
+    fn parse_default(parser: *Parser, equal: Token) Error!Default {
+        assert(equal.tag == .equal);
+        const base = parser.default_node_count;
+        const room = parser.buffers.default_nodes[base..];
+        const nodes = room[0..@min(room.len, default_nodes_max)];
+        if (nodes.len == 0) return error.SchemaBufferFull;
+        const embedded = document_module.parse_embedded(
+            parser.source,
+            equal.end,
+            nodes,
+            parser.path,
+            parser.diagnostic,
+        ) catch |err| switch (err) {
+            error.DocumentInvalid => return error.SchemaInvalid,
+            error.NodeBufferFull => {
+                if (nodes.len < default_nodes_max) return error.SchemaBufferFull;
+                return parser.fail(equal.end, "a default holds at most {d} values", .{
+                    default_nodes_max,
+                });
+            },
+        };
+        const count: u32 = @intCast(embedded.document.nodes.len);
+        for (nodes[0..count]) |*node| {
+            inline for (.{ "first_child", "last_child", "next_sibling" }) |link| {
+                const place = @field(node, link);
+                if (place != document_module.none) {
+                    @field(node, link) = document_module.default_index(base + place);
+                }
+            }
+        }
+        parser.default_node_count = base + count;
+        const start = nodes[0].start;
+        assert(start >= equal.end and start < embedded.end);
+        parser.tokenizer.index = embedded.end;
+        return .{ .start = start, .end = embedded.end, .node = base };
     }
 
     /// A type expression: prefixes `?`, `[]` and `{:}`, then a keyword or a name. Each prefix
@@ -477,12 +580,14 @@ const TestBuffers = struct {
     declarations: [32]Declaration = undefined,
     members: [64]Member = undefined,
     types: [64]Type = undefined,
+    default_nodes: [64]document_module.Node = undefined,
 
     fn get(buffers: *TestBuffers) Buffers {
         return .{
             .declarations = &buffers.declarations,
             .members = &buffers.members,
             .types = &buffers.types,
+            .default_nodes = &buffers.default_nodes,
         };
     }
 };

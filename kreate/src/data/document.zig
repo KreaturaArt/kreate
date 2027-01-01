@@ -22,11 +22,25 @@ pub const none: u32 = std.math.maxInt(u32);
 /// this bit, `absent_map_bit` for a map, and the struct's node. `none` is no such number.
 const absent_bit: u32 = 1 << 31;
 const absent_map_bit: u32 = 1 << 30;
-const nodes_max: u32 = absent_map_bit - 1;
+/// The number of a schema's default node (spec §3.6.4): this bit and its place among the
+/// schema's default nodes, which every document of the schema shares.
+const default_bit: u32 = 1 << 29;
+const nodes_max: u32 = default_bit - 1;
 
 /// Whether `index` is the number of a list or map that isn't written.
 pub fn is_absent(index: u32) bool {
     return index != none and index & absent_bit != 0;
+}
+
+/// Whether `index` is the number of a node of a schema's defaults.
+pub fn is_default(index: u32) bool {
+    return index != none and index & absent_bit == 0 and index & default_bit != 0;
+}
+
+/// The number that a document gives the default node at `place` of its schema's defaults.
+pub fn default_index(place: u32) u32 {
+    assert(place < nodes_max);
+    return default_bit | place;
 }
 
 /// The struct that leaves out the list or map of number `index`.
@@ -82,13 +96,34 @@ pub const Error = error{
 pub const Document = struct {
     source: []const u8,
     nodes: []const Node,
+    /// Its schema's default nodes, whose spans are in `defaults_source`: the values of the
+    /// fields its structs leave out. Their children are numbered with `default_index`.
+    defaults: []const Node = &.{},
+    defaults_source: []const u8 = "",
 
     pub const root: u32 = 0;
 
     pub fn node(document: *const Document, index: u32) Node {
         if (is_absent(index)) return document.absent_node(index);
+        if (is_default(index)) {
+            assert(index & nodes_max < document.defaults.len);
+            return document.defaults[index & nodes_max];
+        }
         assert(index < document.nodes.len);
         return document.nodes[index];
+    }
+
+    /// The document, reading the defaults `nodes` of its schema, whose source is `source`.
+    pub fn with_defaults(
+        document: Document,
+        nodes: []const Node,
+        source: []const u8,
+    ) Document {
+        assert(nodes.len < nodes_max);
+        var result = document;
+        result.defaults = nodes;
+        result.defaults_source = source;
+        return result;
     }
 
     /// The number of a list or map (`tag`) that the struct of node `parent` leaves out.
@@ -113,6 +148,7 @@ pub const Document = struct {
     /// Whether `index` is a node's, or that of a list or map that a struct leaves out.
     pub fn has_node(document: *const Document, index: u32) bool {
         if (index == none) return false;
+        if (is_default(index)) return index & nodes_max < document.defaults.len;
         const written = if (is_absent(index)) absent_parent(index) else index;
         if (written >= document.nodes.len) return false;
         return written == index or document.nodes[written].tag == .@"struct";
@@ -121,8 +157,9 @@ pub const Document = struct {
     /// The bytes of a node's span.
     pub fn text(document: *const Document, index: u32) []const u8 {
         const found = document.node(index);
-        assert(found.start <= found.end and found.end <= document.source.len);
-        return document.source[found.start..found.end];
+        const source = if (is_default(index)) document.defaults_source else document.source;
+        assert(found.start <= found.end and found.end <= source.len);
+        return source[found.start..found.end];
     }
 
     /// A field's name, an enum literal's or a union case's, without its `.` and `(`.
@@ -221,6 +258,42 @@ pub fn parse_within(
     assert(parser.stack.is_empty());
     assert(parser.count > 0);
     return .{ .source = source, .nodes = nodes[0..parser.count] };
+}
+
+/// One value written inside another file, a schema field's default, and where it ends.
+pub const Embedded = struct {
+    /// Its nodes, the value at `Document.root`, with spans into the whole file's source.
+    document: Document,
+    /// The offset right after the value.
+    end: u32,
+};
+
+/// Parses the one value that starts at offset `start` of `source`, another file's text, and
+/// stops right after it: what follows is the other file's to read.
+pub fn parse_embedded(
+    source: []const u8,
+    start: u32,
+    nodes: []Node,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+) Error!Embedded {
+    // Each node takes a byte of the source, so none has the number of one left out.
+    assert(start <= source.len and source.len < nodes_max);
+    assert(nodes.len > 0);
+    var parser: Parser = .{
+        .source = source,
+        .tokenizer = .{ .source = source, .index = start },
+        .nodes = nodes,
+        .path = path,
+        .diagnostic = diagnostic,
+        .entries_max = limits.data_entries_per_container_max,
+    };
+    try parser.start_value(parser.tokenizer.next(), none);
+    while (parser.stack.top()) |top| try parser.continue_container(top.*);
+    assert(parser.count > 0);
+    const end = nodes[Document.root].end;
+    assert(end > start and end <= source.len);
+    return .{ .document = .{ .source = source, .nodes = nodes[0..parser.count] }, .end = end };
 }
 
 const Parser = struct {
@@ -492,6 +565,29 @@ test "limits: nesting and the node buffer" {
     _ = try parse_test(&fits, &nodes, &diagnostic);
     var small: [2]Node = undefined;
     try testing.expectError(error.NodeBufferFull, parse_test("[1, 2]", &small, &diagnostic));
+}
+
+test "a value embedded in another file ends where it does" {
+    var nodes: [16]Node = undefined;
+    var diagnostic: Diagnostic = .{};
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ "a: int = 10, b: int", "10" },
+        .{ "a: K = .shop(2) }", ".shop(2)" },
+        .{ "a: []K = [.a, .b(1)],", "[.a, .b(1)]" },
+        .{ "a: bytes = \"x, }\",", "\"x, }\"" },
+        .{ "a: bytes =\n    \\\\one\n    \\\\two\n,", "\\\\one\n    \\\\two" },
+    };
+    for (cases) |case| {
+        const start: u32 = @intCast(std.mem.indexOfScalar(u8, case[0], '=').? + 1);
+        const found = try parse_embedded(case[0], start, &nodes, "a.ziggy-schema", &diagnostic);
+        try testing.expectEqualStrings(case[1], found.document.text(Document.root));
+        try testing.expectEqual(found.document.node(Document.root).end, found.end);
+    }
+    const open = parse_embedded("a: int = [1,", 8, &nodes, "a.ziggy-schema", &diagnostic);
+    try testing.expectError(error.DocumentInvalid, open);
+    const nothing = parse_embedded("a: int = ,", 8, &nodes, "a.ziggy-schema", &diagnostic);
+    try testing.expectError(error.DocumentInvalid, nothing);
+    try testing.expectEqualStrings("expected a value", diagnostic.message());
 }
 
 test "bounds: a tool's document has its own" {

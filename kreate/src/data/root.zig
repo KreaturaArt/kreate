@@ -48,6 +48,7 @@ test {
     _ = @import("fuzz_test.zig");
     _ = @import("schema_tokenizer.zig");
     _ = schema_markers;
+    _ = @import("schema_defaults.zig");
     _ = @import("diagnostic.zig");
     _ = @import("samples_test.zig");
 }

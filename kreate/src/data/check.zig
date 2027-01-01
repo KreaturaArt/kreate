@@ -112,6 +112,40 @@ pub fn check_finding(
     found_items: ?*Found,
 ) error{DocumentInvalid}!void {
     if (found_items) |found| assert(found.items.len >= document.nodes.len);
+    const root: Frame = .{
+        .node = Document.root,
+        .type = schema.root_type,
+        .marker = schema.root_marker,
+    };
+    return check_from(document, schema, root, path, diagnostic, found_items);
+}
+
+/// As `check`, for the value at node `node`, of the schema's type number `type_index` under
+/// `marker`: a field's default (spec §3.6.4).
+pub fn check_value(
+    document: *const Document,
+    schema: *const Schema,
+    node: u32,
+    type_index: u32,
+    marker: Marker,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+) error{DocumentInvalid}!void {
+    assert(type_index < schema.types.len);
+    assert(document.has_node(node));
+    const root: Frame = .{ .node = node, .type = type_index, .marker = marker };
+    return check_from(document, schema, root, path, diagnostic, null);
+}
+
+fn check_from(
+    document: *const Document,
+    schema: *const Schema,
+    root: Frame,
+    path: []const u8,
+    diagnostic: *Diagnostic,
+    found_items: ?*Found,
+) error{DocumentInvalid}!void {
+    assert(document.has_node(root.node));
     var checker: Checker = .{
         .document = document,
         .schema = schema,
@@ -119,14 +153,10 @@ pub fn check_finding(
         .diagnostic = diagnostic,
         .found = found_items,
     };
-    try checker.push(.{
-        .node = Document.root,
-        .type = schema.root_type,
-        .marker = schema.root_marker,
-    });
+    try checker.push(root);
     var steps: u32 = 0;
     while (checker.stack.pop()) |frame| : (steps += 1) {
-        assert(steps <= document.nodes.len);
+        assert(steps <= document.nodes.len + document.defaults.len);
         const found = document.node(frame.node);
         if (frame.siblings and found.next_sibling != no_node) {
             var next = frame;
@@ -158,7 +188,7 @@ const Checker = struct {
     stack: core.BoundedStack(Frame, stack_capacity) = .{},
 
     fn push(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
-        assert(frame.node < checker.document.nodes.len);
+        assert(checker.document.has_node(frame.node));
         // The parser allows no deeper nesting than the stack holds.
         checker.stack.push(frame) catch unreachable;
     }

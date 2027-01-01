@@ -45,6 +45,8 @@ pub const Scratch = struct {
     declarations: []schema_module.Declaration,
     members: []schema_module.Member,
     types: []schema_module.Type,
+    /// The nodes of the schema's defaults; none for a schema without any.
+    default_nodes: []document_module.Node = &.{},
 };
 
 pub const Input = struct {
@@ -68,6 +70,7 @@ pub fn decode(
         .declarations = scratch.declarations,
         .members = scratch.members,
         .types = scratch.types,
+        .default_nodes = scratch.default_nodes,
     }, input.schema_path, true, diagnostic);
     const document = try document_module.parse(
         input.document,
