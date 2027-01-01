@@ -57,4 +57,5 @@ test {
     _ = @import("uri.zig");
     _ = @import("ziggy_checks_test.zig");
     _ = @import("ziggy_files_test.zig");
+    _ = @import("ziggy_readers_test.zig");
 }

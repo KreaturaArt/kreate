@@ -452,21 +452,17 @@ const Parser = struct {
         };
         parser.member_count += 1;
         parser.buffers.declarations[declaration].member_count += 1;
-        switch (separator.tag) {
-            .comma => {},
-            // A `,` is optional before `}` and before a declaration, as in Ziggy. What stands
-            // there is read again by `continue_body`.
-            .brace_right, .keyword_struct, .keyword_union => {
-                parser.tokenizer.index = separator.start;
-            },
-            .doc_comment => {
-                if (parser.is_field_next()) {
-                    return parser.fail(separator.start, "expected ',' or '}}'", .{});
-                }
-                parser.tokenizer.index = separator.start;
-            },
-            else => return parser.fail(separator.start, "expected ',' or '}}'", .{}),
-        }
+        if (separator.tag == .comma) return;
+        // A `,` is optional before `}`, and after a type or a default before a declaration, as
+        // in Ziggy. What stands there is read again by `continue_body`.
+        const is_ended = switch (separator.tag) {
+            .brace_right => true,
+            .keyword_struct, .keyword_union => member_type != none,
+            .doc_comment => member_type != none and !parser.is_field_next(),
+            else => false,
+        };
+        if (!is_ended) return parser.fail(separator.start, "expected ',' or '}}'", .{});
+        parser.tokenizer.index = separator.start;
     }
 
     /// Whether a field or a case comes after the doc comment read last.
@@ -726,7 +722,9 @@ test "schema errors carry the place" {
         .{ "$ = U union U { a, struct S { n: int } b }", "fields must come before declarations" },
         .{ "$ = A struct A { a: int struct B { b: int } }", "" },
         .{ "$ = A struct A { a: int = 1 /// B\n/// B\n union B { b } }", "" },
-        .{ "$ = A union A { a /// B\n struct B { b: int } }", "" },
+        .{ "$ = A union A { a: int /// B\n struct B { b: int } }", "" },
+        .{ "$ = A union A { a struct B { b: int } }", "expected ',' or '}'" },
+        .{ "$ = A union A { a /// B\n struct B { b: int } }", "expected ',' or '}'" },
         .{ "$ = A struct A { a: int /// B\n/// B\n b: int }", "expected ',' or '}'" },
         .{ "$ = A struct A { a: int b: int }", "expected ',' or '}'" },
         .{ "$ = A struct A { a: int /// B\n }", "doc comment on nothing" },

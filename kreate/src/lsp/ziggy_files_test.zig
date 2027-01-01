@@ -241,7 +241,7 @@ fn use(document: []const u8, schema: []const u8) !void {
     }
 }
 
-const text_bytes_max = 4096;
+pub const text_bytes_max = 4096;
 
 fn use_any(_: void, smith: *testing.Smith) anyerror!void {
     var document: [text_bytes_max]u8 = undefined;
@@ -265,11 +265,13 @@ const pieces = [_][]const u8{
     "\"\\n\"", "\"\\", "\\\\l", "\n", "\r", "//c", "1", "-1", "1e9", "null", "$", "$ = ", "any",
     "///d\n", "int", "A", "@", "ü", "struct ", "union A", "\x00", "\xff", "bytes",
     "/// kreate: x\n", "\t", "_", "..", "a: ", "true", "\r\n", "?A", "struct A{", "B", "0x",
-    "\xc3", "\x01", "?any", " = 1", " = .a", " = [", "?[]", "---",
+    "\xc3", "\x01", "?any", " = 1", " = .a", " = [", "?[]", "---", "0", "0_1", "\x7f", "\\u00e9",
+    "\\ud83d\\ude00", "\\ud800", "\\u{e9}", "\\x4", "e4_0", "1_", "-inf", "// ä\n",
+    "struct B { b: int }",
     // zig fmt: on
 };
 
-fn mangled(random: std.Random, text: []const u8, buffer: *[text_bytes_max]u8) []const u8 {
+pub fn mangled(random: std.Random, text: []const u8, buffer: *[text_bytes_max]u8) []const u8 {
     assert(text.len < text_bytes_max / 2);
     var length: usize = text.len;
     @memcpy(buffer[0..length], text);
