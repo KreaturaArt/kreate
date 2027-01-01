@@ -37,7 +37,7 @@ language-servers = ["kreate-lsp"]
 
 [[grammar]]
 name = "ziggy"
-source = { git = "https://github.com/KreaturaArt/ziggy", rev = "28813e4d45dfce687a70eb7370251e042a2791a6", subpath = "tree-sitter-ziggy" }
+source = { git = "https://github.com/KreaturaArt/ziggy", rev = "28061e252e53d95541087c5ce3c2bdb52b7aa6ec", subpath = "tree-sitter-ziggy" }
 
 [[language]]
 name = "ziggy_schema"
@@ -51,4 +51,4 @@ language-servers = ["kreate-lsp"]
 
 [[grammar]]
 name = "ziggy_schema"
-source = { git = "https://github.com/KreaturaArt/ziggy", rev = "28813e4d45dfce687a70eb7370251e042a2791a6", subpath = "tree-sitter-ziggy-schema" }
+source = { git = "https://github.com/KreaturaArt/ziggy", rev = "28061e252e53d95541087c5ce3c2bdb52b7aa6ec", subpath = "tree-sitter-ziggy-schema" }
