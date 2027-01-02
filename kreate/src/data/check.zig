@@ -390,8 +390,7 @@ const Checker = struct {
         }
     }
 
-    /// shortcut: keys compare by their written bytes, so `"a"` and `"\x61"` count as two;
-    /// decode them first if a story ever writes such keys.
+    /// Keys compare by what they say: `"a"` and `"\x61"` are one key.
     fn check_keys_unique(checker: *Checker, found: Node) error{DocumentInvalid}!void {
         assert(found.tag == .map);
         const document = checker.document;
@@ -400,7 +399,7 @@ const Checker = struct {
         while (child != no_node) : (child = nodes[child].next_sibling) {
             var later = nodes[child].next_sibling;
             while (later != no_node) : (later = nodes[later].next_sibling) {
-                if (std.mem.eql(u8, document.text(child), document.text(later))) {
+                if (values.same_string(document.text(child), document.text(later))) {
                     return checker.fail(
                         document.node(later),
                         "key {s} written twice",
@@ -768,6 +767,8 @@ test "nothing is written twice within a plain any" {
         .{ ".plain = { \"a\": 1, \"a\": 1 }", key },
         .{ ".list = [1, .b([.{ .c = .{ .a = 1, .a = 1 } }])]", field },
         .{ ".map = { \"b\": [{ \"a\": 1, \"a\": 1 }] }", key },
+        .{ ".map = { \"\\x61\": 1, \"b\": 1, \"a\": 1 }", key },
+        .{ ".map = { \"\\\\x61\": 1, \"b\": 1, \"a\": 1 }", "" },
         .{ ".case = .of({ \"b\": .{ .a = 1, .a = 1 } })", field },
     };
     for (cases) |case| {

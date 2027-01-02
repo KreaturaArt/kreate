@@ -21,6 +21,50 @@ pub fn decode_string(tag: NodeTag, span: []const u8, buffer: []u8) error{NoSpace
     return writer.buffered();
 }
 
+/// Whether two strings in quotes say the same, however each is written.
+pub fn same_string(left: []const u8, right: []const u8) bool {
+    assert(left.len >= 2 and left[0] == '"' and left[left.len - 1] == '"');
+    assert(right.len >= 2 and right[0] == '"' and right[right.len - 1] == '"');
+    const has_escape = std.mem.findScalar(u8, left, '\\') != null or
+        std.mem.findScalar(u8, right, '\\') != null;
+    if (!has_escape) return std.mem.eql(u8, left, right);
+    var left_bytes: StringBytes = .{ .span = left };
+    var right_bytes: StringBytes = .{ .span = right };
+    // A string says no more bytes than it is written in.
+    for (0..left.len) |_| {
+        const byte = left_bytes.next();
+        if (byte != right_bytes.next()) return false;
+        if (byte == null) return true;
+    } else unreachable;
+}
+
+/// The bytes that a string in quotes says, one by one.
+const StringBytes = struct {
+    span: []const u8,
+    at: u32 = 1,
+    /// What the last byte or escape says, and how much of it was given.
+    buffer: [4]u8 = undefined,
+    length: u32 = 0,
+    given: u32 = 0,
+
+    fn next(bytes: *StringBytes) ?u8 {
+        assert(bytes.given <= bytes.length);
+        if (bytes.given == bytes.length) {
+            if (bytes.at == bytes.span.len - 1) return null;
+            const end = escape_end(bytes.span, bytes.at);
+            var writer: std.Io.Writer = .fixed(&bytes.buffer);
+            // One byte or one escape decodes into a code point at most.
+            write_escaped(&writer, bytes.span[bytes.at..end]) catch unreachable;
+            bytes.at = end;
+            bytes.length = @intCast(writer.end);
+            bytes.given = 0;
+            assert(bytes.length > 0);
+        }
+        defer bytes.given += 1;
+        return bytes.buffer[bytes.given];
+    }
+};
+
 /// The byte of `span` that byte `index` of its decoded text comes from, or the span's end for
 /// the text's.
 pub fn offset_in(tag: NodeTag, span: []const u8, index: u32) u32 {
@@ -200,6 +244,32 @@ test "strings decode their escapes and lines" {
     );
     var small: [2]u8 = undefined;
     try std.testing.expectError(error.NoSpaceLeft, decode_string(.string, "\"abc\"", &small));
+}
+
+test "strings that say the same, however they are written" {
+    const same = [_][2][]const u8{
+        .{ "\"\"", "\"\"" },
+        .{ "\"ab\"", "\"\\x61b\"" },
+        .{ "\"\\u0061\\n\"", "\"a\\x0a\"" },
+        .{ "\"é\"", "\"\\u00e9\"" },
+        .{ "\"\\xc3\\xa9\"", "\"\\u00e9\"" },
+        .{ "\"😀/\"", "\"\\ud83d\\ude00\\/\"" },
+    };
+    for (same) |strings| {
+        try std.testing.expect(same_string(strings[0], strings[1]));
+        try std.testing.expect(same_string(strings[1], strings[0]));
+    }
+    const different = [_][2][]const u8{
+        .{ "\"\"", "\"\\x61\"" },
+        .{ "\"ab\"", "\"\\x61\"" },
+        .{ "\"\\\\x61\"", "\"a\"" },
+        .{ "\"\\\\x61\"", "\"\\x61\"" },
+        .{ "\"a\"", "\"b\"" },
+    };
+    for (different) |strings| {
+        try std.testing.expect(!same_string(strings[0], strings[1]));
+        try std.testing.expect(!same_string(strings[1], strings[0]));
+    }
 }
 
 test "a decoded byte's place in the string as written" {
