@@ -3149,8 +3149,27 @@ scene; what both have carries the same names.
    [concepts.md](../docs/concepts.md).
 10. **What it writes.** The text of files that the writer edits, renames in or formats; a new story,
     a new script, a test or the schemas, when asked for; and nothing else in the story's folder. A
-    build writes beside it. What it keeps for
-    itself, such as watched expressions and hidden kinds, is in fizzy's settings.
+    build writes beside it. The tour writes the tutorial when asked (rule 11). What it keeps for
+    itself, such as watched expressions, hidden kinds and the tutorial's folder, is in fizzy's
+    settings.
+11. **The tour.** kreatelings (§11.4.9), the tutorial of `kreate learn`, as a tour of the editor.
+    - With no folder open, the first page offers *Start the kreatelings Tutorial*, beside *New
+      Story* and *Open Folder*. Nothing is written until the writer chooses a folder, with
+      `Documents/Kreate` suggested: an empty folder gets the files of `kreate learn --init`, any
+      other a new `kreatelings` in it, refused if that is there, and a tutorial's folder is taken as
+      it is. Nothing is written over. The settings remember the folder.
+    - Once they do and the folder still has the tutorial, the page offers *Continue the kreatelings
+      Tutorial* in its place, which opens it at the first lesson that isn't solved. *Kreate ›
+      Tutorial* does the same, or starts one.
+    - The tour is on while the open folder is the tutorial's: opening or making a story leaves it.
+      The view *Tutorial* stands in for `kreate learn`. It shows the lesson's number, title and
+      task from its comments, and whether it is solved. While it isn't, it shows what kreate says
+      and leads to its place. A button shows the hint, whenever the writer wants it. The lesson's
+      pointer is a sentence with a button that opens the part of the editor it names. Once solved,
+      its solution opens beside it, and *Next Lesson* goes on to the first that isn't solved.
+    - A lesson is checked as the player plays (rule 3): the open texts, saved or not, in place of
+      the disk's, and a test as it is saved. The lessons before it are checked again only when
+      something changes on the disk. Progress is the lessons' own, as in the CLI.
 
 ---
 

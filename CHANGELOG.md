@@ -26,6 +26,7 @@ The first version.
 
 - An editor for stories that needs nothing else installed: the plugin for fizzy, built into a fizzy
   with nothing but files and text.
+- Its first page offers the kreatelings tutorial, and to continue it once it is started.
 
 ### For fizzy
 
@@ -37,6 +38,8 @@ The first version.
 - Story tests, run in the sidebar, and what none of them reaches.
 - The menu *Kreate*: new stories and scripts, pieces of script, the story built for a game, help.
 - The word count of a story.
+- The tutorial kreatelings as a tour of the editor: each lesson checked as it is typed, with a hint
+  when asked, and a pointer to the part of the editor that helps.
 
 ### For Godot
 
