@@ -1,0 +1,5 @@
+start hook
+expect | Widow Brine wipes the window with her sleeve and looks out.
+expect brine: (low) | It's at the door again. Lift your feet, love.
+expect | Water slips under the door and waits there, politely.
+expect ended

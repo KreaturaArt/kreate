@@ -1,0 +1,41 @@
+// 22 · Not yet
+//
+// `needs` hides an option. Sometimes the reader should see what they
+// can't do yet: write `wants` instead, and the option shows greyed out
+// until what follows holds. An `else:` line right under it says what
+// happens if the reader picks it anyway:
+//
+//     do ? Pay off the tab
+//         wants coins >= 10
+//         else: | Your purse is too light.
+//
+// `else:` belongs to `wants` alone: under `needs` the option is hidden,
+// so nobody could pick it. A greyed option counts as shown, so a menu that
+// can grey out every option needs a plain way out too, such as "Go home".
+//
+// Brine's slate says you owe ten coins, and you have seven. Let the
+// reader see the option and hear what Brine says to it: make its `needs`
+// a `wants`.
+
+var coins = 7
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue slate
+        | Brine taps the slate. Beside your name it says 10, in chalk that
+        | has been there a long time.
+
+        do ? Pay off your tab
+            needs coins >= 10
+            else: brine: (gentle) | Not yet, love. Nobody pays off the Hook in one night.
+            coins - 10
+            | Brine wipes your name away with her thumb.
+
+        do ? Go home
+            | You go out into the fog. The Hook's door sighs shut behind you.
+            finish
+    end cue
+end area

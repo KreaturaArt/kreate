@@ -1,0 +1,41 @@
+// 18 · A tab at the Hook
+//
+// The Gentle Hook is Saltmarrow's tavern. Widow Brine keeps the tab of
+// everyone who ever drank there, the drowned too: she says they may come
+// back for a last one, and it's rude to make them pay twice.
+//
+// Now the story starts to remember. List what you want to keep track of
+// at the top of the file, each with its starting value:
+//
+//     var coins = 7
+//
+// Then change it inside cues and options. A line that starts with its
+// name and `+` or `-` is an effect: the reader sees nothing, the story
+// counts.
+//
+//     coins - 2
+//     courage + 1
+//
+// The song below raises the reader's courage, but the story has never
+// heard of courage. Under `var coins = 7`, write `var courage = 0`.
+
+var coins = 7
+var courage = 0
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue counter
+        brine: (dry) | Sit. Everyone sits, in the end.
+
+        do ? Pay for a pie
+            coins - 2
+            brine: | Two coins. It's eel. It's always eel.
+
+        do ? Stay for the song
+            courage + 1
+            | Someone by the fire hums, and the floorboards hum back.
+    end cue
+end area

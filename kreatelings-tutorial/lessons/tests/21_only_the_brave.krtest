@@ -1,0 +1,10 @@
+start hook
+expect | The floorboards hum. Your mug walks a little way across the table.
+expect options: "Hum back at the floor", "Lift your feet onto the bench"
+pick "Lift your feet onto the bench"
+expect | You sit like that for a while. Nobody laughs.
+expect brine: (low) | It's only the sea. It gets lonely down there.
+expect options: "Finish your mug"
+pick "Finish your mug"
+expect | It has gone cold, the way things do at the Hook.
+expect ended

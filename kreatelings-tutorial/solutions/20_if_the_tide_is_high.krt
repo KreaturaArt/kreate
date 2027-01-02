@@ -1,0 +1,35 @@
+// 20 · If the tide is high
+//
+// Some lines depend on something. Put `if …:` in front of a line, and it
+// shows only when what follows `if` holds. `else if` and `else` lines
+// right after it are the other cases:
+//
+//     if coins >= 5: | Your purse is heavy.
+//     else if coins >= 1: | Your purse is light.
+//     else: | Your purse is empty.
+//
+// Only the first case that holds is used, from the top down. `also:`
+// under a case adds one more line to it. (`>=` is "at least", `<` "less
+// than", `==` "exactly".)
+//
+// Tonight the tide is at the door, 9 feet, yet Brine talks about the
+// boats: 9 is at least 5, so the first case holds and the others are
+// never asked. Move the door's case (its line and its `also:`) above the
+// boats' line, so the higher tide is asked first. The first case starts
+// with `if`, the one after it with `else if`.
+
+var tide = 9
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue window
+        | Widow Brine wipes the window with her sleeve and looks out.
+        if tide >= 8: brine: (low) | It's at the door again. Lift your feet, love.
+            also: | Water slips under the door and waits there, politely.
+        else if tide >= 5: brine: | High enough for the boats. Good.
+        else: brine: | Mud all the way to the bell. The sea's gone visiting.
+    end cue
+end area

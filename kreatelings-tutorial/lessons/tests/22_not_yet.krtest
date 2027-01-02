@@ -1,0 +1,11 @@
+start hook
+expect | Brine taps the slate. Beside your name it says 10, in chalk that
+expect | has been there a long time.
+expect options: ~"Pay off your tab", "Go home"
+pick "Pay off your tab"
+expect brine: (gentle) | Not yet, love. Nobody pays off the Hook in one night.
+expect var coins == 7
+expect options: ~"Pay off your tab", "Go home"
+pick "Go home"
+expect | You go out into the fog. The Hook's door sighs shut behind you.
+expect ended

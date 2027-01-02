@@ -1,0 +1,24 @@
+start hook
+expect | The Hook is warm and low, and smells of wet wool and eel.
+expect brine: (dry) | You again. Sit where the floor is quiet.
+expect options: "Sit by the window", "Sit by the fire"
+pick "Sit by the window"
+expect | The sea presses its face to the glass. You let it.
+expect | Your purse holds 4 coins.
+expect | Brine looks at it.
+expect options: "Buy a round for the room", "Sing back to the floor", "Go home"
+pick "Buy a round for the room"
+expect | Twelve mugs rise. Somewhere below, something hums the toast.
+expect | Your purse holds 1 coin.
+expect | Brine looks at it again.
+expect options: ~"Buy a round for the room", "Sing back to the floor", "Go home"
+pick "Buy a round for the room"
+expect brine: (gentle) | Keep your coin, love. The room's had plenty.
+pick "Sing back to the floor"
+expect | You sing. The hum under the Hook answers, low and pleased.
+expect options: ~"Buy a round for the room", "Go home"
+pick "Go home"
+expect brine: (warm) | Mind the fog. It'll mind you back.
+expect | She hangs her own lamp on your arm.
+expect | Under the quay, something hums your song, to see if it's right.
+expect ended

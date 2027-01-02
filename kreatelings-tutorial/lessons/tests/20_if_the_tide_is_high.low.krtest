@@ -1,0 +1,5 @@
+set tide = 2
+start hook
+expect | Widow Brine wipes the window with her sleeve and looks out.
+expect brine: | Mud all the way to the bell. The sea's gone visiting.
+expect ended

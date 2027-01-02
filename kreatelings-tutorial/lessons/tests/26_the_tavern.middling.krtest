@@ -1,0 +1,7 @@
+start hook
+expect | The Hook is warm and low, and smells of wet wool and eel.
+pick "Sit by the window"
+expect | The sea presses its face to the glass. You let it.
+pick "Go home"
+expect brine: | Straight home. Don't look at the water.
+expect ended

@@ -1,0 +1,15 @@
+start hook
+expect pell: (hoarse) | Eel pies! 3 eels in a crust, warm as a bed!
+pick "Buy a pie"
+expect | You eat it. It is better than it sounds.
+expect pell: (hoarse) | Eel pies! 2 eels in a crust, warm as a bed!
+pick "Buy a pie"
+expect | You eat it. It is better than it sounds.
+expect pell: (hoarse) | Eel pies! 1 eel in a crust, warm as a bed!
+pick "Buy a pie"
+expect | You eat it. It is better than it sounds.
+expect pell: (hoarse) | Eel pies! 0 eels in a crust, warm as a bed!
+expect options: "Let Pell rest his voice"
+pick "Let Pell rest his voice"
+expect | He sits by the fire and counts what's left, twice.
+expect ended

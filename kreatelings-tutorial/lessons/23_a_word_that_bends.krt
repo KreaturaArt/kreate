@@ -1,0 +1,29 @@
+// 23 · A word that bends
+//
+// An `if` row picks between whole lines. To change only a few words,
+// put the `if` inside the line, in curly braces, with the two choices
+// separated by `/`:
+//
+//     | Your purse is {if coins >= 5: heavy / light}.
+//
+// The words before `/` show when what follows `if` holds, the words after
+// it when it doesn't. Without `/` and the second choice, nothing shows
+// then.
+//
+// Brine fills every mug to the brim, even for a reader with two coins.
+// She knows a light purse when she hears one. Make the line bend: in the
+// place of `to the brim`, write `{if coins >= 5: to the brim / halfway}`.
+
+var coins = 7
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue mug
+        | You put your purse on the bar. It clinks, a little.
+        | Brine fills your mug to the brim.
+        brine: (dry) | Drink it before it notices you.
+    end cue
+end area

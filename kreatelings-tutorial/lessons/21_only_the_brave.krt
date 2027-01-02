@@ -1,0 +1,44 @@
+// 21 · Only the brave
+//
+// An option can wait for the story to be ready for it. A `needs` line
+// right under the option's title hides it until what follows holds:
+//
+//     do ? Pay off the tab
+//         needs coins >= 10
+//
+// Under the Hook there is a cellar, and the hum is loudest down there.
+// Brine only lets you go down if you hummed back at the floor; whoever
+// hid their feet should not even see the way down.
+//
+// Under "Go down to the cellar", write `needs courage >= 1`.
+
+var courage = 0
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue floor
+        | The floorboards hum. Your mug walks a little way across the table.
+        ask
+            do ? Hum back at the floor
+                courage + 1
+                | The floor goes quiet, as if it were listening.
+            do ? Lift your feet onto the bench
+                | You sit like that for a while. Nobody laughs.
+        end ask
+    end cue
+
+    cue cellar
+        brine: (low) | It's only the sea. It gets lonely down there.
+
+        do ? Go down to the cellar
+            | The steps are wet and warm. Something below hums your name.
+            finish
+
+        do ? Finish your mug
+            | It has gone cold, the way things do at the Hook.
+            finish
+    end cue
+end area

@@ -1,0 +1,40 @@
+// 24 · The village remembers
+//
+// Every cue and option remembers itself. Give an option a name, between
+// `do` and `?`, and that name is `true` once the reader has picked it:
+//
+//     do shared_mug ? Pass a mug to Pell
+//     ...
+//     if shared_mug: | Pell remembers.
+//
+// A cue counts how often it has played: `@times(round)`, the time that is
+// playing now included. Both work wherever a value does: in `if`, `needs`
+// and `wants`, and in curly braces.
+//
+// Saltmarrow remembers who was kind, and so should the story. The `if`
+// below asks about `shared_mug`, but the option it means has no name. Name
+// it: write `shared_mug` between its `do` and its `?`.
+
+character brine
+    | Widow Brine
+end character
+
+character pell
+    | Pell
+end character
+
+area hook
+    cue round again
+        | Brine sets down another mug. That makes {@times(round)} tonight.
+        if shared_mug: pell: (hoarse) | Pies for you, free, forever! Well. Tonight.
+
+        do again ? Another, please
+            | It tastes of salt, and of somebody's summer.
+
+        do shared_mug ? Pass a mug to Pell, who has none
+            | Pell drinks it slowly, as if it might be the last one ever made.
+
+        do ? Go home
+            finish
+    end cue
+end area

@@ -1,0 +1,11 @@
+start hook
+expect brine: (dry) | Sit. Everyone sits, in the end.
+expect options: "Pay for a pie", "Stay for the song"
+pick "Pay for a pie"
+expect brine: | Two coins. It's eel. It's always eel.
+expect var coins == 5
+expect options: "Stay for the song"
+pick "Stay for the song"
+expect | Someone by the fire hums, and the floorboards hum back.
+expect var courage == 1
+expect ended

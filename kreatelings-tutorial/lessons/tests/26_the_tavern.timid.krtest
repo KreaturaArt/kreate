@@ -1,0 +1,10 @@
+start hook
+expect | The Hook is warm and low, and smells of wet wool and eel.
+pick "Sit by the fire"
+expect | The fire pops. The floor under it hums anyway.
+expect | Your purse holds 4 coins.
+expect | Brine looks at it.
+expect options: "Buy a round for the room", "Go home"
+pick "Go home"
+expect brine: (low) | I'll walk you to the corner, love.
+expect ended

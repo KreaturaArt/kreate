@@ -1,0 +1,58 @@
+// 26 · Quiz: the tavern
+//
+// A whole night at the Gentle Hook, and everything this part taught: what
+// the story remembers, lines that depend on it, and options that wait.
+// How brave the reader was, and what is left in their purse, change what
+// Brine says at the door.
+//
+// Three things are wrong. Mend them one by one; each time, kreate says
+// where the next one is:
+//
+// - the story counts courage, but never said so;
+// - a purse with one coin in it still talks of "coins";
+// - the bravest reader hears Brine's words for the middling brave.
+
+var coins = 4
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue door
+        | The Hook is warm and low, and smells of wet wool and eel.
+        brine: (dry) | You again. Sit where the floor is quiet.
+        ask
+            do ? Sit by the window
+                courage + 1
+                | The sea presses its face to the glass. You let it.
+            do ? Sit by the fire
+                | The fire pops. The floor under it hums anyway.
+        end ask
+    end cue
+
+    cue bar again
+        | Your purse holds {coins} coins.
+        | Brine looks at it {if @times(bar) > 1: again}.
+
+        do again ? Buy a round for the room
+            wants coins >= 3
+            else: brine: (gentle) | Keep your coin, love. The room's had plenty.
+            coins - 3
+            courage + 1
+            | Twelve mugs rise. Somewhere below, something hums the toast.
+
+        do sang ? Sing back to the floor
+            needs courage >= 1
+            courage + 1
+            | You sing. The hum under the Hook answers, low and pleased.
+
+        do ? Go home
+            if courage >= 1: brine: | Straight home. Don't look at the water.
+            else if courage >= 3: brine: (warm) | Mind the fog. It'll mind you back.
+                also: | She hangs her own lamp on your arm.
+            else: brine: (low) | I'll walk you to the corner, love.
+            if sang: | Under the quay, something hums your song, to see if it's right.
+            finish
+    end cue
+end area

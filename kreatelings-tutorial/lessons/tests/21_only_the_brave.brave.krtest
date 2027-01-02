@@ -1,0 +1,9 @@
+start hook
+expect | The floorboards hum. Your mug walks a little way across the table.
+pick "Hum back at the floor"
+expect | The floor goes quiet, as if it were listening.
+expect brine: (low) | It's only the sea. It gets lonely down there.
+expect options: "Go down to the cellar", "Finish your mug"
+pick "Go down to the cellar"
+expect | The steps are wet and warm. Something below hums your name.
+expect ended

@@ -1,0 +1,5 @@
+set tide = 6
+start hook
+expect | Widow Brine wipes the window with her sleeve and looks out.
+expect brine: | High enough for the boats. Good.
+expect ended

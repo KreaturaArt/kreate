@@ -1,0 +1,10 @@
+start hook
+expect brine: (dry) | What'll it be?
+expect options: "A pie", "A mug of something hot"
+pick "A pie"
+expect brine: | Eel. Mind the bones. Some of them are the eel's.
+expect options: "A mug of something hot"
+pick "A mug of something hot"
+expect brine: | It was tea, once.
+expect | On the slate behind the bar, beside your name: 4 coins.
+expect ended

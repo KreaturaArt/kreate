@@ -92,4 +92,53 @@
         .title = "Quiz: the nets",
         .hint = "The hum wants 'again', Isolde 'say', the knot 'once', and going home 'finish'.",
     },
+    .{
+        .path = "lessons/18_a_tab_at_the_hook.krt",
+        .title = "A tab at the Hook",
+        .hint = "A 'var' line stands at the top of the file, outside the area: 'var courage = 0'.",
+        .introduces = ["var"],
+    },
+    .{
+        .path = "lessons/19_counting_coins.krt",
+        .title = "Counting coins",
+        .hint = "The slate's line should read '... beside your name: {coins} coins.'",
+    },
+    .{
+        .path = "lessons/20_if_the_tide_is_high.krt",
+        .title = "If the tide is high",
+        .hint = "First 'if tide >= 8:' with the door and its 'also:', then 'else if tide >= 5:'.",
+        .introduces = ["if", "else", "also"],
+    },
+    .{
+        .path = "lessons/21_only_the_brave.krt",
+        .title = "Only the brave",
+        .hint = "Put 'needs courage >= 1' right under the cellar's title, one step further in.",
+        .introduces = ["needs"],
+    },
+    .{
+        .path = "lessons/22_not_yet.krt",
+        .title = "Not yet",
+        .hint = "Change one word only: 'wants coins >= 10', and keep the 'else:' line below it.",
+        .introduces = ["wants"],
+    },
+    .{
+        .path = "lessons/23_a_word_that_bends.krt",
+        .title = "A word that bends",
+        .hint = "The line reads '| Brine fills your mug {if coins >= 5: to the brim / halfway}.'",
+    },
+    .{
+        .path = "lessons/24_the_village_remembers.krt",
+        .title = "The village remembers",
+        .hint = "The option's line becomes 'do shared_mug ? Pass a mug to Pell, who has none'.",
+    },
+    .{
+        .path = "lessons/25_one_eel_two_eels.krt",
+        .title = "One eel, two eels",
+        .hint = "Keep '{eels}' before it: '{eels} {@plural(eels): eel / eels} in a crust'.",
+    },
+    .{
+        .path = "lessons/26_the_tavern.krt",
+        .title = "Quiz: the tavern",
+        .hint = "Lessons 18, 25 and 20 mend them: a 'var', an '@plural', the order of an 'if'.",
+    },
 ],

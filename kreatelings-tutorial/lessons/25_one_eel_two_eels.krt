@@ -1,0 +1,36 @@
+// 25 · One eel, two eels
+//
+// `{eels}` prints a number, but the word after it has to agree: one eel,
+// two eels. `@plural` picks the word for the number in its parentheses,
+// the one form before `/`, the many after it:
+//
+//     | {coins} {@plural(coins): coin / coins} left.
+//
+// Write the line as it reads in one and in many. Another language may
+// have more forms than two; its translator gives them, not you.
+//
+// Pell has come in out of the fog with his tray of eel pies, and he
+// sells them to you one by one. When one is left, the line still says
+// "eels". In Pell's line, in the place of the word `eels`, write
+// `{@plural(eels): eel / eels}`.
+
+var eels = 3
+
+character pell
+    | Pell
+end character
+
+area hook
+    cue tray again
+        pell: (hoarse) | Eel pies! {eels} eels in a crust, warm as a bed!
+
+        do again ? Buy a pie
+            needs eels >= 1
+            eels - 1
+            | You eat it. It is better than it sounds.
+
+        do ? Let Pell rest his voice
+            | He sits by the fire and counts what's left, twice.
+            finish
+    end cue
+end area

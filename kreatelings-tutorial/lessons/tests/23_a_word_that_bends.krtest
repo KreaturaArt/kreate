@@ -1,0 +1,5 @@
+start hook
+expect | You put your purse on the bar. It clinks, a little.
+expect | Brine fills your mug to the brim.
+expect brine: (dry) | Drink it before it notices you.
+expect ended

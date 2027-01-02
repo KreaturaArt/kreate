@@ -1,0 +1,36 @@
+// 19 · Counting coins
+//
+// What the story remembers, it can also say. Write a name in curly braces
+// inside a line, and the reader sees its value there:
+//
+//     | You count your purse: {coins} coins.
+//
+// Widow Brine chalks every tab on the slate behind the bar, in a hand
+// that leans toward the sea. Tonight the slate is wrong: it says 7 coins
+// whatever you spend, as if nobody ever paid.
+//
+// In the line on the slate, put `{coins}` in the place of the 7.
+
+var coins = 7
+
+character brine
+    | Widow Brine
+end character
+
+area hook
+    cue counter
+        brine: (dry) | What'll it be?
+
+        do ? A pie
+            coins - 2
+            brine: | Eel. Mind the bones. Some of them are the eel's.
+
+        do ? A mug of something hot
+            coins - 1
+            brine: | It was tea, once.
+    end cue
+
+    cue slate
+        | On the slate behind the bar, beside your name: {coins} coins.
+    end cue
+end area

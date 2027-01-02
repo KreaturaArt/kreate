@@ -1,0 +1,14 @@
+start hook
+expect | Brine sets down another mug. That makes 1 tonight.
+expect options: "Another, please", "Pass a mug to Pell, who has none", "Go home"
+pick "Another, please"
+expect | It tastes of salt, and of somebody's summer.
+expect | Brine sets down another mug. That makes 2 tonight.
+expect options: "Another, please", "Pass a mug to Pell, who has none", "Go home"
+pick "Pass a mug to Pell, who has none"
+expect | Pell drinks it slowly, as if it might be the last one ever made.
+expect | Brine sets down another mug. That makes 3 tonight.
+expect pell: (hoarse) | Pies for you, free, forever! Well. Tonight.
+expect options: "Another, please", "Go home"
+pick "Go home"
+expect ended

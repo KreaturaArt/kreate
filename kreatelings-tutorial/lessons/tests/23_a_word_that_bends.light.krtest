@@ -1,0 +1,6 @@
+set coins = 2
+start hook
+expect | You put your purse on the bar. It clinks, a little.
+expect | Brine fills your mug halfway.
+expect brine: (dry) | Drink it before it notices you.
+expect ended
