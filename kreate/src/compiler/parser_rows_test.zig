@@ -333,7 +333,10 @@ const error_cases = [_]ErrorCase{
     .{ .source = "cue a\n| x\n", .tag = .missing_end_cue, .at = "cue" },
     .{ .source = "cue a\n| x\ncue b\nend cue", .tag = .missing_end_cue, .at = "cue a" },
     .{ .source = "cue a\ndo ? x\nask\ndo ? y\nend cue", .tag = .missing_end_ask, .at = "ask" },
-    .{ .source = "cue a\nx y\nend cue", .tag = .expected_path_row, .at = "y" },
+    .{ .source = "cue a\nx y\nend cue", .tag = .expected_text_line, .at = "y" },
+    .{ .source = "cue a\nThe lamp is lit.\nend cue", .tag = .expected_text_line, .at = "lamp" },
+    .{ .source = "cue a\nx on y\nend cue", .tag = .expected_text_line, .at = "on" },
+    .{ .source = "cue a\nx 3\nend cue", .tag = .expected_path_row, .at = "3" },
     .{ .source = "cue a\nx.y [1]\nend cue", .tag = .expected_path_row, .at = "[" },
     .{ .source = "cue a\n@wait\nend cue", .tag = .expected_builtin_row, .at = "end" },
     .{ .source = "cue a\nif b: if c: | x\nend cue", .tag = .expected_branch_row, .at = "if c" },
@@ -441,7 +444,7 @@ test "recovery: each bad row is one error, and the rows after it parse" {
     _ = try parser.parse_file();
     const tree = parser.tree();
     const expected = [_]ast.Error.Tag{
-        .expected_path_row,
+        .expected_text_line,
         .expected_body_line,
         .tone_is_keyword,
         .expected_name,

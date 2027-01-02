@@ -422,6 +422,8 @@ pub const Error = struct {
         missing_end_ask,
         /// A path at the start of a row followed by none of `= + - ( :`.
         expected_path_row,
+        /// A path at the start of a row followed by another word: text without its `|`.
+        expected_text_line,
         /// A built-in at the start of a row followed by neither `(` nor `:`.
         expected_builtin_row,
         /// What follows a branch's `:` isn't one text line, tag, effect, use or move.
@@ -545,6 +547,8 @@ pub const Error = struct {
                 .missing_end_cue => "no 'end cue' closes this cue",
                 .missing_end_ask => "no 'end ask' closes this ask",
                 .expected_path_row => "after a path, a row takes '=', '+', '-', '( )' or ':'",
+                .expected_text_line => "a text line starts with '|', a spoken one with " ++
+                    "a name and ':'",
                 .expected_builtin_row => "a built-in row takes '( )' (a use) or ':' (a variation)",
                 .expected_branch_row => "a branch holds one text line, tag, effect, use or move",
                 .expected_if_or_colon => "expected 'if' or ':' after 'else'",

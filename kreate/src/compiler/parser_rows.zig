@@ -145,7 +145,11 @@ fn parse_path_row(parser: *Parser) ParseError!NodeIndex {
             return parser.add_node(.call, token, .{ .lhs = path, .rhs = arguments });
         },
         .colon => return parse_spoken(parser, path),
-        else => return parser.fail(.expected_path_row, token),
+        // A word after the first reads as a sentence that lost its `|`.
+        else => |next| return parser.fail(if (next == .identifier or next.keyword() != null)
+            .expected_text_line
+        else
+            .expected_path_row, token),
     };
     _ = parser.consume();
     // In `x + v` and `x - v`, `v` is one term (§5.3.2).
