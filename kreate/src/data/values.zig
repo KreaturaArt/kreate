@@ -38,6 +38,20 @@ pub fn same_string(left: []const u8, right: []const u8) bool {
     } else unreachable;
 }
 
+/// The same for two strings that say the same.
+pub fn hash_string(span: []const u8) u64 {
+    assert(span.len >= 2 and span[0] == '"' and span[span.len - 1] == '"');
+    if (std.mem.findScalar(u8, span, '\\') == null) {
+        return std.hash.Wyhash.hash(0, span[1 .. span.len - 1]);
+    }
+    var hash: std.hash.Wyhash = .init(0);
+    var bytes: StringBytes = .{ .span = span };
+    for (0..span.len) |_| {
+        const byte = bytes.next() orelse return hash.final();
+        hash.update(&.{byte});
+    } else unreachable;
+}
+
 /// The bytes that a string in quotes says, one by one.
 const StringBytes = struct {
     span: []const u8,
@@ -258,7 +272,14 @@ test "strings that say the same, however they are written" {
     for (same) |strings| {
         try std.testing.expect(same_string(strings[0], strings[1]));
         try std.testing.expect(same_string(strings[1], strings[0]));
+        try std.testing.expectEqual(hash_string(strings[0]), hash_string(strings[1]));
     }
+    // Longer than what a hash takes at once.
+    const letters: [100]u8 = @splat('x');
+    try std.testing.expectEqual(
+        hash_string("\"" ++ letters ++ "a\""),
+        hash_string("\"" ++ letters ++ "\\x61\""),
+    );
     const different = [_][2][]const u8{
         .{ "\"\"", "\"\\x61\"" },
         .{ "\"ab\"", "\"\\x61\"" },

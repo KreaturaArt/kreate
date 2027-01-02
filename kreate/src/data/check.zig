@@ -178,6 +178,51 @@ fn path_kind(marker: Marker) ?@FieldType(StoryName, "kind") {
     };
 }
 
+/// Twice the entries at least, so that a free slot is never far.
+const slots_max = std.math.ceilPowerOfTwoAssert(u32, 2 * limits.data_entries_per_container_max);
+
+/// The first field of a struct, or entry of a map, whose name an earlier one has. Keys compare
+/// by what they say: `"a"` and `"\x61"` are one key.
+fn written_twice(document: *const Document, found: Node) ?u32 {
+    assert(found.tag == .@"struct" or found.tag == .map);
+    if (found.child_count < 2) return null;
+    assert(found.child_count <= limits.data_entries_per_container_max);
+    // A hash table of the nodes so far, with the free slot after a taken one.
+    var slots_buffer: [slots_max]u32 = undefined;
+    const slots = slots_buffer[0..std.math.ceilPowerOfTwoAssert(u32, 2 * found.child_count)];
+    @memset(slots, no_node);
+    const mask: u32 = @intCast(slots.len - 1);
+    var child = found.first_child;
+    while (child != no_node) : (child = document.nodes[child].next_sibling) {
+        var slot = @as(u32, @truncate(name_hash(document, child))) & mask;
+        for (0..slots.len) |_| {
+            if (slots[slot] == no_node) break;
+            if (is_same_name(document, slots[slot], child)) return child;
+            slot = (slot + 1) & mask;
+        } else unreachable;
+        slots[slot] = child;
+    }
+    return null;
+}
+
+fn name_hash(document: *const Document, index: u32) u64 {
+    return switch (document.node(index).tag) {
+        .field => std.hash.Wyhash.hash(0, document.name(index)),
+        .entry => values.hash_string(document.text(index)),
+        else => unreachable,
+    };
+}
+
+fn is_same_name(document: *const Document, earlier: u32, later: u32) bool {
+    assert(earlier < later);
+    assert(document.node(earlier).tag == document.node(later).tag);
+    return switch (document.node(later).tag) {
+        .field => std.mem.eql(u8, document.name(earlier), document.name(later)),
+        .entry => values.same_string(document.text(earlier), document.text(later)),
+        else => unreachable,
+    };
+}
+
 /// Two frames per level of nesting: a node's next sibling and its first child.
 const stack_capacity = 2 * limits.data_nesting_max + 2;
 
@@ -374,40 +419,17 @@ const Checker = struct {
     fn check_fields_unique(checker: *Checker, found: Node) error{DocumentInvalid}!void {
         assert(found.tag == .@"struct");
         const document = checker.document;
-        const nodes = document.nodes;
-        var child = found.first_child;
-        while (child != no_node) : (child = nodes[child].next_sibling) {
-            var later = nodes[child].next_sibling;
-            while (later != no_node) : (later = nodes[later].next_sibling) {
-                if (std.mem.eql(u8, document.name(child), document.name(later))) {
-                    return checker.fail(
-                        document.node(later),
-                        "field '{s}' written twice",
-                        .{document.name(later)},
-                    );
-                }
-            }
-        }
+        const later = written_twice(document, found) orelse return;
+        const name = document.name(later);
+        return checker.fail(document.node(later), "field '{s}' written twice", .{name});
     }
 
-    /// Keys compare by what they say: `"a"` and `"\x61"` are one key.
     fn check_keys_unique(checker: *Checker, found: Node) error{DocumentInvalid}!void {
         assert(found.tag == .map);
         const document = checker.document;
-        const nodes = document.nodes;
-        var child = found.first_child;
-        while (child != no_node) : (child = nodes[child].next_sibling) {
-            var later = nodes[child].next_sibling;
-            while (later != no_node) : (later = nodes[later].next_sibling) {
-                if (values.same_string(document.text(child), document.text(later))) {
-                    return checker.fail(
-                        document.node(later),
-                        "key {s} written twice",
-                        .{document.text(later)},
-                    );
-                }
-            }
-        }
+        const later = written_twice(document, found) orelse return;
+        const key = document.text(later);
+        return checker.fail(document.node(later), "key {s} written twice", .{key});
     }
 
     fn check_field(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
