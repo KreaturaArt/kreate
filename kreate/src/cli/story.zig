@@ -18,7 +18,28 @@ pub fn read_and_link(context: *const Context, path: []const u8) ?kreate.Linking 
         report_walk(context, path, failure);
         return null;
     };
+    if (context.open_files.len > 0) {
+        read_open_texts(context, path, files) catch {
+            context.err.print("kreate: no memory to read '{s}'\n", .{path}) catch {};
+            return null;
+        };
+    }
     return link_files(context, path, files);
+}
+
+/// Puts the texts that are open in place of those that `files` of the story at `path` were
+/// read with from the disk.
+fn read_open_texts(context: *const Context, path: []const u8, files: []const File) !void {
+    assert(context.open_files.len > 0);
+    const name = std.fs.path.basename(path);
+    const is_script = compiler.story_files.kind_of(name) == .script;
+    const folder = if (is_script) std.fs.path.dirname(path) orelse "." else path;
+    // The walk's entries are its own, in the arena.
+    const entries: []File = @constCast(files);
+    for (entries) |*entry| {
+        const joined = try std.fs.path.join(context.arena, &.{ folder, entry.path });
+        if (context.open_text(joined)) |bytes| entry.bytes = bytes;
+    }
 }
 
 /// The story of `files`, read from `path`, linked in `context.arena`; null, its diagnostics

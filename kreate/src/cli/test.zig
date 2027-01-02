@@ -138,7 +138,7 @@ fn make_bench(
 /// Runs the test at `path`; whether it passed.
 fn run_file(running: *Running, path: []const u8) bool {
     const context = running.context;
-    const source = context.cwd.readFileAlloc(
+    const source = context.open_text(path) orelse context.cwd.readFileAlloc(
         context.io,
         path,
         context.arena,

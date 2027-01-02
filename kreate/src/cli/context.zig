@@ -1,6 +1,7 @@
 //! What a command runs with: the file system, its output streams and its arena.
 
 const std = @import("std");
+const assert = std.debug.assert;
 
 pub const Context = struct {
     io: std.Io,
@@ -20,4 +21,18 @@ pub const Context = struct {
     in_is_terminal: bool = false,
     /// The environment of the programs a command runs; null is kreate's own.
     environ_map: ?*const std.process.Environ.Map = null,
+    /// Texts that an editor has open, which a story and its tests are read with in place of
+    /// the disk's: by their paths as the story's are joined to the command's (story.zig).
+    open_files: []const OpenFile = &.{},
+
+    /// The open text of the file at `path`, if it has one.
+    pub fn open_text(context: *const Context, path: []const u8) ?[]const u8 {
+        assert(path.len > 0);
+        for (context.open_files) |file| {
+            if (std.mem.eql(u8, file.path, path)) return file.bytes;
+        }
+        return null;
+    }
 };
+
+pub const OpenFile = struct { path: []const u8, bytes: []const u8 };

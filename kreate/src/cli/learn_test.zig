@@ -240,3 +240,29 @@ test "a manifest that names a missing lesson is an error at its place" {
     const usage = "usage: kreate learn [DIR] [--list], or kreate learn --init [DIR]\n";
     try folder.expect_run(&.{ "learn", "a", "b" }, .usage, "", usage);
 }
+
+test "a lesson is checked with the texts an editor has open, in place of the disk's" {
+    var desk: Desk = undefined;
+    try desk.init();
+    defer desk.deinit();
+    const tutorial = &desk.tutorial;
+    var report: std.Io.Writer.Allocating = .init(testing.allocator);
+    defer report.deinit();
+    try testing.expect(!tutorial.check(&desk.context, 0, &report.writer));
+    var editing = desk.context;
+    const mended: cli.OpenFile = .{ .path = "lessons/01_first_light.krt", .bytes = first_mended };
+    editing.open_files = &.{mended};
+    report.clearRetainingCapacity();
+    try testing.expect(tutorial.check(&editing, 0, &report.writer));
+    try testing.expectEqualStrings("kreate: 1 test passed\n", report.written());
+    // A test that is open is read as it is too.
+    const other: cli.OpenFile = .{
+        .path = "lessons/tests/01_first_light.krtest",
+        .bytes = "start quay\nexpect | The lamp is out.\n",
+    };
+    editing.open_files = &.{ mended, other };
+    report.clearRetainingCapacity();
+    try testing.expect(!tutorial.check(&editing, 0, &report.writer));
+    // The disk has what it had.
+    try testing.expect(!tutorial.check(&desk.context, 0, &report.writer));
+}

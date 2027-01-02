@@ -27,6 +27,7 @@ const serves_editors = @import("cli_options").serves_editors;
 const lsp_module = if (serves_editors) @import("lsp.zig") else struct {};
 
 pub const Context = @import("context.zig").Context;
+pub const OpenFile = @import("context.zig").OpenFile;
 pub const init = init_module.init;
 pub const write_schemas = init_module.write_schemas;
 pub const check = check_module.check;
