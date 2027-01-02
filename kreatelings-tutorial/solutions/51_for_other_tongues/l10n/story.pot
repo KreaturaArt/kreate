@@ -1,0 +1,56 @@
+#. The story's texts, written by `kreate lines`: never edit them.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: en\n"
+
+#. lighthouse › climb · title 1 of 3
+#. the cue plays once a visit
+#: story.krt
+msgctxt "TMTFE"
+msgid "Climb the stair"
+msgstr ""
+
+#. lighthouse › climb · text 2 of 3
+#. the cue plays once a visit
+#: story.krt
+msgctxt "TVPP1"
+msgid "You count the steps. There are eight."
+msgstr ""
+
+#. lighthouse › climb · text 3 of 3
+#. the cue plays once a visit
+#. spoken by Old Marrow (warm)
+#. note on Old Marrow: The lighthouse keeper: nine eyes, a slow and kind voice.
+#. note: The lamp is spoken of as if it could see. Keep that.
+#: story.krt
+msgctxt "3E3MZ"
+msgid "There. Now you have seen the lamp, and the lamp has seen you."
+msgstr ""
+
+#. lighthouse › visitors · text 1 of 2
+#. the cue plays once a visit
+#: story.krt
+msgctxt "MFE9W"
+msgid "A ship from across the water rides at anchor below the lighthouse."
+msgstr ""
+
+#. lighthouse › visitors · text 2 of 2
+#. the cue plays once a visit
+#. spoken by Old Marrow (kind)
+#. note on Old Marrow: The lighthouse keeper: nine eyes, a slow and kind voice.
+#. note: There are only eight steps. It is an old keeper's joke.
+#: story.krt
+msgctxt "5PT95"
+msgid "Come up, come up. Mind the ninth step."
+msgstr ""
+
+#. marrow · name 1 of 1
+#. note: The lighthouse keeper: nine eyes, a slow and kind voice.
+#: story.krt
+msgctxt "FCBWE"
+msgid "Old Marrow"
+msgstr ""

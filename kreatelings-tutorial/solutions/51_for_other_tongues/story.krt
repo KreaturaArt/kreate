@@ -1,0 +1,47 @@
+// 51 · For other tongues
+//
+// A ship from across the water has come to the Lighthouse, and its
+// sailors speak German. Translators never open a .krt file: they work in
+// a catalog for each language, as l10n/de.po here, where every text of
+// the story stands with its line ID, five letters and digits: `5PT95`.
+//
+// `kreate lines` gives the texts their IDs. It keeps them in the lock
+// file l10n/lines.ziggy, and writes every text with its ID into
+// l10n/story.pot, for the translators. A text the lock file doesn't have
+// has no ID, and prints in the story's own language in every language.
+// Run it before every commit that touches a text: `kreate init` sets up
+// git to run it for you.
+//
+// A `///` line is a note for translators and voice actors. It belongs to
+// the line just above it, and goes to them with that line:
+//
+//     marrow: (kind) | Come up, come up. Mind the ninth step.
+//     /// There are only eight steps. It is an old keeper's joke.
+//
+// The old tide-scribe gave these texts their IDs and sent them across the
+// water, and l10n/de.po is what came back. Then the old scribe walked
+// into the sea, and took the lock file along. An ID is worked out from
+// where its text stands and what it says, so the same story gets the same
+// IDs again. tests/german.krtest plays it in German. From the tutorial's
+// folder, run:
+//
+//     kreate lines lessons/51_for_other_tongues
+//
+// Then open l10n/story.pot, and find each note beside its line.
+
+character marrow
+    | Old Marrow
+    /// The lighthouse keeper: nine eyes, a slow and kind voice.
+end character
+
+area lighthouse
+    cue visitors
+        | A ship from across the water rides at anchor below the lighthouse.
+        marrow: (kind) | Come up, come up. Mind the ninth step.
+        /// There are only eight steps. It is an old keeper's joke.
+        do climb ? Climb the stair
+            | You count the steps. There are eight.
+            marrow: (warm) | There. Now you have seen the lamp, and the lamp has seen you.
+            /// The lamp is spoken of as if it could see. Keep that.
+    end cue
+end area

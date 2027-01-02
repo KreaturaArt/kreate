@@ -1,0 +1,9 @@
+// the_last_lamp.krtest: the last evening. Its beginning is written, and the rest is yours.
+
+start lighthouse
+expect | The last of the oil went into the lamp an hour ago.
+expect marrow: (tired) | Ninety years, and never once dark. Well.
+expect options: "Climb to the lamp"
+pick "Climb to the lamp"
+// From here on, your lamp_room: expect its lines, pick its options, and end with
+// `expect ended`.

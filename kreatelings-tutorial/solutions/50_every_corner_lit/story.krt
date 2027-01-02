@@ -1,0 +1,43 @@
+// 50 · Every corner lit
+//
+// A test only sees the rows it plays. A mistake in an option that no test
+// picks passes every test, and waits there for a reader to find it. So
+// ask kreate what the tests leave out:
+//
+//     kreate test lessons/50_every_corner_lit --cover
+//
+// After the results, `--cover` names each cue that no test plays and each
+// option that none picks, with its place in the script, and then fails if
+// there is one. A way out counts too: some test has to take it.
+//
+// Old Marrow wants every corner of the lamp room lit before dark. The
+// test tests/lamp_room.krtest trims the wick and goes to bed, and never
+// looks at the rest. Run the command above and read what it names. Then
+// write a second test, tests/gallery.krtest, that picks what the first
+// leaves out, and plays the cue it leads to, to its end.
+
+character marrow
+    | Old Marrow
+end character
+
+area lighthouse
+    cue lamp_room
+        marrow: (brisk) | Every corner lit before dark, or the boats can't see us.
+        do wick ? Trim the wick
+            | The flame stands up straight, the colour of honey.
+        do lens ? Polish the lens
+            | You breathe on the great lens and rub it clear.
+            | Through the clean glass, the gallery door stands open.
+            go gallery
+        do ? Go down to bed
+            marrow: (kind) | Sleep, scribe. I'll keep the rest.
+            finish
+    end cue
+end area
+
+area gallery
+    cue wind
+        | Out on the gallery the wind smells of salt and old rope.
+        | Far below, the sea hums, and the lamp hums back.
+    end cue
+end area

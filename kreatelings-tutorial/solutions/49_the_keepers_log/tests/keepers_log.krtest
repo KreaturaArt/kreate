@@ -1,0 +1,12 @@
+// keepers_log.krtest: tonight's log, as the evening should go.
+//
+// An empty page. Write the commands below, one on each line.
+
+start lighthouse
+expect | The lamp turns. Its light goes out over the water and comes back.
+expect marrow: (tired) | Write it down, scribe. Fog at nine. The hum at ten.
+expect options: "Write it in the log"
+pick "Write it in the log"
+expect | You write it in the log, in your smallest hand.
+expect marrow: (kind) | Good. Now the night is kept.
+expect ended

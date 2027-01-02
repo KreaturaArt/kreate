@@ -1,0 +1,13 @@
+// The story's line IDs (spec §10.2), written by `kreate lines`: never edit them.
+.lines = [
+    .{ .id = "TMTFE", .owner = "lighthouse.climb", .place = 1, .fingerprint = "7420c4ea", .state = .ok, .older = [], .moved_from = null },
+    .{ .id = "TVPP1", .owner = "lighthouse.climb", .place = 2, .fingerprint = "162c3920", .state = .ok, .older = [], .moved_from = null },
+    .{ .id = "3E3MZ", .owner = "lighthouse.climb", .place = 3, .fingerprint = "4e57484f", .state = .ok, .older = [], .moved_from = null },
+    .{ .id = "MFE9W", .owner = "lighthouse.visitors", .place = 1, .fingerprint = "e0da346e", .state = .ok, .older = [], .moved_from = null },
+    .{ .id = "5PT95", .owner = "lighthouse.visitors", .place = 2, .fingerprint = "66cce6c5", .state = .ok, .older = [], .moved_from = null },
+    .{ .id = "FCBWE", .owner = "marrow", .place = 1, .fingerprint = "c0749253", .state = .ok, .older = [], .moved_from = null },
+],
+.declarations = [
+    .{ .id = "FCBWE", .path = "marrow", .kind = .character, .handle = "", .state = .ok },
+],
+.sources = [],

@@ -1,0 +1,36 @@
+// 49 · The keeper's log
+//
+// Up at the Lighthouse, Old Marrow keeps a log: every night, what the
+// lamp did and what the sea did, in order, so that a wrong night shows.
+// A story keeps a log too: its tests. A test is a file in the story's
+// folder `tests/`, named like `keepers_log.krtest`. It plays the story
+// as a reader would, one command on each line, and says what comes:
+//
+//     start lighthouse                  the story begins in an area
+//     expect | The fog is in.           the next line it prints
+//     expect marrow: (tired) | Bed.     a spoken line: speaker, tone
+//     expect options: "Sleep", "Wait"   the menu it offers now
+//     pick "Sleep"                      picks an option by its title
+//     expect ended                      it is over, every line read
+//
+// Each test begins with a fresh story, every `var` at its start. `kreate
+// test` plays them all and names each expectation that didn't come.
+//
+// Tonight's log, tests/keepers_log.krtest, is still an empty page. Write
+// it: start in `lighthouse`, expect every line and the menu, pick the
+// option, expect its lines, and end with `expect ended`. The lesson also
+// wants every cue played and every option picked: lesson 50 says why.
+
+character marrow
+    | Old Marrow
+end character
+
+area lighthouse
+    cue log
+        | The lamp turns. Its light goes out over the water and comes back.
+        marrow: (tired) | Write it down, scribe. Fog at nine. The hum at ten.
+        do ? Write it in the log
+            | You write it in the log, in your smallest hand.
+            marrow: (kind) | Good. Now the night is kept.
+    end cue
+end area

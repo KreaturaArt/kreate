@@ -259,4 +259,28 @@
         .title = "Quiz: the boathouse",
         .hint = "Lessons 41, 42, 45 and 47 each show how to mend one of the four.",
     },
+    .{
+        .path = "lessons/49_the_keepers_log",
+        .title = "The keeper's log",
+        .hint = "After 'expect ' goes each line as the story prints it; after 'pick ', the title.",
+        .cover = true,
+    },
+    .{
+        .path = "lessons/50_every_corner_lit",
+        .title = "Every corner lit",
+        .hint = "The new test starts with 'start lighthouse' too, then picks \"Polish the lens\".",
+        .cover = true,
+    },
+    .{
+        .path = "lessons/51_for_other_tongues",
+        .title = "For other tongues",
+        .hint = "The files need no edit: the lock file that 'kreate lines' writes is missing.",
+        .cover = true,
+    },
+    .{
+        .path = "lessons/52_the_last_lamp",
+        .title = "The last lamp",
+        .hint = "Begin with 'area lamp_room'; one test for each answer to the One Below.",
+        .cover = true,
+    },
 ],

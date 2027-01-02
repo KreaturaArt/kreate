@@ -1,0 +1,11 @@
+// lamp_room.krtest: the wick, and then to bed.
+
+start lighthouse
+expect marrow: (brisk) | Every corner lit before dark, or the boats can't see us.
+expect options: "Trim the wick", "Polish the lens", "Go down to bed"
+pick "Trim the wick"
+expect | The flame stands up straight, the colour of honey.
+expect options: "Polish the lens", "Go down to bed"
+pick "Go down to bed"
+expect marrow: (kind) | Sleep, scribe. I'll keep the rest.
+expect ended

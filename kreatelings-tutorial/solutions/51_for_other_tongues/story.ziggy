@@ -1,0 +1,2 @@
+// story.ziggy: the story's manifest. Its first language is the one it is written in.
+.languages = ["en", "de"],

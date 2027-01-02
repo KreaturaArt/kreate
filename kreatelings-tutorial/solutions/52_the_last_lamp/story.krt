@@ -1,0 +1,69 @@
+// 52 · The last lamp
+//
+// The last evening of the book is yours to write.
+//
+// The oil ran out at dusk. Old Marrow put the last of it into the lamp,
+// and tonight, for the first time in ninety years, the lighthouse goes
+// dark. Something under the bay has waited a long time for that.
+//
+// What happens, in this order. The words are yours:
+//
+//   1. In the lamp room the flame gutters, and goes out.
+//   2. The hum rises out of the water, up the stair, into the glass.
+//   3. The One Below speaks, for the first time in the book. It isn't
+//      angry, and it isn't hungry. It only wanted someone to talk to.
+//   4. It waits for an answer: give the reader at least two to choose.
+//   5. It ends gently. Morning may come, or the evening may just end.
+//
+// The script below begins the evening and goes to `lamp_room`, which
+// nobody has written yet. Write it, here below or in a file of its own
+// beside this one, with all that you have learnt.
+//
+// Then go on with tests/the_last_lamp.krtest: it climbs the stair and
+// stops where your part begins. Expect your lines, pick your options,
+// and write more tests, until `kreate test --cover` finds nothing left
+// out. There is no one right answer: solutions/ holds one way to write it.
+
+character marrow
+    | Old Marrow
+end character
+
+character below
+    | The One Below
+end character
+
+area lighthouse
+    cue dusk
+        | The last of the oil went into the lamp an hour ago.
+        marrow: (tired) | Ninety years, and never once dark. Well.
+        do ? Climb to the lamp
+            go lamp_room
+    end cue
+end area
+
+area lamp_room
+    cue dark
+        | The flame leans, and shrinks to a blue bead, and goes out.
+        | It is very dark. Old Marrow's nine eyes shine in it, one by one.
+        | Then the hum comes up out of the water, up the stair, into the glass.
+        below: (vast) | Hello.{@pause(1)} Hello, lighthouse.
+        /// Its first words in the book. Very slow, and very quiet.
+        below: (shy) | I have listened to you all for a long time. I didn't know how to begin.
+        say ? 'Hello. We are here.'
+            below: (glad) | Oh. Oh, that is good. That is all I wanted to hear.
+            go dawn
+        say ? 'Were you lonely, down there?'
+            below: (soft) | Very. The sea is wide, and nothing in it talks back.
+            marrow: (kind) | We'll talk back. Someone will, every evening.
+            go dawn
+    end cue
+end area
+
+area dawn
+    cue grey_light
+        | In the morning the boats come home by the grey light, and find the quay without a lamp.
+        marrow: (kind) | I'll need more wool. It has a very long neck, I expect.
+        | Every evening after that, someone sits on the gallery and talks to the sea.
+        | And the sea hums back.
+    end cue
+end area

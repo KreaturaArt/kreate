@@ -1,0 +1,11 @@
+// german.krtest: the visitors' evening, in the sailors' tongue (l10n/de.po).
+
+language de
+start lighthouse
+expect | Ein Schiff von jenseits des Wassers liegt unter dem Leuchtturm vor Anker.
+expect marrow: (kind) | Komm herauf, komm herauf. Pass auf die neunte Stufe auf.
+expect options: "Die Treppe hinaufsteigen"
+pick "Die Treppe hinaufsteigen"
+expect | Du zählst die Stufen. Es sind acht.
+expect marrow: (warm) | So. Jetzt hast du die Lampe gesehen, und die Lampe hat dich gesehen.
+expect ended

@@ -1,0 +1,23 @@
+// the_last_lamp.krtest: the last evening. Its beginning is written, and the rest is yours.
+
+start lighthouse
+expect | The last of the oil went into the lamp an hour ago.
+expect marrow: (tired) | Ninety years, and never once dark. Well.
+expect options: "Climb to the lamp"
+pick "Climb to the lamp"
+// From here on, your lamp_room: expect its lines, pick its options, and end with
+// `expect ended`.
+expect | The flame leans, and shrinks to a blue bead, and goes out.
+expect | It is very dark. Old Marrow's nine eyes shine in it, one by one.
+expect | Then the hum comes up out of the water, up the stair, into the glass.
+expect below: (vast) | Hello. Hello, lighthouse.
+expect below: (shy) | I have listened to you all for a long time. I didn't know how to begin.
+expect options: "'Hello. We are here.'", "'Were you lonely, down there?'"
+pick "'Hello. We are here.'"
+expect | 'Hello. We are here.'
+expect below: (glad) | Oh. Oh, that is good. That is all I wanted to hear.
+expect | In the morning the boats come home by the grey light, and find the quay without a lamp.
+expect marrow: (kind) | I'll need more wool. It has a very long neck, I expect.
+expect | Every evening after that, someone sits on the gallery and talks to the sea.
+expect | And the sea hums back.
+expect ended

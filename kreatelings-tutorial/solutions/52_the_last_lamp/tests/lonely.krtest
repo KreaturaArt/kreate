@@ -1,0 +1,14 @@
+// lonely.krtest: the other answer. Each test starts fresh, so it climbs the stair again.
+
+start lighthouse
+pick "Climb to the lamp"
+expect | The flame leans, and shrinks to a blue bead, and goes out.
+pick "'Were you lonely, down there?'"
+expect | 'Were you lonely, down there?'
+expect below: (soft) | Very. The sea is wide, and nothing in it talks back.
+expect marrow: (kind) | We'll talk back. Someone will, every evening.
+expect | In the morning the boats come home by the grey light, and find the quay without a lamp.
+expect marrow: (kind) | I'll need more wool. It has a very long neck, I expect.
+expect | Every evening after that, someone sits on the gallery and talks to the sea.
+expect | And the sea hums back.
+expect ended

@@ -1,0 +1,10 @@
+// gallery.krtest: the lens, and out onto the gallery.
+
+start lighthouse
+expect marrow: (brisk) | Every corner lit before dark, or the boats can't see us.
+pick "Polish the lens"
+expect | You breathe on the great lens and rub it clear.
+expect | Through the clean glass, the gallery door stands open.
+expect | Out on the gallery the wind smells of salt and old rope.
+expect | Far below, the sea hums, and the lamp hums back.
+expect ended
