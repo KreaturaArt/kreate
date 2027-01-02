@@ -1,0 +1,34 @@
+// 37 · A gift of herring
+//
+// What the player carries are items. An item's name starts with a dot,
+// `.herring`, and an `enum` line lists them. Lesson 41 tells you more
+// about enums; for now, it is the list:
+//
+//     enum Gift: .herring, .bone_needle
+//
+// When the player gives someone a thing from the bag, the game sends
+// `use`, with the item. An `on use` line in the character names the
+// item in brackets, and the area that answers it:
+//
+//     on use(.herring): isolde_herring
+//
+// Isolde feeds the gulls from her step, and sometimes something larger
+// that comes up in the dark. Let her answer the herring: give her an
+// `on use` line for `.herring` that names `isolde_herring`, and save.
+// The bone needle she doesn't answer; that one is Old Marrow's.
+
+enum Gift: .herring, .bone_needle
+
+character isolde
+    | Isolde
+    actor "Isolde"
+    on use(.herring): isolde_herring
+end character
+
+area isolde_herring
+    cue gift
+        isolde: (glad) | A herring! Still cold from the nets.
+        | She doesn't eat it. She sets it on the step, and hums.
+        | In the morning the step is empty and wet, and smells of the deep.
+    end cue
+end area

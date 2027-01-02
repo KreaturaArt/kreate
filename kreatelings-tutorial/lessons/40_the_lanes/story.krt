@@ -1,0 +1,24 @@
+// 40 · Quiz: the lanes
+//
+// The long way home, through the fog. There is nothing new here: all of
+// it you met in lessons 33 to 39. Who you meet on the way depends on what
+// the game sends, and tonight four things go wrong.
+//
+// - Old Marrow sends you up into the lanes, and the book can't find the
+//   way there.
+// - Widow Brine should be surprised the first time you knock, and after
+//   that just let you in. She lets you in every time, and is never
+//   surprised.
+// - Pell's shout should ring out at once, as you pass. It waits until
+//   you've finished talking to Brine.
+// - The Tide Clock at the top of the lanes should strike as you walk
+//   under it. The book answers it, but never says it is there. Its
+//   handle in the game is "TideClock".
+//
+// The story is in four files: this one, `quay/quay.krt`, and
+// `lanes/lanes.krt` and `lanes/brine.krt`, which share the lanes. Mend
+// all four things, and save.
+
+// What the player may carry, and what may happen in the whole village.
+enum Gift: .herring, .lamp_oil
+enum Moment: .sigh

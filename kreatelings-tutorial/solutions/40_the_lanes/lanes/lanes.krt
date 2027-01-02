@@ -1,0 +1,35 @@
+// The lanes, a level: the clock, Pell, and the sea. Brine is in brine.krt.
+
+actor clock "TideClock"
+on enter(clock): clock_strikes
+on happen(.sigh): sea_sighs
+
+character pell
+    | Pell
+    actor "Pell"
+    on near: pell_shouts
+end character
+
+area fog_walk
+    cue walk
+        | The lanes are white. Somewhere a door creaks open, and thinks better of it.
+    end cue
+end area
+
+area clock_strikes
+    cue strike
+        | The Tide Clock strikes a high tide that isn't due till morning.
+    end cue
+end area
+
+area pell_shouts bark
+    cue pies
+        pell: (shouting) | Eel pies! Pies for the fog! It's got no manners, but it's hungry!
+    end cue
+end area
+
+area sea_sighs
+    cue sigh
+        | The sea sighs, and every window in the lanes mists over at once.
+    end cue
+end area

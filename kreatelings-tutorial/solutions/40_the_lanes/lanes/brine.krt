@@ -1,0 +1,31 @@
+// Widow Brine, at the door of The Gentle Hook. Part of the lanes.
+
+character brine
+    | Widow Brine
+    actor "Brine"
+    on talk: first_knock or tavern_door
+    on use(.lamp_oil): lamp_filled
+end character
+
+area first_knock
+    cue surprise once
+        brine: (startled) | The tide-scribe, knocking? Come in before the fog does.
+    end cue
+end area
+
+area tavern_door
+    cue evening
+        brine: (dry) | Back again. Your tab's still open, love. So is the door.
+        do ? Ask for a light
+            brine: | Bring me lamp oil, and I'll fill your lamp.
+        do ? Walk on
+            finish
+    end cue
+end area
+
+area lamp_filled
+    cue fill
+        | Brine fills your lamp, and it burns steady, whatever the fog thinks.
+        brine: (kind) | Go straight home. Don't answer if the sea calls your name.
+    end cue
+end area

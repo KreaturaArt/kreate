@@ -1,0 +1,11 @@
+// The first time the player steps under the bell.
+send enter(bell)
+expect | The bell swings, though there is no wind in the chapel.
+expect cray: (gentle) | She rings for the ones still out at sea. Don't mind her.
+expect | Far under the bay, something hums back, one long low note.
+expect ended
+
+// Every time after it.
+send enter(bell)
+expect | Far under the bay, something hums back, one long low note.
+expect ended

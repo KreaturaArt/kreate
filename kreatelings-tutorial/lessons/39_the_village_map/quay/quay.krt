@@ -1,0 +1,18 @@
+// The quay, a level: its names are `quay.…` everywhere else.
+
+character marrow
+    | Old Marrow
+    actor "Marrow"
+    on talk: lamp_room
+end character
+
+area lamp_room
+    cue lamp
+        | Old Marrow lights the last lamp, and looks out at the fog with all nine eyes.
+        marrow: (tired) | The quay's no place tonight. Go home the long way, up the steps.
+        lamps_lit + 1
+        do ? Climb up into the lanes
+            // The steps are in the lanes, not on the quay.
+            go steps
+    end cue
+end area

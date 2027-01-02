@@ -1,0 +1,35 @@
+// 33 · Knock knock
+//
+// Until now every test opened the story at an area with `start`, as you
+// open a book at a page. A game doesn't. The player walks up to someone
+// and talks to them, and the game tells the story so: it sends an event.
+//
+// Two lines in a character answer it. `actor "Isolde"` links Isolde to
+// her body in the game. `on talk:` names the area whose conversation
+// plays when the player talks to her:
+//
+//     character isolde
+//         | Isolde
+//         actor "Isolde"
+//         on talk: isolde_door
+//     end character
+//
+// In a test, `send talk(isolde)` stands in for the game.
+//
+// Tonight the fog is in the lanes, and you knock at Isolde's door. She
+// has her actor, but nothing answers when she's talked to. Give her an
+// `on talk:` line below her `actor` line that names the area
+// `isolde_door`, and save.
+
+character isolde
+    | Isolde
+    actor "Isolde"
+end character
+
+area isolde_door
+    cue knock
+        | You knock. The door opens a hand's width, and the fog leans in.
+        isolde: (shy) | Oh. It's you. I thought it was the sea again.
+        | Shell glints along her arm, pale as the moon behind the fog.
+    end cue
+end area

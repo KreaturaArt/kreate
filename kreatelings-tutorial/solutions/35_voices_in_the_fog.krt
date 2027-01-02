@@ -1,0 +1,48 @@
+// 35 · Voices in the fog
+//
+// Some lines aren't conversations. Pell sells eel pies in the lanes and
+// shouts about them, whether or not anyone is there. As the player walks
+// by, a short line shows over Pell's head: a bark.
+//
+// A bark area has `bark` after its name. `on near:` in a character names
+// the area that plays when the player comes near that character:
+//
+//     on near: pell_shouts
+//     ...
+//     area pell_shouts bark
+//
+// A bark plays at once, one cue, even while a conversation waits for the
+// player to choose, and it never stops the player. It changes nothing
+// either: its cues hold lines only, with no effects, options or `go`.
+//
+// Here the player stands at the tavern door with Widow Brine when Pell
+// comes by, shouting. Pell's area has lost its `bark`, so the shout
+// waits until the talk is over. Make `pell_shouts` a bark area and save.
+
+character brine
+    | Widow Brine
+    actor "Brine"
+    on talk: tavern_door
+end character
+
+character pell
+    | Pell
+    actor "Pell"
+    on near: pell_shouts
+end character
+
+area tavern_door
+    cue evening
+        brine: (dry) | You're out late, tide-scribe. The fog won't mind you.
+        do ? Ask about the fog
+            brine: | It's the sea breathing out. Leave a light in your window.
+        do ? Go home
+            finish
+    end cue
+end area
+
+area pell_shouts bark
+    cue pies
+        pell: (shouting) | Eel pies! Hot eel pies! Nobody? Right, then.
+    end cue
+end area

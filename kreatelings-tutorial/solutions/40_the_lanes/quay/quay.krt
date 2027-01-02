@@ -1,0 +1,16 @@
+// The quay, a level.
+
+character marrow
+    | Old Marrow
+    actor "Marrow"
+    on talk: last_lamp
+end character
+
+area last_lamp
+    cue lamp
+        | The last lamp on the quay burns small and yellow in the fog.
+        marrow: (tired) | Home, tide-scribe. The sea's restless, and so am I.
+        do ? Walk home through the lanes
+            go lanes.fog_walk
+    end cue
+end area

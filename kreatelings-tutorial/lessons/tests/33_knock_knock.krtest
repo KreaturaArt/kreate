@@ -1,0 +1,5 @@
+send talk(isolde)
+expect | You knock. The door opens a hand's width, and the fog leans in.
+expect isolde: (shy) | Oh. It's you. I thought it was the sea again.
+expect | Shell glints along her arm, pale as the moon behind the fog.
+expect ended

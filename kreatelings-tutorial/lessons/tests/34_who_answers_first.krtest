@@ -1,0 +1,11 @@
+// The first knock: Isolde is surprised.
+send talk(isolde)
+expect | The door opens at once, as if she had been standing behind it.
+expect isolde: (startled) | You came through the fog? On your own?
+expect ended
+
+// Every knock after it: the first area has nothing left, and steps aside.
+send talk(isolde)
+expect | Isolde lets you in, and puts the kettle on.
+expect isolde: (warm) | Sit by the fire. The sea is loud tonight.
+expect ended

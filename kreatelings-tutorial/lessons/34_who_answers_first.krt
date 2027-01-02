@@ -1,0 +1,37 @@
+// 34 · Who answers first
+//
+// An `on` line may name more than one area, with `or` between them, most
+// important first:
+//
+//     on talk: first_knock or isolde_door
+//
+// When the player talks to Isolde, the story tries the areas in that
+// order, and the first one that has something to show plays. An area
+// whose cues are all `once`, and have all played, has nothing left to
+// show: it steps aside, and the next one answers.
+//
+// The first time you knock, Isolde should be surprised to find you on her
+// step; after that, she just lets you in. But the line below tries
+// `isolde_door` first, and that area always has something to show, so
+// the first knock is never heard. Put the two areas the right way round,
+// and save.
+
+character isolde
+    | Isolde
+    actor "Isolde"
+    on talk: isolde_door or first_knock
+end character
+
+area first_knock
+    cue surprise once
+        | The door opens at once, as if she had been standing behind it.
+        isolde: (startled) | You came through the fog? On your own?
+    end cue
+end area
+
+area isolde_door
+    cue kettle
+        | Isolde lets you in, and puts the kettle on.
+        isolde: (warm) | Sit by the fire. The sea is loud tonight.
+    end cue
+end area

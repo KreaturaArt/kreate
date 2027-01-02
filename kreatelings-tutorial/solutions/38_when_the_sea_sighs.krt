@@ -1,0 +1,34 @@
+// 38 · When the sea sighs
+//
+// Some things happen to nobody in particular. Once a night the sea lets
+// out a long breath, and the whole village hears it. The game sends
+// `happen`, with an item the story lists as one of its own moments:
+//
+//     enum Moment: .sigh
+//
+// So an `on happen` line belongs to no character. It stands on a line of
+// its own, outside every character and area, as a prop's `on` line does:
+//
+//     on happen(.sigh): sea_sighs
+//
+// Here the line has been written inside Isolde, as if the sigh were hers,
+// and kreate says to write it "in a folder": outside every block, where
+// the file itself holds it. Move the line out of Isolde, below her
+// `end character`, and save.
+
+enum Moment: .sigh
+
+character isolde
+    | Isolde
+    actor "Isolde"
+end character
+
+on happen(.sigh): sea_sighs
+
+area sea_sighs
+    cue sigh
+        | The sea sighs. Every window in the lanes mists over at once.
+        | Dogs stop barking. Somewhere a kettle goes quiet on its hook.
+        isolde: (hushed) | Shh. It's only lonely.
+    end cue
+end area

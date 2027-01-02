@@ -1,0 +1,10 @@
+// The game loads the quay, and the player talks to Old Marrow.
+level quay
+send talk(quay.marrow)
+expect | Old Marrow lights the last lamp, and looks out at the fog with all nine eyes.
+expect quay.marrow: (tired) | The quay's no place tonight. Go home the long way, up the steps.
+expect options: "Climb up into the lanes"
+pick "Climb up into the lanes"
+expect | The steps are slick, and the fog is warm as breath.
+expect | Behind you, 1 lamp on the quay. Ahead, only white.
+expect ended

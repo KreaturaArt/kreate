@@ -1,0 +1,28 @@
+// 39 · The village map
+//
+// Saltmarrow is bigger than one file. From this lesson on, a story is a
+// folder, and this lesson is one: open the folder, not just this file.
+//
+//     39_the_village_map/
+//         story.krt        this file: what the whole village shares
+//         quay/quay.krt    the quay: Old Marrow and the lamp
+//         lanes/lanes.krt  the lanes up from the water, in the fog
+//         tests/           the tests, which aren't part of the story
+//
+// `story.krt` is the root of the story. Each folder beside it is a level:
+// a place the game loads as a scene of its own, `quay/` as the scene
+// `quay`. Every `.krt` file in one folder sees every name in it, as if
+// it were one file, but a name in another level is called by its path,
+// the folder first and a dot:
+//
+//     go lanes.steps       from the quay, to the area `steps` in the lanes
+//     quay.marrow          Old Marrow, from anywhere else in the story
+//
+// In a test, `level quay` does what the game does when it loads the
+// quay's scene, and `send talk(quay.marrow)` names Marrow by path.
+//
+// Old Marrow sends you up into the lanes, but the `go` line names the
+// steps as if they were on the quay. Open `quay/quay.krt`, mend its
+// `go` line, and save.
+
+var lamps_lit = 0

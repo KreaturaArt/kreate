@@ -1,0 +1,14 @@
+// What the player gives Brine, and the sea's sigh.
+level lanes
+send use(lanes.brine, .lamp_oil)
+expect | Brine fills your lamp, and it burns steady, whatever the fog thinks.
+expect lanes.brine: (kind) | Go straight home. Don't answer if the sea calls your name.
+expect ended
+
+// Brine doesn't answer a herring; nothing plays.
+send use(lanes.brine, .herring)
+expect ended
+
+send happen(.sigh)
+expect | The sea sighs, and every window in the lanes mists over at once.
+expect ended

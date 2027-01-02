@@ -171,4 +171,48 @@
         .title = "Quiz: the chapel",
         .hint = "Round and round is '@cycle', only the first time is '@once', and '@em' takes ':'.",
     },
+    .{
+        .path = "lessons/33_knock_knock.krt",
+        .title = "Knock knock",
+        .hint = "Right below 'actor \"Isolde\"', indented as it is, write 'on talk: isolde_door'.",
+        .introduces = ["actor", "on"],
+    },
+    .{
+        .path = "lessons/34_who_answers_first.krt",
+        .title = "Who answers first",
+        .hint = "Swap the two names in Isolde's line: 'on talk: first_knock or isolde_door'.",
+        .introduces = ["or"],
+    },
+    .{
+        .path = "lessons/35_voices_in_the_fog.krt",
+        .title = "Voices in the fog",
+        .hint = "Write ' bark' after 'area pell_shouts', on the same line.",
+        .introduces = ["bark"],
+    },
+    .{
+        .path = "lessons/36_the_drowned_bell.krt",
+        .title = "The drowned bell",
+        .hint = "Above the 'on' line, on a line of its own: 'actor bell \"DrownedBell\"'.",
+    },
+    .{
+        .path = "lessons/37_a_gift_of_herring.krt",
+        .title = "A gift of herring",
+        .hint = "Right below Isolde's actor line, write 'on use(.herring): isolde_herring'.",
+        .introduces = ["enum"],
+    },
+    .{
+        .path = "lessons/38_when_the_sea_sighs.krt",
+        .title = "When the sea sighs",
+        .hint = "Move the 'on happen' line out of Isolde, unindented, to below 'end character'.",
+    },
+    .{
+        .path = "lessons/39_the_village_map",
+        .title = "The village map",
+        .hint = "In quay/quay.krt, write 'go lanes.steps': the level, a dot, then the area.",
+    },
+    .{
+        .path = "lessons/40_the_lanes",
+        .title = "Quiz: the lanes",
+        .hint = "One each of lessons 39, 34, 35 and 36: a path, an 'or' order, 'bark', a prop.",
+    },
 ],

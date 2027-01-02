@@ -1,0 +1,10 @@
+// The player gives Isolde the herring.
+send use(isolde, .herring)
+expect isolde: (glad) | A herring! Still cold from the nets.
+expect | She doesn't eat it. She sets it on the step, and hums.
+expect | In the morning the step is empty and wet, and smells of the deep.
+expect ended
+
+// The bone needle: nothing answers, and nothing plays.
+send use(isolde, .bone_needle)
+expect ended

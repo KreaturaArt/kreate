@@ -1,0 +1,11 @@
+send talk(brine)
+expect brine: (dry) | You're out late, tide-scribe. The fog won't mind you.
+expect options: "Ask about the fog", "Go home"
+
+// Pell comes near while Brine waits for an answer: the bark plays at once,
+// and the choice still waits.
+send near(pell)
+expect pell: (shouting) | Eel pies! Hot eel pies! Nobody? Right, then.
+expect options: "Ask about the fog", "Go home"
+pick "Go home"
+expect ended

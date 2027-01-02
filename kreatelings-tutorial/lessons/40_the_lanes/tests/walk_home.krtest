@@ -1,0 +1,30 @@
+// The quay: Old Marrow sends you home.
+level quay
+send talk(quay.marrow)
+expect | The last lamp on the quay burns small and yellow in the fog.
+expect quay.marrow: (tired) | Home, tide-scribe. The sea's restless, and so am I.
+expect options: "Walk home through the lanes"
+pick "Walk home through the lanes"
+expect | The lanes are white. Somewhere a door creaks open, and thinks better of it.
+expect ended
+
+// The lanes: the clock strikes as you pass under it.
+level lanes
+send enter(lanes.clock)
+expect | The Tide Clock strikes a high tide that isn't due till morning.
+expect ended
+
+// The first knock at Brine's door, and the second.
+send talk(lanes.brine)
+expect lanes.brine: (startled) | The tide-scribe, knocking? Come in before the fog does.
+expect ended
+send talk(lanes.brine)
+expect lanes.brine: (dry) | Back again. Your tab's still open, love. So is the door.
+expect options: "Ask for a light", "Walk on"
+
+// Pell comes by while Brine waits for an answer.
+send near(lanes.pell)
+expect lanes.pell: (shouting) | Eel pies! Pies for the fog! It's got no manners, but it's hungry!
+expect options: "Ask for a light", "Walk on"
+pick "Walk on"
+expect ended

@@ -1,0 +1,38 @@
+// 36 · The drowned bell
+//
+// Not everything the story answers is a person. The Drowned Bell hangs
+// in Father Cray's chapel, green with the sea it came up from. When the
+// player steps under it, the game sends `enter`. A thing like that,
+// which never speaks, is a prop.
+//
+// A prop is declared on a line of its own, outside every area and
+// character: `actor`, its name, and its handle in the game.
+//
+//     actor bell "DrownedBell"
+//
+// An `on` line beside it names the area that answers when the player
+// enters it:
+//
+//     on enter(bell): bell_toll
+//
+// The `on` line below names `bell`, but nothing declares it yet. Declare
+// the prop `bell`, with the handle "DrownedBell", above the `on` line,
+// and save.
+
+on enter(bell): bell_toll
+
+character cray
+    | Father Cray
+    actor "Cray"
+end character
+
+area bell_toll
+    cue first_toll once
+        | The bell swings, though there is no wind in the chapel.
+        cray: (gentle) | She rings for the ones still out at sea. Don't mind her.
+    end cue
+
+    cue toll
+        | Far under the bay, something hums back, one long low note.
+    end cue
+end area

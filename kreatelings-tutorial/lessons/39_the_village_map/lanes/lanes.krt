@@ -1,0 +1,8 @@
+// The lanes, a level: its names are `lanes.…` everywhere else.
+
+area steps
+    cue climb
+        | The steps are slick, and the fog is warm as breath.
+        | Behind you, {lamps_lit} {@plural(lamps_lit): lamp / lamps} on the quay. Ahead, only white.
+    end cue
+end area

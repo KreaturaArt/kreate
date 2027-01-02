@@ -1,0 +1,5 @@
+send happen(.sigh)
+expect | The sea sighs. Every window in the lanes mists over at once.
+expect | Dogs stop barking. Somewhere a kettle goes quiet on its hook.
+expect isolde: (hushed) | Shh. It's only lonely.
+expect ended
