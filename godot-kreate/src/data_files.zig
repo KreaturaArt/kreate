@@ -16,6 +16,7 @@ const Array = godot.builtin.Array;
 const Block = []align(kreate.alignment_max) u8;
 const PackedByteArray = godot.builtin.PackedByteArray;
 const String = godot.builtin.String;
+const Variant = godot.builtin.Variant;
 
 const path_of = compiler.replaced_texts.path_of;
 
@@ -118,15 +119,16 @@ pub fn set_data(director: *KreateDirector, path: String, text: String) bool {
     return true;
 }
 
-/// Gives the texts of the replaced data file at `path` their translations: `packs`, the bytes of
-/// the files that `kreate build --mod` wrote, one of each language.
+/// Gives the texts of the replaced data file at `path` their translations: `given`, the bytes of
+/// the mod's bundle that `kreate build --mod` wrote, or an array of the bytes of data packs. An
+/// empty array takes those that the file had.
 // lint: allow recursion: it calls the story's.
-pub fn translate_data(director: *KreateDirector, path: String, packs: Array) bool {
+pub fn translate_data(director: *KreateDirector, path: String, given: Variant) bool {
     const story = director.story_between_steps("translate_data") orelse return false;
     var buffer: [variants.text_bytes_max]u8 = undefined;
     const name = variants.bytes_of(path, &buffer) orelse "";
     var arena: std.heap.ArenaAllocator = .init(director.allocator);
-    const loaded = load_packs(arena.allocator(), packs) orelse {
+    const loaded = load_given(arena.allocator(), given) orelse {
         arena.deinit();
         return false;
     };
@@ -141,6 +143,38 @@ pub fn translate_data(director: *KreateDirector, path: String, packs: Array) boo
     director.refresh_menu();
     director.go_on();
     return true;
+}
+
+fn load_given(arena: Allocator, given: Variant) ?[]const *const kreate.DataPack {
+    if (given.as(PackedByteArray)) |own| {
+        var bytes = own;
+        defer bytes.deinit();
+        var diagnostic: kreate.BundleDiagnostic = .{};
+        const bundle = load_bundle(arena, variants.slice_of(&bytes), &diagnostic) catch |failure| {
+            if (diagnostic.entry) |entry| {
+                reports.failed("translate_data: pack {d}: {t}", .{ entry, failure });
+            } else reports.failed("translate_data: {t}", .{failure});
+            return null;
+        };
+        assert(bundle.packs.len > 0);
+        return bundle.packs;
+    }
+    var packs = given.as(Array) orelse {
+        reports.failed("translate_data: the packs are a mod's bundle, a PackedByteArray", .{});
+        return null;
+    };
+    defer packs.deinit();
+    return load_packs(arena, packs);
+}
+
+fn load_bundle(
+    arena: Allocator,
+    bytes: []const u8,
+    diagnostic: *kreate.BundleDiagnostic,
+) kreate.ModBundleFault!kreate.ModBundle {
+    const size: usize = @intCast(try kreate.ModBundle.memory_bytes(bytes, diagnostic));
+    const memory = arena.alignedAlloc(u8, alignment, size) catch @panic("out of memory");
+    return .load(bytes, memory, diagnostic);
 }
 
 fn load_packs(arena: Allocator, packs: Array) ?[]const *const kreate.DataPack {

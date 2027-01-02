@@ -1,0 +1,6 @@
+// The story's line IDs (spec §10.2), written by `kreate lines`: never edit them.
+.lines = [
+    .{ .id = "0NM0Z", .owner = "wares.rope", .place = 1, .fingerprint = "8df6a6bc", .state = .ok, .older = [], .moved_from = null },
+],
+.declarations = [],
+.sources = [],

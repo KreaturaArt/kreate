@@ -1,6 +1,7 @@
 # What Godot and the build put into the projects.
 .godot/
 checks/addons/
+checks/mods/*.kreate.bin
 demo/addons/
 demo/story/
 spikes/project/lib/

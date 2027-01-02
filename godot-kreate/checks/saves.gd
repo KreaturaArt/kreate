@@ -142,7 +142,21 @@ func render() -> void:
 		"kreate: render: the slot 'count' takes a number",
 	])
 
+## A mod's file, and the bundle of its texts in German that `kreate build --mod` made of it.
+func translate_a_mod(harbour: PackedByteArray) -> void:
+	var file := FileAccess.get_file_as_string("res://mods/harbour/wares.ziggy")
+	expect("the mod's file", Kreate.set_data("wares", file), true)
+	Kreate.set_language("de")
+	expect("not translated yet", Kreate.get_value("wares.rope.name"), "Tarred rope")
+	expect("translates", Kreate.translate_data("wares", harbour), true)
+	expect("in German", Kreate.get_value("wares.rope.name"), "Geteertes Seil")
+	expect("the story's own", Kreate.get_value("wares.bell.name"), "Glocke")
+	expect("no translations", Kreate.translate_data("wares", []), true)
+	expect("not translated", Kreate.get_value("wares.rope.name"), "Tarred rope")
+	Kreate.set_language("")
+
 func replace_a_file() -> void:
+	var harbour := FileAccess.get_file_as_bytes("res://mods/harbour.kreate.bin")
 	Kreate.start("show")
 	expect_heard(["start show", "It shows Bell, and Rope.", "end show"])
 	expect("replaces", Kreate.set_data("wares", ROPE % BELL), true)
@@ -158,14 +172,20 @@ func replace_a_file() -> void:
 	expect("no such file", Kreate.set_data("ware", "{}"), false)
 	expect("no pack", Kreate.translate_data("wares", [PackedByteArray([1, 2, 3])]), false)
 	expect("no bytes", Kreate.translate_data("wares", ["de"]), false)
+	expect("no bundle", Kreate.translate_data("wares", PackedByteArray([1, 2, 3])), false)
+	expect("another file's", Kreate.translate_data("wares", harbour), false)
+	expect("no packs", Kreate.translate_data("wares", "de"), false)
 	expect("the one before stays", Kreate.get_value("wares.rope.price"), 7)
 	expect_errors([
 		"kreate: set_data: wares:1:",
 		"kreate: set_data: ware: UnknownPath",
 		"kreate: translate_data: pack 0: NotADataPack",
 		"kreate: translate_data: each pack is a PackedByteArray",
+		"kreate: translate_data: NotABundle",
+		"kreate: translate_data: wares: PackOfAnotherFile",
+		"kreate: translate_data: the packs are a mod's bundle, a PackedByteArray",
 	])
-	expect("no translations", Kreate.translate_data("wares", []), true)
+	translate_a_mod(harbour)
 	expect("clears", Kreate.clear_data("wares"), true)
 	expect("the story's own", Kreate.get_value("wares.rope.price"), 4)
 	print("-- an error follows, on purpose")

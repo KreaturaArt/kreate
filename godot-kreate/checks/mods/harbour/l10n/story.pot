@@ -1,0 +1,14 @@
+#. The story's texts, written by `kreate lines`: never edit them.
+msgid ""
+msgstr ""
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: en\n"
+
+#. wares › rope · data 1 of 1 · name
+#: wares.ziggy
+msgctxt "0NM0Z"
+msgid "Tarred rope"
+msgstr ""

@@ -147,6 +147,7 @@ fn add_plugin(
         .exclude_extensions = &.{".krtest"},
     });
 
+    b.getInstallStep().dependOn(add_mod_bundle(b));
     add_checks(b, addon);
     const test_step = b.step("test", "Run the tests of the tool that makes macOS's library");
     test_step.dependOn(&b.addRunArtifact(add_universal(b, .tests)).step);
@@ -167,6 +168,22 @@ fn add_plugin(
         b.path("build.zig"), b.path("src"), b.path("tools"), b.path("spikes/src"),
     };
     style.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
+}
+
+/// The bundle of the checks' mod, as `kreate build --mod` writes it, beside the mod.
+fn add_mod_bundle(b: *std.Build) *std.Build.Step {
+    const kreate = b.dependency("kreate", .{ .target = b.graph.host });
+    const building = b.addRunArtifact(kreate.artifact("kreate"));
+    building.addArgs(&.{ "build", "--strict" });
+    building.addDirectoryArg(b.path("checks/story"));
+    building.addArg("--mod");
+    building.addDirectoryArg(b.path("checks/mods/harbour"));
+    building.addArg("-o");
+    const bundle = building.addOutputFileArg("harbour.kreate.bin");
+    // A path of a folder says nothing of what is in it.
+    building.has_side_effects = true;
+    const folder: std.Build.InstallDir = .{ .custom = "../checks/mods" };
+    return &b.addInstallFileWithDir(bundle, folder, "harbour.kreate.bin").step;
 }
 
 /// The plugin's checks, one after the other: they share the projects.
