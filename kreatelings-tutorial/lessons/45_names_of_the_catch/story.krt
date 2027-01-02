@@ -1,0 +1,46 @@
+// 45 · Names of the catch
+//
+// An item is a name for the script: `.bone_needle`, with its underscore.
+// Printed in a line, `{thing}` shows just that, `bone_needle`, and no
+// translator ever sees it. What the reader sees is kept as data. In
+// `nets.ziggy` each thing has a `name`, and its schema marks that field
+// `kreate: text`: a text for the reader, translated like your lines.
+//
+// A one-line function looks a thing's name up, so a line just asks for
+// it by the item:
+//
+//     | Ansel holds up {name_of(.pearl)}.
+//
+// prints "Ansel holds up a pearl." Someone has already written `name_of`
+// below; you only use it.
+//
+// The routine `hold_up` prints the bare item. Make its line print the
+// name of the thing instead, and save.
+
+enum Catch: .herring, .pearl, .bone_needle
+
+function name_of(thing) = @field(nets, thing, "name")
+
+routine hold_up(thing)
+    | Ansel holds up {thing}, and lays it in the basket.
+end routine
+
+character ansel
+    | Ansel Knot
+end character
+
+area boathouse
+    cue sorting
+        ansel: | One by one. The sea likes things done properly.
+
+        do ? The silver one
+            hold_up(.herring)
+
+        do ? The pale one
+            hold_up(.pearl)
+
+        do ? The sharp one
+            hold_up(.bone_needle)
+            ansel: (quiet) | Someone's. Someone who sewed, down there.
+    end cue
+end area

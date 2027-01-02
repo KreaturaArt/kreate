@@ -1,0 +1,30 @@
+// 46 · The keeper's notice
+//
+// Some texts are shown by the game, not by a cue: a notice on a door, the
+// words on a card. The game knows numbers the story doesn't, such as how
+// many boats are still out, and fills them in each time it shows the
+// text. Such a text is a text template, and it lives in a data file.
+//
+// The schema marks its field `kreate: template Door`, and the struct
+// `Door` names its slots: `hour` and `boats`. In the text a slot is
+// written as a value in a line is, and the forms for numbers work too:
+//
+//     High water at {hour}. {@plural(boats): One boat is / {boats} boats are} out.
+//
+// A translator reads the whole sentence, and the game fills it in.
+//
+// This time the thing to mend is in `notices.ziggy`: its notice was
+// written with the boats counted by hand. Put the slot `boats` where the
+// count goes, with `@plural` for one boat and for more, and save. The
+// test asks the notice for one boat and for three.
+
+character marrow
+    | Old Marrow
+end character
+
+area boathouse
+    cue notice
+        | Old Marrow pins a fresh notice to the door, under the lamp.
+        marrow: | Read it to me once. My eyes are all busy.
+    end cue
+end area

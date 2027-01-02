@@ -1,0 +1,15 @@
+$ = Nets
+
+/// What the reader sees of each thing the nets bring up, one field per item
+/// of the story's enum Catch. The story reads it as `nets`.
+struct Nets {
+    herring: Thing,
+    pearl: Thing,
+    bone_needle: Thing,
+
+    struct Thing {
+        /// kreate: text
+        /// The thing's name inside a sentence: "Ansel holds up a bone needle".
+        name: bytes,
+    }
+}

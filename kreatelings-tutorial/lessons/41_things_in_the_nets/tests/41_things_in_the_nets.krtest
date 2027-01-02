@@ -1,0 +1,10 @@
+start boathouse
+expect ansel: | Net's in. Let's see what the sea sends back.
+pick "Shake out the net"
+expect | Herring drop onto the boards, still blinking.
+pick "Reach into the weed"
+expect | Something pale rolls out of the weed, warm as a hand.
+expect ansel: (hushed) | A pearl. It was looking for us.
+expect | He writes it down, and counts the knots again.
+expect var catch == .herring + .pearl
+expect ended

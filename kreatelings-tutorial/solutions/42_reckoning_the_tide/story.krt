@@ -1,0 +1,40 @@
+// 42 · Reckoning the tide
+//
+// Some numbers have to be worked out. A `function` works one out in one
+// place, and every line may ask it. A one-line function is its name, its
+// inputs in brackets, `=` and how the number is worked out:
+//
+//     function knots_for(holes) = holes * 9
+//
+// A line then asks for it with its inputs: `{knots_for(3)}` prints 27.
+// `+` and `-` add and take away, `*` multiplies and `/` divides. A
+// function gives back a value and changes nothing: it prints nothing and
+// sets no variable, so it is safe in `needs` and in conditions too.
+//
+// Old Marrow reckons the tide for the boats: high water comes six hours
+// after low water, near enough. The lines below already ask for
+// `high_water(low)`, but nobody wrote it. Write that function above the
+// area, and save.
+
+var low_water = 3
+
+function high_water(low) = low + 6
+
+character marrow
+    | Old Marrow
+end character
+
+area boathouse
+    cue reckoning
+        | The Tide Clock says low water came at {low_water}.
+        marrow: | High water at {high_water(low_water)}, then. Tell the boats.
+
+        do ? Say the Tide Clock runs slow
+            low_water + 1
+            | He looks at it with all nine eyes, and sighs with two of them.
+            marrow: | At {high_water(low_water)}, then. It was only ever polite.
+
+        do ? Tell the boats
+            | You carry the hour down the slip, boat by boat.
+    end cue
+end area

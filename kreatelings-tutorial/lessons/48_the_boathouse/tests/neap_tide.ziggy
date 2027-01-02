@@ -1,0 +1,3 @@
+// A neap tide, for the test: high water comes an hour sooner.
+.low = 4,
+.high = 10,

@@ -1,0 +1,3 @@
+// A spring tide, for the test: the numbers move, the script doesn't.
+.low = 4,
+.high = 10,

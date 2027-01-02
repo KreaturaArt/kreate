@@ -1,0 +1,12 @@
+start boathouse
+expect ansel: | Hand me whatever's torn.
+pick "The herring net"
+expect | He ties nine knots, counting each one under his breath.
+pick "The eel trap"
+expect | He ties nine knots, counting each one under his breath.
+expect | An eel watches from the bucket, judging.
+pick "Your own sleeve"
+expect | He ties nine knots, counting each one under his breath.
+expect ansel: (dry) | Nine knots on a sleeve. It'll outlive you.
+expect | 27 knots tonight. He writes the number in the margin.
+expect ended

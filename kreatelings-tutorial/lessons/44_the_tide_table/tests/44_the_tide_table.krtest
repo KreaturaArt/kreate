@@ -1,0 +1,6 @@
+start boathouse
+expect | The tide table hangs by the door, in Marrow's careful hand.
+expect | Low water at 5.
+expect marrow: | High water at 11, and not a minute later.
+expect | Outside, the bay hums a little, as if it had heard its name.
+expect ended

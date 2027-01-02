@@ -1,0 +1,8 @@
+// A spring tide: the table changes, and the story reads the new hours.
+data tides "tests/spring_tide.ziggy"
+start boathouse
+expect | The tide table hangs by the door, in Marrow's careful hand.
+expect | Low water at 4.
+expect marrow: | High water at 10, and not a minute later.
+expect | Outside, the bay hums a little, as if it had heard its name.
+expect ended

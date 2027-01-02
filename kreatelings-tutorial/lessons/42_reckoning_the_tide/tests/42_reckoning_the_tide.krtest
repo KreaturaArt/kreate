@@ -1,0 +1,9 @@
+start boathouse
+expect | The Tide Clock says low water came at 3.
+expect marrow: | High water at 9, then. Tell the boats.
+pick "Say the Tide Clock runs slow"
+expect | He looks at it with all nine eyes, and sighs with two of them.
+expect marrow: | At 10, then. It was only ever polite.
+pick "Tell the boats"
+expect | You carry the hour down the slip, boat by boat.
+expect ended

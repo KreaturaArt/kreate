@@ -1,0 +1,4 @@
+// nets.ziggy: what the reader sees of the catch, beside story.krt.
+.herring = .{ .name = "a herring" },
+.pearl = .{ .name = "a pearl" },
+.bone_needle = .{ .name = "a bone needle" },

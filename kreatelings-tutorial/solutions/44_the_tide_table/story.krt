@@ -1,0 +1,29 @@
+// 44 · The tide table
+//
+// Numbers that others tune, such as the hours of the tide, live in a data
+// file beside your script: here `tides.ziggy`, with its schema
+// `tides.ziggy-schema`, which says what the file may hold. You never need
+// to open either. Your script reads the file by its name, and a value in
+// it by a dot and the value's name:
+//
+//     | Low water at {tides.low}.
+//
+// When Old Marrow changes the table on the wall, every line that reads it
+// changes with it, and nobody edits the story.
+//
+// Someone wrote the hour of high water into the script by hand, and the
+// table says otherwise. Mend the script, not the table: make Marrow's
+// line read the hour from `tides`, and save.
+
+character marrow
+    | Old Marrow
+end character
+
+area boathouse
+    cue table
+        | The tide table hangs by the door, in Marrow's careful hand.
+        | Low water at {tides.low}.
+        marrow: | High water at {tides.high}, and not a minute later.
+        | Outside, the bay hums a little, as if it had heard its name.
+    end cue
+end area

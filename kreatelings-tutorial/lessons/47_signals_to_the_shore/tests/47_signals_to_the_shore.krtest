@@ -1,0 +1,12 @@
+start boathouse
+expect | Far out past the bar, a small light blinks. Blinks again.
+expect isolde: | It's the Corrie. They're asking if the bay is kind tonight.
+pick "Answer that it is"
+expect call flash_lamp(2)
+expect | The lamp on the boathouse roof flashes 2 times over the water.
+expect isolde: | Two for kind. The bay keeps its promises, mostly.
+pick "Tell them to come home"
+expect call flash_lamp(3)
+expect | The lamp on the boathouse roof flashes 3 times over the water.
+expect isolde: (softly) | Three for home. Something under the water hums along.
+expect ended

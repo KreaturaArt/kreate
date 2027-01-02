@@ -1,0 +1,2 @@
+// notices.ziggy: the keeper's notices, beside story.krt.
+.door = "High water at {hour}. Three boats are still out.",

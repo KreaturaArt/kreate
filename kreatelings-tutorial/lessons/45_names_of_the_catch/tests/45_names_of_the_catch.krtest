@@ -1,0 +1,10 @@
+start boathouse
+expect ansel: | One by one. The sea likes things done properly.
+pick "The silver one"
+expect | Ansel holds up a herring, and lays it in the basket.
+pick "The pale one"
+expect | Ansel holds up a pearl, and lays it in the basket.
+pick "The sharp one"
+expect | Ansel holds up a bone needle, and lays it in the basket.
+expect ansel: (quiet) | Someone's. Someone who sewed, down there.
+expect ended

@@ -1,0 +1,58 @@
+// 48 · Quiz: the boathouse
+//
+// An evening of mending, from the first net to the bell. You have met
+// everything here in this part: an enum and a set, a function, a routine,
+// the tide and the names of the catch read from data, and a routine that
+// the game does.
+//
+// The book lay in a puddle overnight, and four things ran:
+//
+// 1. The enum `Catch` has lost its bone needle.
+// 2. Nobody wrote the function `hours_until(high)`: the hours from `hour`
+//    until that hour of high water.
+// 3. The routine `sort_out` prints the bare item, not the thing's name.
+// 4. The Drowned Bell is the game's to ring, and the game never hears it.
+//
+// Mend all four, and save.
+
+enum Catch: .herring, .pearl
+
+var catch = []
+var hour = 8
+
+function name_of(thing) = @field(nets, thing, "name")
+
+routine sort_out(thing)
+    catch + thing
+    | Ansel lays {thing} in the basket, and ties a knot for it.
+end routine
+
+routine ring_bell(times: int)
+    | Down in the bay, the Drowned Bell rings {times} times.
+end routine
+
+character ansel
+    | Ansel Knot
+end character
+
+area boathouse
+    cue evening
+        | High water at {tides.high}: {hours_until(tides.high)} hours to mend in.
+        ansel: | Let's see what the sea sent back.
+
+        do ? The silver one
+            sort_out(.herring)
+
+        do ? The pale one
+            sort_out(.pearl)
+
+        do ? The sharp one
+            sort_out(.bone_needle)
+    end cue
+
+    cue bell
+        if catch has .bone_needle: ansel: (quiet) | A needle. Someone down there sews.
+        ring_bell(@count(catch))
+        | Ansel counts the rings, and writes them in the margin.
+    end cue
+end area

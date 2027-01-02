@@ -1,0 +1,17 @@
+$ = Notices
+
+/// The notices the game pins on the boathouse door. The story reads it as
+/// `notices`; the game draws the notices, and fills in their slots.
+struct Notices {
+    /// kreate: template Door 80
+    /// The keeper's notice for tonight, under the lamp by the door.
+    door: bytes,
+
+    /// What the game gives the door's notice when it shows it.
+    struct Door {
+        /// The hour of high water.
+        hour: int,
+        /// How many boats are still out on the bay.
+        boats: int,
+    }
+}

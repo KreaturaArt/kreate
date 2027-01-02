@@ -1,0 +1,15 @@
+start boathouse
+expect | High water at 11: 3 hours to mend in.
+expect ansel: | Let's see what the sea sent back.
+pick "The silver one"
+expect | Ansel lays a herring in the basket, and ties a knot for it.
+pick "The sharp one"
+expect | Ansel lays a bone needle in the basket, and ties a knot for it.
+pick "The pale one"
+expect | Ansel lays a pearl in the basket, and ties a knot for it.
+expect ansel: (quiet) | A needle. Someone down there sews.
+expect call ring_bell(3)
+expect | Down in the bay, the Drowned Bell rings 3 times.
+expect | Ansel counts the rings, and writes them in the margin.
+expect var catch == .herring + .pearl + .bone_needle
+expect ended

@@ -215,4 +215,48 @@
         .title = "Quiz: the lanes",
         .hint = "One each of lessons 39, 34, 35 and 36: a path, an 'or' order, 'bark', a prop.",
     },
+    .{
+        .path = "lessons/41_things_in_the_nets",
+        .title = "Things in the nets",
+        .hint = "Write 'catch + .pearl' as a row of its own, under 'do ? Reach into the weed'.",
+        .introduces = ["has"],
+    },
+    .{
+        .path = "lessons/42_reckoning_the_tide",
+        .title = "Reckoning the tide",
+        .hint = "Above 'character marrow', write 'function high_water(low) = low + 6'.",
+        .introduces = ["function"],
+    },
+    .{
+        .path = "lessons/43_the_mending_routine",
+        .title = "The mending routine",
+        .hint = "Write 'routine mend', the two rows moved in under it, and 'end routine'.",
+        .introduces = ["routine"],
+    },
+    .{
+        .path = "lessons/44_the_tide_table",
+        .title = "The tide table",
+        .hint = "Write '{tides.high}' in Marrow's line where the 9 stands.",
+    },
+    .{
+        .path = "lessons/45_names_of_the_catch",
+        .title = "Names of the catch",
+        .hint = "In the routine's line, write '{name_of(thing)}' in place of '{thing}'.",
+    },
+    .{
+        .path = "lessons/46_the_keepers_notice",
+        .title = "The keeper's notice",
+        .hint = "For 'Three boats are', write '{@plural(boats): One boat is / {boats} boats are}'.",
+    },
+    .{
+        .path = "lessons/47_signals_to_the_shore",
+        .title = "Signals to the shore",
+        .hint = "Write 'extern ' in front of 'routine flash_lamp', and leave its row as it is.",
+        .introduces = ["extern"],
+    },
+    .{
+        .path = "lessons/48_the_boathouse",
+        .title = "Quiz: the boathouse",
+        .hint = "Lessons 41, 42, 45 and 47 each show how to mend one of the four.",
+    },
 ],

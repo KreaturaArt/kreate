@@ -1,0 +1,46 @@
+// 41 · Things in the nets
+//
+// The boathouse is where Saltmarrow mends what the sea gives back. Here
+// the building blocks live: what is written outside the conversations.
+//
+// Some things come in kinds: a net brings up herring, pearls, bone
+// needles. An `enum` names such a kind once, outside every area, with
+// its items, as lesson 37 listed its gifts. An item has its dot:
+//
+//     enum Catch: .herring, .pearl, .bone_needle
+//
+// A variable can hold a set of items. `var catch = []` is an empty net.
+// `catch + .herring` puts a herring in, `catch - .herring` takes it out,
+// and `catch has .pearl` holds while a pearl is in it.
+//
+// Ansel shakes out the net, and the herring go in. Then something pale
+// rolls from the weed, and the book forgets to keep it. In the option
+// "Reach into the weed", put the pearl into the catch, and save.
+
+enum Catch: .herring, .pearl, .bone_needle
+
+var catch = []
+
+character ansel
+    | Ansel Knot
+end character
+
+area boathouse
+    cue nets
+        ansel: | Net's in. Let's see what the sea sends back.
+
+        do ? Shake out the net
+            catch + .herring
+            | Herring drop onto the boards, still blinking.
+
+        do ? Reach into the weed
+            catch + .pearl
+            | Something pale rolls out of the weed, warm as a hand.
+    end cue
+
+    cue tally
+        if catch has .pearl: ansel: (hushed) | A pearl. It was looking for us.
+        else: ansel: | Only herring tonight. That's honest, at least.
+        | He writes it down, and counts the knots again.
+    end cue
+end area

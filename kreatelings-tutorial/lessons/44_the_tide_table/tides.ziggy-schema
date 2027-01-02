@@ -1,0 +1,10 @@
+$ = Tides
+
+/// The tide table that hangs on the boathouse wall, for tonight. The story
+/// reads it as `tides`. Old Marrow changes the numbers; the script never does.
+struct Tides {
+    /// The hour of low water.
+    low: int,
+    /// The hour of high water.
+    high: int,
+}

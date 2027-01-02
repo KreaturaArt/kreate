@@ -1,0 +1,3 @@
+// tides.ziggy: tonight's tide table, beside story.krt.
+.low = 5,
+.high = 11,

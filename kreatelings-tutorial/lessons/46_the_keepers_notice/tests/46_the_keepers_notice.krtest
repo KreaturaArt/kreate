@@ -1,0 +1,6 @@
+start boathouse
+expect | Old Marrow pins a fresh notice to the door, under the lamp.
+expect marrow: | Read it to me once. My eyes are all busy.
+expect ended
+expect render notices.door(hour = 11, boats = 3) | High water at 11. 3 boats are still out.
+expect render notices.door(hour = 10, boats = 1) | High water at 10. One boat is still out.

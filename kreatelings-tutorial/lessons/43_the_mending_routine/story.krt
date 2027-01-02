@@ -1,0 +1,46 @@
+// 43 · The mending routine
+//
+// Some rows are written again and again: the same effects, the same line,
+// in one option after another. A `routine` holds them once, outside the
+// areas, closed by `end routine`:
+//
+//     routine light_lamp
+//         oil - 1
+//         | The wick takes the flame.
+//     end routine
+//
+// Where you want its rows, write its name with brackets, as a row of its
+// own: `light_lamp()`. Its rows run as if they were written right there.
+// A routine may take inputs too, as a function does.
+//
+// Ansel mends the same way whatever is torn: `knots + 9`, then
+// `| He ties nine knots, counting each one under his breath.` Every
+// option below uses `mend()`, but the book lost the routine. Write the
+// routine `mend` with those two rows, above the area, and save.
+
+var knots = 0
+
+character ansel
+    | Ansel Knot
+end character
+
+area boathouse
+    cue work
+        ansel: | Hand me whatever's torn.
+
+        do ? The herring net
+            mend()
+
+        do ? The eel trap
+            mend()
+            | An eel watches from the bucket, judging.
+
+        do ? Your own sleeve
+            mend()
+            ansel: (dry) | Nine knots on a sleeve. It'll outlive you.
+    end cue
+
+    cue done
+        | {knots} knots tonight. He writes the number in the margin.
+    end cue
+end area
