@@ -36,6 +36,8 @@ const Frame = struct {
     member: u32 = none,
     /// The node's next sibling is checked by the same rule.
     siblings: bool = false,
+    /// The node is a field of a struct within a plain `any`, which has no declaration.
+    undeclared: bool = false,
 };
 
 /// A node that names something of the story: a key of a map marked `kreate: enum NAME`, which
@@ -219,20 +221,7 @@ const Checker = struct {
             .bool => if (found.tag != .true and found.tag != .false) {
                 return checker.mismatch(found, "a bool");
             },
-            .any => if (frame.marker.kind == .item) {
-                if (found.tag != .@"enum") {
-                    return checker.fail(
-                        found,
-                        "expected an item ('.name') of {s}",
-                        .{frame.marker.name},
-                    );
-                }
-                if (checker.found) |items| items.add(.{
-                    .kind = .used,
-                    .enum_name = frame.marker.name,
-                    .node = frame.node,
-                });
-            },
+            .any => try checker.check_any(frame),
             .slice => {
                 if (found.tag != .array) return checker.mismatch(found, "an array");
                 if (frame.marker.kind == .plural) checker.find(.plural, frame.node);
@@ -245,6 +234,41 @@ const Checker = struct {
             },
             .named => try checker.check_named(expected.child, frame.node),
         }
+    }
+
+    /// An item of the story, or, without a marker, any value in which nothing is written twice.
+    fn check_any(checker: *Checker, frame: Frame) error{DocumentInvalid}!void {
+        const found = checker.document.node(frame.node);
+        assert(checker.schema.types[frame.type].tag == .any);
+        assert(found.tag != .field and found.tag != .entry);
+        if (frame.marker.kind == .item) {
+            if (found.tag != .@"enum") {
+                return checker.fail(
+                    found,
+                    "expected an item ('.name') of {s}",
+                    .{frame.marker.name},
+                );
+            }
+            if (checker.found) |items| items.add(.{
+                .kind = .used,
+                .enum_name = frame.marker.name,
+                .node = frame.node,
+            });
+            return;
+        }
+        switch (found.tag) {
+            .@"struct" => try checker.check_fields_unique(found),
+            .map => try checker.check_keys_unique(found),
+            .array, .@"union" => {},
+            else => return,
+        }
+        if (found.first_child == no_node) return;
+        try checker.push(.{
+            .node = found.first_child,
+            .type = frame.type,
+            .siblings = found.tag != .@"union",
+            .undeclared = found.tag == .@"struct",
+        });
     }
 
     /// Gives the caller a path for the host or a plural's forms, at `node`.
@@ -344,6 +368,13 @@ const Checker = struct {
             } else false;
             if (!written) return checker.fail(found, "missing field '{s}'", .{name});
         }
+        try checker.check_fields_unique(found);
+    }
+
+    fn check_fields_unique(checker: *Checker, found: Node) error{DocumentInvalid}!void {
+        assert(found.tag == .@"struct");
+        const document = checker.document;
+        const nodes = document.nodes;
         var child = found.first_child;
         while (child != no_node) : (child = nodes[child].next_sibling) {
             var later = nodes[child].next_sibling;
@@ -385,6 +416,9 @@ const Checker = struct {
         const index = frame.node;
         const found = checker.document.node(index);
         assert(found.tag == .field);
+        if (frame.undeclared) {
+            return checker.push(.{ .node = checker.document.value(index), .type = frame.type });
+        }
         const name = checker.document.name(index);
         const member = schema.find_member(frame.type, name) orelse return checker.fail(
             found,
@@ -709,6 +743,36 @@ test "null is a value of a plain any, but no item" {
     }
     const not_optional = "$ = A struct A { /// kreate: item Kind\n item: any }";
     try testing.expectEqualStrings(no_null, try reader.run(not_optional, ".item = null"));
+}
+
+test "nothing is written twice within a plain any" {
+    var reader: TestReader = .{};
+    const schema =
+        \\$ = A
+        \\
+        \\struct A {
+        \\    plain: ?any,
+        \\    list: []any,
+        \\    map: {:}any,
+        \\    case: ?Case,
+        \\
+        \\    union Case { of: any }
+        \\}
+    ;
+    const field = "field 'a' written twice";
+    const key = "key \"a\" written twice";
+    const cases = [_]struct { []const u8, []const u8 }{
+        .{ ".plain = .{ .a = null, .b = .{ .a = [.a, .b(1)] } }, .list = [{}, .{}]", "" },
+        .{ ".map = { \"a\": { \"a\": 1 }, \"b\": .{ .a = 1 } }, .case = .of(.of(null))", "" },
+        .{ ".plain = .{ .a = 1, .b = 2, .a = 3 }", field },
+        .{ ".plain = { \"a\": 1, \"a\": 1 }", key },
+        .{ ".list = [1, .b([.{ .c = .{ .a = 1, .a = 1 } }])]", field },
+        .{ ".map = { \"b\": [{ \"a\": 1, \"a\": 1 }] }", key },
+        .{ ".case = .of({ \"b\": .{ .a = 1, .a = 1 } })", field },
+    };
+    for (cases) |case| {
+        try testing.expectEqualStrings(case[1], try reader.run(schema, case[0]));
+    }
 }
 
 test "a schema that says so has every list written" {
