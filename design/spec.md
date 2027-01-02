@@ -2164,8 +2164,9 @@ they work in catalogs with stable line IDs, made by the `kreate` tools.
    (§3.6.9), at the same paths, beside the story and not in it. `kreate lines [DIR] --mod MOD`
    gives the texts that the mod changed IDs of its own, in a lock file and a template in the
    mod's own `l10n/`, where its catalogs stand too. `kreate export` and `kreate import` take
-   `--mod MOD` for those, and `kreate build [DIR] --mod MOD` makes a data pack for each language
-   that has one: `winter.de.kreate` for `mods/winter/`, beside it. Each command checks the files as
+   `--mod MOD` for those, and `kreate build [DIR] --mod MOD` makes the mod's bundle (§11.4.8),
+   `winter.kreate.bin` for `mods/winter/`, beside it, with a data pack for each language that has
+   one. Each command checks the files as
    `set_data` does. A mod's languages are the story's, as a game can set no other. A mod has no
    language data of its own: a data file that a language has over the story's (§10.1.7) isn't laid
    over a replaced one.
@@ -2288,8 +2289,8 @@ They stand with the rest of what the unit carries: in the comments of a `.po` fi
 The compiled story has a message table, one entry per line. A language pack is a table of the
 same length (`docs/pack_format.md`) with the texts of the data, the names of items, the
 language's code, which names its plural rules, decimal sign, list separator and direction, and its
-data overlays (§10.1.7), in a file of its own beside the linked story (`NAME.de.kreate` beside
-`NAME.kreate`). A language of the manifest without a catalog has a pack too, whose lines are all
+data overlays (§10.1.7), in the story's bundle beside the linked story (§11.4.8). A language of
+the manifest without a catalog has a pack too, whose lines are all
 the source's. The host loads it into its own memory and passes it: `set_language(pack)` switches
 between steps, and without a pack goes back to the source language; a pack made for another
 linked story is refused. The Zig bindings embed the packs, so a core with bindings names the
@@ -2788,7 +2789,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and git's pre-commit hook, which runs `kreate lines` when a commit touches the story (rule 4) |
    | `kreate check [DIR] [--notes]` | imports and links the story and reports every error, and in one line how much the dock's information list has of each kind (§12.5.2), externs for a host to bind among them; `--notes` lists them, each with its place; writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the linked story (without `-o`, `NAME.kreate` beside the story's folder or script, named after it) and its language packs (§10.5); `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
+   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the story's bundle, the linked story with its language packs (§10.5) and tool files (without `-o`, `NAME.kreate.bin` beside the story's folder or script, named after it, §11.4.8); `--compress` deflates its entries; `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [DIR] [FILES] [--cover]` | runs story tests (§11.2); with `--cover`, names the options and cues that none of them reaches, and fails if there are any (§11.2.6) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
@@ -2799,7 +2800,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate export CODE [DIR] [--format po\|csv\|xliff] [-o FILE]` | writes the catalog of a language of the manifest, to standard output without `-o`: the story as it is, with the translations `l10n/CODE.po` has (§10.3.8); refuses a story with a text that has no line ID |
    | `kreate import CODE FILE [DIR]` | checks a translation (§10.1.6) and merges it into `l10n/CODE.po`, the only command that writes that file (§10.3.9); FILE is CSV if its name ends in `.csv`, XLIFF if in `.xlf` or `.xliff`, else PO; fails if it refused an entry, and takes the others |
    | `kreate import --check [DIR]` | checks every language's catalog and says how far each is; writes nothing |
-   | `kreate lines`, `export`, `import` and `build` with `--mod MOD` | the same for the texts that the data files of a mod changed, in the mod's own folder (§10.2.8); `build` writes only the mod's data packs, `MOD.de.kreate`, and nothing for a mod that changes no text |
+   | `kreate lines`, `export`, `import` and `build` with `--mod MOD` | the same for the texts that the data files of a mod changed, in the mod's own folder (§10.2.8); `build` writes only the mod's bundle of data packs, `MOD.kreate.bin`, and nothing for a mod that changes no text |
    | `kreate preview CODE [DIR]` | writes the story with the texts of a language in their places, for reading, to `l10n/preview/CODE/` (§10.3.4) |
    | `kreate voice [DIR] [--language CODE]` | writes the lists of what each character's actor records, in the story's language or another, to `l10n/voice/CODE/` (§10.6) |
    | `kreate stats [DIR] [--language CODE]` | counts the story's texts, their words and characters, and with a language what its catalog has of them (rule 7); writes no file |
@@ -2811,11 +2812,12 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    `kreate` and `kreate_data`, and gives `build.zig` one step,
    `kreate.addStory(b, .{ .root = b.path("story"), .strict = optimize != .debug })`: it runs
    `kreate build` and `kreate bind --zig` into the build cache, both strict if it is, and gives the
-   core a module with the linked story and the bindings, and runs again when a file of the story folder
+   core a module with the story's bundle (rule 8) and the bindings, and runs again when a file of
+   the story folder
    changes, comes or goes, a catalog (`l10n/de.po`) among them. The module is the bindings' file:
-   `story.packs` has the embedded language packs, which `set_language` of the bindings loads (§11.3.3),
-   and `story.image()` is the embedded
-   story, for `kreate.load_trusted`, and `story.kreate` is kreate. The bindings are never checked in, so they can't
+   `story.bundle()` is the embedded bundle, for `kreate.Bundle.load_trusted`, whose language packs
+   `set_language` of the bindings loads (§11.3.3), and `story.kreate` is kreate. The bindings are
+   never checked in, so they can't
    go stale. The linked story it embeds is byte for byte what `kreate.link` gives for the same
    files (§11.3.7), so a release build that embeds it plays as a dev build that links at run
    time; the package's own tests check that for every sample, with equal state hashes after
@@ -2905,6 +2907,17 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
      fuzzy text counts as not translated. It is 100 % only when no text is left. Of a plural that a
      catalog has as a text for each form (§10.3.1), what the forms begin and end with alike counts
      once. It needs the line IDs (§10.2).
+8. **The bundle.** What `kreate build` writes is one file, `NAME.kreate.bin`, that holds a story as
+   a host plays it, with nothing of its source: the linked story, a language pack for each
+   language of the manifest but the source, and the tool files a host reads, the cast and its
+   schema as the story has them ([bundle_format.md](../docs/bundle_format.md)). It holds nothing
+   of the engine's: portraits and voice takes stay the game's files. `kreate.Bundle.load` checks
+   every byte of it, as the load of each image it holds does, so a host may load one it didn't
+   build; `load_trusted` is for the one a build embeds. With `--compress` each entry is deflated
+   and unpacked at load, into memory that `Bundle.memory_bytes` counts; without it, every entry
+   is read where it stands. A mod's bundle, `MOD.kreate.bin`, holds its data packs, one for each
+   language, which `translate_data` takes as they are. Its name doesn't end in `.kreate`, so no
+   tool takes it for a script.
 
 ### 11.5 The language server
 
@@ -3087,7 +3100,7 @@ scene; what both have carries the same names.
    name that the story couldn't have is refused. Another row writes the schemas of the tool files,
    as `kreate init` does, without the hook, which would need the `kreate` command.
 
-   *Build Story* writes the linked story and its packs where `kreate build` does, and *Build Story
+   *Build Story* writes the story's bundle where `kreate build` does, and *Build Story
    for a Release* does as its `--strict`. Both take the files as they are saved, and write nothing
    while an open file of the story has changes that aren't. What was built, or the first reason why
    nothing was, is said at once, and the rest in fizzy's *Output*.
@@ -3234,10 +3247,12 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
 ### 12.5 The editor
 
 1. **The story's files** stay plain files: Godot imports none of them. The story is **linked** from
-   them in memory, at game start and, in the editor, after each save, from whatever program. Its
-   errors are in Godot's output, and the last good story stays in use. An export plugin puts the
-   files into every exported game, whatever the preset exports, and the extension where the
-   preset leaves it out; it says so when the story has errors. Godot's file dock shows the story's
+   them in memory, when a game started from the editor starts and, in the editor, after each
+   save, from whatever program. Its errors are in Godot's output, and the last good story stays
+   in use. An export plugin builds the story's bundle (§11.4.8) and puts it, and not the story's
+   files, into every exported game, whatever the preset exports, and the extension where the
+   preset leaves it out. An exported game loads the bundle and links nothing. A story with errors
+   isn't exported, and the plugin says why. Godot's file dock shows the story's
    files, and its script editor opens them, as text files.
    There is nothing to enable: a project that has the folder `addons/kreate` has the plugin,
    which adds the autoload `Kreate` where the project has none and shows the `kreate/` settings.
@@ -4431,6 +4446,18 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     leaves it out; nor a struct or a map, as the fork takes none. Where nothing was said: a
     core's Zig type may leave a default out, and one it gives must equal the schema's, as
     Ziggy's type checker wants, but for a union's case with a value, where it gives none.
+89. Decided on 2027-01-02 by the maintainer: `kreate build` writes one file, the story's
+    **bundle** `NAME.kreate.bin` (§11.4.8), and nothing else: the linked story, its language
+    packs and the host's tool files as written, the cast and its schema, with no engine asset in
+    it. `kreate.addStory` embeds it, and the Godot plugin exports it in the place of the story's
+    files, so an exported game links nothing and a story with errors isn't exported. Its entries
+    may be deflated, with `--compress`, the one compression Zig's std writes; they are stored by
+    default. A mod's `kreate build --mod` writes one bundle of its data packs, `MOD.kreate.bin`.
+    The name keeps the image from being taken for a `.kreate` script, as the former
+    `NAME.kreate` was. Where nothing was said: the bundle is a container of the images kreate
+    had, each checked by its own load, not a format of its own
+    ([bundle_format.md](../docs/bundle_format.md)); it is hashed whole with Wyhash; an entry that
+    deflate doesn't make smaller is stored.
 
 ---
 
