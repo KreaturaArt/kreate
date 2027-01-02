@@ -1,0 +1,16 @@
+start chapel
+expect | Father Cray rings the low bell.
+expect | His knees creak.
+expect options: "Ring the next bell", "Go home"
+pick "Ring the next bell"
+expect | Father Cray rings the cracked bell.
+expect | His knees creak louder.
+pick "Ring the next bell"
+expect | Father Cray rings the bell with no tongue.
+expect | His knees have given up creaking.
+pick "Ring the next bell"
+expect | Father Cray rings the low bell.
+expect | His knees have given up creaking.
+pick "Go home"
+expect cray: (tired) | Mind the step. It is wet. It is always wet.
+expect ended

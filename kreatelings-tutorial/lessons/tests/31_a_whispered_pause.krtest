@@ -1,0 +1,8 @@
+start chapel
+expect | Father Cray lifts the trapdoor to the crypt. The stairs are wet.
+expect cray: (hushed) | The bells are down there. All of them.
+expect | Something below hums, and the candle leans toward it.
+expect options: "Ask to go down"
+pick "Ask to go down"
+expect cray: (hushed) | Not tonight. They are sleeping.
+expect ended

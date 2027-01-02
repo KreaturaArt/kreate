@@ -1,0 +1,13 @@
+start chapel
+expect | Father Cray lights the candles, one by one.
+expect | The bell with no tongue rings by itself.
+expect cray: (calm) | It does that. Sit down.
+expect options: "Come back tomorrow", "Go home"
+pick "Come back tomorrow"
+expect | Father Cray lights the candles, one by one.
+expect cray: (calm) | It does that. Sit down.
+pick "Come back tomorrow"
+expect | Father Cray lights the candles, one by one.
+expect cray: (calm) | It does that. Sit down.
+pick "Go home"
+expect ended

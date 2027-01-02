@@ -1,0 +1,14 @@
+// One round of three: each bell answers once, in the order seed 4 gives.
+seed 4
+start chapel
+expect cray: (low) | Who is there?
+expect | The bell with no tongue answers him.
+expect options: "Let him ask again", "Go home"
+pick "Let him ask again"
+expect cray: (low) | Who is there?
+expect | The low bell answers him.
+pick "Let him ask again"
+expect cray: (low) | Who is there?
+expect | The cracked bell answers him.
+pick "Go home"
+expect ended

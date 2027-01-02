@@ -1,0 +1,45 @@
+// 32 · Quiz: the chapel
+//
+// Three evenings at the chapel of drowned bells, and each one reads its
+// own way. Everything here comes from lessons 27 to 31. The tests follow
+// you in, out into the fog, in again, out and in once more.
+//
+// Three things went wrong in the copying:
+//
+// - the door creaks, then groans, then creaks again: round and round;
+// - Father Cray smiles as if he expected you only the first evening;
+// - on the third evening he says a word with emphasis, and kreate can't
+//   read how it is written.
+//
+// Mend all three, and save. The tests say where each one shows.
+
+character cray
+    | Father Cray
+end character
+
+area chapel
+    cue door
+        | The chapel door {@cycle: creaks / groans} as you come in.
+        | {@shuffle: The low bell / The cracked bell / The bell with no tongue} hums a little.
+        | Father Cray looks up from his knitting{@once: , as if he expected you}.
+        @stopping: cray: (warm) | You came. The bells said you would.
+        else: cray: (dry) | Again. The bells are pleased. I can tell.
+        else: cray: (hushed) | Stay a while. {@pause(0.5)} They {@em: like} you.
+
+        do ? Step out into the fog
+            go lane
+
+        do ? Go home
+            cray: (warm) | Mind the step. It is always wet.
+            finish
+    end cue
+end area
+
+area lane
+    cue fog
+        | Fog in the lane. Under it, the sea hums the same hymn.
+
+        do ? Go back in
+            go chapel
+    end cue
+end area

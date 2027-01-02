@@ -141,4 +141,34 @@
         .title = "Quiz: the tavern",
         .hint = "Lessons 18, 25 and 20 mend them: a 'var', an '@plural', the order of an 'if'.",
     },
+    .{
+        .path = "lessons/27_bells_in_turn.krt",
+        .title = "Bells in turn",
+        .hint = "Change '@stopping' to '@cycle' in the bells' line; the knees' line is right.",
+    },
+    .{
+        .path = "lessons/28_bells_at_random.krt",
+        .title = "Bells at random",
+        .hint = "Write ' / bell with no tongue' right after 'cracked bell', before the '}'.",
+    },
+    .{
+        .path = "lessons/29_a_bell_rings_once.krt",
+        .title = "A bell rings once",
+        .hint = "After the '| ', write '{@once: ' before the sentence and '}' after its full stop.",
+    },
+    .{
+        .path = "lessons/30_the_sermon_varies.krt",
+        .title = "The sermon varies",
+        .hint = "Write '@stopping: ' before the first 'cray:' line, 'else: ' before the others.",
+    },
+    .{
+        .path = "lessons/31_a_whispered_pause.krt",
+        .title = "A whispered pause",
+        .hint = "The seconds go in brackets, with no colon: '{@pause(0.5)}'.",
+    },
+    .{
+        .path = "lessons/32_the_chapel.krt",
+        .title = "Quiz: the chapel",
+        .hint = "Round and round is '@cycle', only the first time is '@once', and '@em' takes ':'.",
+    },
 ],

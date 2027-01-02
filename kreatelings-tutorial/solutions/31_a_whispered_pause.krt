@@ -1,0 +1,34 @@
+// 31 · A whispered pause
+//
+// Two more forms change how a line is said, not what it says.
+//
+// `{@em: text}` marks its text for emphasis: the game draws it as it
+// likes, in italics perhaps. Like `@stopping`, it is a text form: it
+// takes `:` and its text.
+//
+// `{@pause(0.5)}` asks the game for a pause of half a second, right
+// there in the line. It is a marker: it takes `( )` with the seconds in
+// them, and no `:`, and it prints nothing.
+//
+//     cray: (hushed) | Listen. {@pause(1)} There. {@em: Under} the floor.
+//
+// A test reads a line as it prints, plain: `Listen. There. Under the floor.`
+//
+// Father Cray's pause below is written like a text form, and kreate
+// doesn't read it. Write it as a marker, and save.
+
+character cray
+    | Father Cray
+end character
+
+area chapel
+    cue crypt
+        | Father Cray lifts the trapdoor to the crypt. The stairs are wet.
+        cray: (hushed) | The bells are down there. {@pause(0.5)} {@em: All} of them.
+        | Something below hums, and the candle leans toward it.
+
+        do ? Ask to go down
+            cray: (hushed) | Not tonight. They are sleeping.
+            finish
+    end cue
+end area

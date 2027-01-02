@@ -1,0 +1,33 @@
+// 28 · Bells at random
+//
+// Father Cray has three drowned bells, and he never knows which of them
+// will answer him.
+//
+// `{@shuffle: a / b / c}` picks a choice each time the line is read, in a
+// new order each round: every choice once a round, and never the same one
+// twice in a row.
+//
+//     | The sea {@shuffle: hums / sighs / says nothing}.
+//
+// Random lines are hard to test, so this lesson's test starts with
+// `seed 4`: the dice then fall the same way on every run of the test. In
+// the game each evening falls its own way.
+//
+// The book names only two of the bells. Add the third, `the bell with no
+// tongue`, as the last choice, and save.
+
+character cray
+    | Father Cray
+end character
+
+area chapel
+    cue bells again
+        cray: (low) | Who is there?
+        | The {@shuffle: low bell / cracked bell / bell with no tongue} answers him.
+
+        do again ? Let him ask again
+
+        do ? Go home
+            finish
+    end cue
+end area

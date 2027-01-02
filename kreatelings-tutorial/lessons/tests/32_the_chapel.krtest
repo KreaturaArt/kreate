@@ -1,0 +1,27 @@
+// Three visits to the chapel, with a walk in the fog between them.
+seed 4
+start chapel
+expect | The chapel door creaks as you come in.
+expect | The bell with no tongue hums a little.
+expect | Father Cray looks up from his knitting, as if he expected you.
+expect cray: (warm) | You came. The bells said you would.
+expect options: "Step out into the fog", "Go home"
+pick "Step out into the fog"
+expect | Fog in the lane. Under it, the sea hums the same hymn.
+expect options: "Go back in"
+pick "Go back in"
+expect | The chapel door groans as you come in.
+expect | The low bell hums a little.
+expect | Father Cray looks up from his knitting.
+expect cray: (dry) | Again. The bells are pleased. I can tell.
+pick "Step out into the fog"
+expect | Fog in the lane. Under it, the sea hums the same hymn.
+pick "Go back in"
+expect | The chapel door creaks as you come in.
+expect | The cracked bell hums a little.
+expect | Father Cray looks up from his knitting.
+expect cray: (hushed) | Stay a while. They like you.
+expect options: "Step out into the fog", "Go home"
+pick "Go home"
+expect cray: (warm) | Mind the step. It is always wet.
+expect ended

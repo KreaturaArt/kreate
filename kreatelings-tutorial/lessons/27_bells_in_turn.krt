@@ -1,0 +1,31 @@
+// 27 · Bells in turn
+//
+// Father Cray keeps the chapel of drowned bells, and no two evenings
+// sound alike. A line can vary by itself: in curly braces, a word with
+// `@` says how, then `:` and the choices, with `/` between them.
+//
+//     | The bell rings {@stopping: low / lower / lowest of all}.
+//
+// `@stopping` shows the choices in turn, one each time the line is read,
+// and then keeps the last one for ever. `@cycle` shows them in turn, round
+// and round: after the last choice comes the first again.
+//
+// Father Cray rings his three bells in turn, round and round, but the
+// book stops at the third. Make the bells cycle, and save.
+
+character cray
+    | Father Cray
+end character
+
+area chapel
+    cue bells again
+        | Father Cray rings the {@stopping: low bell / cracked bell / bell with no tongue}.
+        | His knees {@stopping: creak / creak louder / have given up creaking}.
+
+        do again ? Ring the next bell
+
+        do ? Go home
+            cray: (tired) | Mind the step. It is wet. It is always wet.
+            finish
+    end cue
+end area

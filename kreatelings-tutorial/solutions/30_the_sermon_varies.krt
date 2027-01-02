@@ -1,0 +1,34 @@
+// 30 · The sermon varies
+//
+// A whole line can vary too, not only words inside it. Put `@stopping:`
+// in front of the first choice, and `else:` in front of each choice after
+// it. Together they are one row:
+//
+//     @stopping: | The pews are empty.
+//     else: | One pew is wet, as if someone sat there.
+//     else: | Every pew is wet.
+//
+// Each time the row is read it shows its next choice, and `@stopping`
+// keeps the last one at the end. `@cycle:`, `@shuffle:` and `@once:` work
+// as a row too, and a choice may be a spoken line.
+//
+// Father Cray's sermon below says all three of its endings every evening.
+// Make it one row that says one ending each evening, and save.
+
+character cray
+    | Father Cray
+end character
+
+area chapel
+    cue sermon again
+        | Father Cray climbs into the pulpit. His carapace clicks on the steps.
+        @stopping: cray: (solemn) | The sea gives back what it takes. Eventually.
+        else: cray: (solemn) | The sea gives back what it takes. Mostly bells.
+        else: cray: (tired) | The sea gives back what it takes. I have stopped asking for my hat.
+
+        do again ? Come back tomorrow
+
+        do ? Go home
+            finish
+    end cue
+end area

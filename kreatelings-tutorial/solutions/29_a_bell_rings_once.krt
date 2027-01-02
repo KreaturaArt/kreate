@@ -1,0 +1,33 @@
+// 29 · A bell rings once
+//
+// Some things happen only once, and are all the more strange for it.
+//
+// `{@once: a / b}` shows its choices in turn, like `@stopping`, and when
+// they are used up it shows nothing at all. The space beside it goes
+// too, and a line left with nothing to print is not shown:
+//
+//     | Father Cray bows{@once: , and the bells bow back}.
+//
+// prints `Father Cray bows, and the bells bow back.` the first time, and
+// `Father Cray bows.` every time after.
+//
+// The first evening you come, the bell with no tongue rings by itself.
+// It never does again, but the book has it ringing every time. Put its
+// line's words in a `{@once: …}`, and save.
+
+character cray
+    | Father Cray
+end character
+
+area chapel
+    cue vespers again
+        | Father Cray lights the candles, one by one.
+        | {@once: The bell with no tongue rings by itself.}
+        cray: (calm) | It does that. Sit down.
+
+        do again ? Come back tomorrow
+
+        do ? Go home
+            finish
+    end cue
+end area

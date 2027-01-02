@@ -1,0 +1,16 @@
+start chapel
+expect | Father Cray climbs into the pulpit. His carapace clicks on the steps.
+expect cray: (solemn) | The sea gives back what it takes. Eventually.
+expect options: "Come back tomorrow", "Go home"
+pick "Come back tomorrow"
+expect | Father Cray climbs into the pulpit. His carapace clicks on the steps.
+expect cray: (solemn) | The sea gives back what it takes. Mostly bells.
+expect options: "Come back tomorrow", "Go home"
+pick "Come back tomorrow"
+expect | Father Cray climbs into the pulpit. His carapace clicks on the steps.
+expect cray: (tired) | The sea gives back what it takes. I have stopped asking for my hat.
+pick "Come back tomorrow"
+expect | Father Cray climbs into the pulpit. His carapace clicks on the steps.
+expect cray: (tired) | The sea gives back what it takes. I have stopped asking for my hat.
+pick "Go home"
+expect ended
