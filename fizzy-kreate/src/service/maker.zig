@@ -86,6 +86,27 @@ pub const Maker = struct {
         return true;
     }
 
+    /// Where the folder chooser for the tutorial begins: the Kreate folder in the writer's
+    /// Documents, or else Documents, or else their home; what it says is empty if there is none.
+    pub fn suggest(maker: *Maker, io: Io) void {
+        maker.said_len = 0;
+        const variable = if (@import("builtin").os.tag == .windows) "USERPROFILE" else "HOME";
+        const home = std.mem.sliceTo(std.c.getenv(variable) orelse return, 0);
+        if (!std.fs.path.isAbsolute(home)) return;
+        const candidates = [_][]const []const u8{ &.{ "Documents", "Kreate" }, &.{"Documents"} };
+        for (candidates) |names| {
+            var buffer: [path_bytes_max]u8 = undefined;
+            var writer: Io.Writer = .fixed(&buffer);
+            writer.writeAll(home) catch continue;
+            for (names) |name| writer.print("{c}{s}", .{ std.fs.path.sep, name }) catch continue;
+            const path = writer.buffered();
+            const stat = Dir.cwd().statFile(io, path, .{}) catch continue;
+            if (stat.kind != .directory) continue;
+            return maker.say("{s}", .{path});
+        }
+        maker.say("{s}", .{home});
+    }
+
     fn make_story(maker: *Maker, io: Io, near: []const u8, name: []const u8) Error!void {
         if (!is_folder_name(name)) return maker.refuse("a folder can't be named '{s}'", .{name});
         if (root_of(io, near)) |root| {

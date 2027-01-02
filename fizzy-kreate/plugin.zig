@@ -103,6 +103,7 @@ test {
     _ = @import("src/story_numbers.zig");
     _ = @import("src/story_tests.zig");
     _ = @import("src/test_opening.zig");
+    _ = @import("src/tutorial_view.zig");
     _ = @import("src/variables.zig");
     _ = @import("src/jumps.zig");
 }

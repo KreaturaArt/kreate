@@ -16,6 +16,7 @@ const new_files = @import("new_files.zig");
 const own_snippets = @import("own_snippets.zig");
 const player_commands = @import("player_commands.zig");
 const snippets = @import("snippets.zig");
+const tutorial = @import("tutorial.zig");
 
 const Snippet = snippets.Snippet;
 const widgets = core.widgets;
@@ -49,6 +50,7 @@ const first_rows = rows: {
 
 const last_rows = [_]Row{
     .{},
+    .{ .title = "Tutorial", .command = tutorial.show_id },
     .{ .title = "Help for What Stands Here", .command = help.here_id },
     .{ .title = "The Writer's Guide", .command = help.guide_id },
     .{ .title = "How a Game Talks to a Story", .command = help.concepts_id },

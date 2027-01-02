@@ -686,6 +686,9 @@ pub const calls = struct {
     /// whether it could. `said` is the tutorial's folder, or why there is none. It holds until
     /// the next call.
     pub extern fn kreate_service_learn(chosen: Bytes, said: *Bytes) callconv(.c) bool;
+    /// Where the writer's folder chooser for the tutorial begins, or empty. It holds until the
+    /// next call.
+    pub extern fn kreate_service_suggest(said: *Bytes) callconv(.c) void;
     /// Writes new files, at once, also while the service doesn't run: whether it did. `near` is
     /// the folder for a new story, or else a file or a folder of the story that gets them. `said`
     /// is the path of the new script, what came of the schemas, or why there is none. It holds

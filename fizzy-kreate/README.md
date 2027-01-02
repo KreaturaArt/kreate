@@ -84,6 +84,12 @@ too.
   `set price(.plum) = 9`.
 - The random numbers are the same each time. The dice take others, and the same choices are played
   with them.
+- **The kreatelings tutorial**, as a tour of the editor: *Start the kreatelings Tutorial…*, in the
+  file list while no folder is open and in the *File* menu, writes the lessons of
+  [`kreate learn`](../kreatelings-tutorial/README.md) into a folder that you choose, and opens the
+  first. The view *Tutorial*, in the sidebar, says what the lesson asks and what is wrong with it,
+  checked as you type, has its hint behind a button, and opens the part of the editor that helps
+  with it. Once it is solved, the solution opens beside it. *Kreate › Tutorial* comes back to it.
 - A translated story plays in any of its languages, from the catalogs in `l10n/` as they are saved.
   One that is written from right to left doesn't read well, as fizzy can't draw it yet.
 
@@ -111,6 +117,8 @@ They are in fizzy's command palette:
 | `kreate.playPick` | picks the option with a number |
 | `kreate.playCommand` | does a command of `kreate play`: `send talk(harbour.mara)`, `set coins = 9`, `print coins * 2` |
 | `kreate.back`, `kreate.forward` | over the jumps from these lists and to definitions |
+| `kreate.startTutorial`, `kreate.continueTutorial`, `kreate.tutorial` | the tour: write the lessons into a folder, or open them at the first that isn't solved |
+| `kreate.nextLesson` | goes on once the tour's lesson is solved |
 
 *Next Problem* has the key Ctrl+., or Cmd+. on a Mac, while a file of a story is open. A setting of
 the plugin turns it off. To give the others a key, name the command in fizzy's `keybinds.zon`:

@@ -275,6 +275,12 @@ const exports = struct {
         return written;
     }
 
+    fn kreate_service_suggest(said: *Bytes) callconv(.c) void {
+        var threaded: std.Io.Threaded = .init_single_threaded;
+        maker.suggest(threaded.io());
+        said.* = .of(maker.said());
+    }
+
     fn kreate_service_make(
         making: boundary.Making,
         near: Bytes,

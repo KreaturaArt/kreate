@@ -27,6 +27,7 @@ const story_events = @import("story_events.zig");
 const story_numbers = @import("story_numbers.zig");
 const story_tests = @import("story_tests.zig");
 const travel = @import("travel.zig");
+const tutorial = @import("tutorial.zig");
 const variables = @import("variables.zig");
 const watched = @import("watched.zig");
 
@@ -44,6 +45,7 @@ pub fn register(host: *Host, owner: *sdk.Plugin) !void {
     try building.register(host, owner);
     try own_snippets.register(host, owner);
     try menu.register(host, owner);
+    try tutorial.register(host, owner);
     try host.registerFileRowDecorator(.{ .owner = owner, .draw = draw_mark });
     try host.registerMenuSection(.{
         .id = "kreate.menu.document",
@@ -112,6 +114,13 @@ fn register_surfaces(host: *Host, owner: *sdk.Plugin) !void {
             .keywords = sdk.keywords.ide.sidebar,
             .draw = search.draw_search,
         },
+        .{
+            .id = tutorial.surface_id,
+            .title = "Tutorial",
+            .icon = .{ .tvg = lucide.@"graduation-cap" },
+            .keywords = sdk.keywords.ide.sidebar,
+            .draw = tutorial.draw_tutorial,
+        },
     };
     comptime assert(surfaces.len == scopes.len);
     for (surfaces, 0..) |surface, index| try register_scoped(host, owner, surface, @intCast(index));
@@ -138,7 +147,7 @@ const Scope = struct {
 };
 
 /// One for each of the surfaces above.
-var scopes: [8]Scope = undefined;
+var scopes: [9]Scope = undefined;
 
 /// Draws a surface in a box of its own. When a region swaps one view for another, fizzy draws
 /// the one going out again in the same place, and the lists of two views would have the same
@@ -329,6 +338,8 @@ fn draw_mark(_: ?*anyopaque, path: []const u8, number: usize) void {
 
 /// At the top of each frame: what the service has found since the last one.
 pub fn begin_frame(_: *anyopaque) void {
+    // The tour starts the service for its lessons.
+    tutorial.follow();
     if (!language.is_running()) return;
     problems.receive();
     outline.receive();

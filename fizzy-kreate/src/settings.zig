@@ -29,6 +29,10 @@ const Settings = struct {
         .description = "What Variables watches: a line for each expression, with its story's " ++
             "path and a tab before it. It is changed there.",
     }) = .init(""),
+    tutorial_folder: Value([]const u8, .{
+        .description = "The folder of the kreatelings tutorial, which the tour continues in. " ++
+            "It is set when the tour writes the lessons.",
+    }) = .init(""),
 };
 const Schema = sdk.settings.Schema(Settings);
 
@@ -70,6 +74,11 @@ pub fn watched_expressions() []const u8 {
     return values.watched_expressions.get();
 }
 
+/// Of the tour, or empty before it wrote the lessons.
+pub fn tutorial_folder() []const u8 {
+    return values.tutorial_folder.get();
+}
+
 /// Shows all kinds but those in `kinds`, from now on.
 pub fn set_hidden_information(kinds: []const u8) void {
     var changed = values;
@@ -101,6 +110,12 @@ pub fn set_watched_expressions(lines: []const u8) void {
     keep(&changed);
 }
 
+pub fn set_tutorial_folder(folder: []const u8) void {
+    var changed = values;
+    changed.tutorial_folder.set(folder);
+    keep(&changed);
+}
+
 /// Has fizzy keep the settings as `changed`, whose texts are copied.
 fn keep(changed: *const Settings) void {
     const host = sdk.host();
@@ -112,6 +127,7 @@ fn keep(changed: *const Settings) void {
         .shows_watches = changed.shows_watches.get(),
         .runs_tests_always = changed.runs_tests_always.get(),
         .watched_expressions = changed.watched_expressions.get(),
+        .tutorial_folder = changed.tutorial_folder.get(),
     }, .{}, &blob.writer) catch return;
     Schema.applyZon(&values, blob.written());
     Schema.store(host, id, values);
