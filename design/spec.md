@@ -705,8 +705,8 @@ an item reads its own entry (rule 2).
    A replacement keeps the translation of each marked text that is the shipped one at its path,
    so a balance patch, which changes numbers, changes nothing of what is translated; a plural is
    the same with all its forms. The texts it changes have translations of their own in **data
-   packs** (`docs/data_pack_format.md`), one per language, made from a mod's catalogs (§10.2.8)
-   and given after the document (`translate_data(path, packs)`, §11.1.9). A changed text without
+   packs** (`docs/data_pack_format.md`), one per language, made from a mod's catalogs (§10.2.8),
+   all in the mod's bundle (§11.4.8), and given after the document (`translate_data(path, packs)`, §11.1.9). A changed text without
    one prints untranslated. A data pack belongs to the bytes of its files, not to a build of the
    story, so a mod outlives an update of the game.
 10. **Editors.** kreate's language server (§11.5) serves `.ziggy` and `.ziggy-schema` files as
@@ -3249,7 +3249,8 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
    §3.6.9) is a warning, and `get_dropped()` names it. The streams (§8.13) are seeded at random when
    the game starts; `seed(n)` seeds them alike.
 6. **Data and texts.** `set_data(path, text)` takes the document's text and `translate_data(path,
-   packs)` an array of the packs' bytes. `render(path, slots)` gives a `KreateLine` with `text`,
+   packs)` the bytes of the mod's bundle (§11.4.8), or an array of the bytes of data packs, empty
+   for none. `render(path, slots)` gives a `KreateLine` with `text`,
    `spans` and `language`, or null and an error.
 7. **The language** is Godot's: `TranslationServer`'s locale, at the start and whenever it changes.
    `de_AT` is the story's `de_AT`, else its `de`, else the language it is written in.

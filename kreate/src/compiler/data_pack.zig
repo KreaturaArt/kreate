@@ -126,6 +126,7 @@ pub const DataPack = struct {
     parts: Parts,
 
     pub fn code(pack: *const DataPack) []const u8 {
+        assert(pack.parts.languages.len == 1);
         return pack.parts.languages[0].text();
     }
 
@@ -216,8 +217,22 @@ fn layout_of(bytes: []const u8) Fault!Layout {
 /// The bytes of memory `load` needs for the pack `bytes`.
 pub fn load_memory_bytes(bytes: []const u8) Fault!u64 {
     const layout = try layout_of(bytes);
+    return memory_bytes_of(&layout);
+}
+
+/// As `load_memory_bytes`, for a pack of `bytes` bytes that `reader` unpacks: it reads as far as
+/// the counts.
+pub fn load_needs(reader: *std.Io.Reader, bytes: u64) (Fault || std.Io.Reader.Error)!u64 {
+    const layout = Layout.outline(reader, bytes, &.{}) catch |fault| return switch (fault) {
+        error.WrongMagic => error.NotADataPack,
+        else => |other| other,
+    };
+    return memory_bytes_of(&layout);
+}
+
+fn memory_bytes_of(layout: *const Layout) u64 {
     var carver: Carver = .counting_only;
-    _ = carve(&carver, &layout);
+    _ = carve(&carver, layout);
     return carver.used;
 }
 

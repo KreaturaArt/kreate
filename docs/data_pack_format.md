@@ -1,14 +1,18 @@
 # The data pack
 
 A data pack (`kreate/src/compiler/data_pack.zig`, spec §3.6.9) holds what the texts of a mod's data
-files are in one language. A host loads it beside the files that it puts in the place of the
-story's:
+files are in one language. `kreate build --mod` writes one for each language into the mod's bundle
+([bundle_format.md](bundle_format.md)). A host loads that beside the files that it puts in the
+place of the story's:
 
 ```text
 story.set_data(path, bytes, memory, &diagnostic, &lost)   // the mod's file
-kreate.data_pack_memory_bytes(pack_bytes) !u64            // to size the memory before a load
+kreate.ModBundle.memory_bytes(bytes, diagnostic) !u64     // to size the memory before a load
+kreate.ModBundle.load(bytes, memory, diagnostic) !ModBundle
+story.translate_data(path, mod.packs)                     // each checked with the file
+
+kreate.data_pack_memory_bytes(pack_bytes) !u64            // for one pack alone
 kreate.load_data_pack(pack_bytes, memory) !DataPack       // its form checked
-story.translate_data(path, &.{ &german, &french })        // checked with the file
 ```
 
 A text that the mod leaves as shipped isn't in it: the story's language pack has that one

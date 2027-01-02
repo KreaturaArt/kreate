@@ -1,6 +1,6 @@
 //! A mod's translations from end to end (spec §3.6.9, §10.2.8): `kreate lines`, `export`,
 //! `import` and `build` with `--mod`, what a mod's folder may not hold, and the sample mod,
-//! samples/mods/deep_winter, played in German with the packs that the builds write.
+//! samples/mods/deep_winter, played in German with the bundles that the builds write.
 
 const std = @import("std");
 const testing = std.testing;
@@ -111,13 +111,19 @@ test "kreate build --mod: a mod's texts from its files to its packs" {
         \\
     , "");
     try folder.expect_run(&(building ++ .{"--strict"}), .ok, "", "");
-    const bytes = try folder.read("mods/winter.de.kreate");
-    const size = try kreate.data_pack_memory_bytes(bytes);
-    const pack = try kreate.load_data_pack(bytes, try arena.alignedAlloc(u8, alignment, //
-        @intCast(size)));
-    try testing.expectEqualStrings("de", pack.code());
-    try testing.expectEqual(2, pack.parts.texts.len);
-    try testing.expectError(error.FileNotFound, folder.read("mods/winter.fr.kreate"));
+    // French has no catalog yet, and so no pack.
+    const made = try load_mod(&folder, "mods/winter.kreate.bin");
+    try testing.expectEqual(1, made.packs.len);
+    try testing.expectEqualStrings("de", made.packs[0].code());
+    try testing.expectEqual(2, made.packs[0].parts.texts.len);
+    const deflating = building ++ .{ "--compress", "-o", "small.bin" };
+    try folder.expect_run(&deflating, .ok, "", "");
+    const small = try load_mod(&folder, "small.bin");
+    try testing.expectEqualDeep(made.packs[0].parts, small.packs[0].parts);
+    const is_smaller = (try folder.read("small.bin")).len <
+        (try folder.read("mods/winter.kreate.bin")).len;
+    try testing.expect(is_smaller);
+    try testing.expectError(error.FileNotFound, folder.read("mods/winter.de.kreate"));
 }
 
 test "kreate build --mod: a strict build refuses what a catalog has wrong" {
@@ -136,11 +142,11 @@ test "kreate build --mod: a strict build refuses what a catalog has wrong" {
     const id = catalog[own - 5 .. own];
     const remark = try std.fmt.allocPrint(arena, "l10n/de.po:{d}: {s}: 14 characters: " ++
         "the text may have 12\n", .{ line, id });
-    const building = [_][]const u8{ "build", "story", "--mod", mod, "-o", "packs/snow.kreate" };
+    const building = [_][]const u8{ "build", "story", "--mod", mod, "-o", "packs/snow.bin" };
     try folder.expect_run(&(building ++ .{"--strict"}), .failed, "", remark);
     try folder.write("packs/keep", "");
     try folder.expect_run(&building, .ok, "", remark);
-    _ = try folder.read("packs/snow.de.kreate");
+    _ = try load_mod(&folder, "packs/snow.bin");
 }
 
 test "kreate lines --mod: what is no mod" {
@@ -225,13 +231,19 @@ test "kreate export --mod: a text template that a mod changed" {
         \\
     , "");
     _ = try folder.run(&.{ "build", "story", "--mod", mod, "--strict" });
-    const bytes = try folder.read("mods/winter.de.kreate");
-    const size = try kreate.data_pack_memory_bytes(bytes);
-    const pack = try kreate.load_data_pack(bytes, try load_memory(arena, size));
+    const pack = (try load_mod(&folder, "mods/winter.kreate.bin")).packs[0];
     try testing.expectEqual(1, pack.parts.texts.len);
     const text = pack.form_of(&pack.parts.texts[0], 0);
     const whole = "{@plural(n): Brennt {n} Stunde. / Brennt {n} Stunden.}";
     try testing.expectEqualStrings(whole, text);
+}
+
+/// The mod's bundle in `file`.
+fn load_mod(folder: *Folder, file: []const u8) !kreate.ModBundle {
+    const bytes = try folder.read(file);
+    const size = try kreate.ModBundle.memory_bytes(bytes, null);
+    const memory = try load_memory(folder.arena_state.allocator(), size);
+    return kreate.ModBundle.load(bytes, memory, null);
 }
 
 fn load_memory(arena: std.mem.Allocator, bytes: u64) ![]align(kreate.alignment_max) u8 {
@@ -257,16 +269,14 @@ test "the sample mod plays in German" {
     // Its files are as the commands leave them.
     try folder.expect_run(&.{ "lines", stair, "--mod", deep_winter, "--check" }, .ok, "", "");
     _ = try folder.run(&.{ "build", stair, "--strict", "-o", "stair.kreate.bin" });
-    _ = try folder.run(&.{ "build", stair, "--mod", deep_winter, "--strict", "-o", "mod.kreate" });
+    _ = try folder.run(&.{ "build", stair, "--mod", deep_winter, "--strict", "-o", "mod.bin" });
 
     const bytes = try folder.read("stair.kreate.bin");
     const size = try kreate.Bundle.memory_bytes(bytes, null);
     const bundle: kreate.Bundle = try .load(bytes, try load_memory(arena, size), null);
     const linked = bundle.linked;
     const german = bundle.pack("de").?;
-    const own_bytes = try folder.read("mod.de.kreate");
-    const own_size = try kreate.data_pack_memory_bytes(own_bytes);
-    const own = try kreate.load_data_pack(own_bytes, try load_memory(arena, own_size));
+    const own = try load_mod(&folder, "mod.bin");
 
     const playing = try arena.create(kreate.Story);
     const story_memory = try load_memory(arena, kreate.Story.memory_bytes(linked));
@@ -285,7 +295,7 @@ test "the sample mod plays in German" {
     _ = try playing.step();
     // The mod's own name has no German yet; the other relic's is the story's.
     try expect_titles(playing, &.{ "Nimm: Ice Lantern", "Nimm: Salzamulett" });
-    try playing.translate_data("relics", &.{&own});
+    try playing.translate_data("relics", own.packs);
     try expect_titles(playing, &.{ "Nimm: Eislaterne", "Nimm: Salzamulett" });
     _ = try playing.clear_data("relics", &.{});
     try expect_titles(playing, &.{ "Nimm: Laternenglas", "Nimm: Salzamulett" });

@@ -32,8 +32,8 @@ own strings, and a few lines in Austrian German; so is `stair/`, without a table
 
 [mods/deep_winter/](mods/deep_winter/) is a mod of `stair/` (spec §3.6.9, §10.2.8): a
 `relics.ziggy` in the place of the story's, with the German of the three texts it changes.
-`kreate build samples/stair --mod samples/mods/deep_winter` makes its pack, and kreate's own tests
-play it.
+`kreate build samples/stair --mod samples/mods/deep_winter` makes its bundle,
+`deep_winter.kreate.bin`, and kreate's own tests play it.
 
 `02_market_days/` and `03_lighthouse_night/` are single-file stories, each alone in its folder
 with its data beside it (spec §3.1.1). `cabin/` and `stair/` are story folders too, with Ziggy

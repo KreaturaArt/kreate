@@ -51,11 +51,15 @@ pub const Bundle = compiler.bundle.Bundle;
 pub const BundleFault = compiler.bundle.Fault;
 /// Which entry of a bundle a fault is of.
 pub const BundleDiagnostic = compiler.bundle.Diagnostic;
-/// Loads the translations of a mod's data files in one language (§3.6.9), from bytes `kreate
-/// build --mod` made, in `data_pack_memory_bytes` bytes of memory, for `Story.translate_data`.
+/// The translations of a mod's data files in one file (§3.6.9, §11.4.8), from bytes that `kreate
+/// build --mod` wrote: `ModBundle.load`, in `ModBundle.memory_bytes` bytes of memory. Its packs
+/// are what `Story.translate_data` takes.
+pub const ModBundle = compiler.bundle_mod.ModBundle;
+pub const ModBundleFault = compiler.bundle_mod.Fault;
+/// One language of them, and how one alone is loaded, from the bytes of a pack.
+pub const DataPack = compiler.data_pack.DataPack;
 pub const load_data_pack = compiler.data_pack.load;
 pub const data_pack_memory_bytes = compiler.data_pack.load_memory_bytes;
-pub const DataPack = compiler.data_pack.DataPack;
 pub const DataPackFault = compiler.data_pack.Fault;
 /// Per area its cues, options and answer lines with their places in the sources, for a board
 /// or a debugger (§11.1.6): `kreate.cue_table.Table{ .linked = linked }`.

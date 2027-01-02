@@ -23,11 +23,13 @@ bundle.linked                                          // *const Linked
 bundle.pack(language) ?*const Pack                     // null for the source language, and
                                                        // for one the story doesn't have
 bundle.files                                           // []const kreate.File: the tool files
-kreate.ModBundle.load(bytes, memory) !ModBundle       // a mod's
+kreate.ModBundle.memory_bytes(bytes, diagnostic) !u64 // a mod's
+kreate.ModBundle.load(bytes, memory, diagnostic) !ModBundle
 mod.packs                                              // the data packs, for translate_data
 ```
 
-A mod's bundle has its table already, and its load comes with M12.4.
+A mod's bundle is written by `compiler.bundle_mod` with the same calls, from its data packs. Each
+load refuses the other kind (`WrongBundleKind`).
 
 The same story, deflated or not, always gives the same bytes. Writing a loaded bundle the way it
 was written gives its bytes back.

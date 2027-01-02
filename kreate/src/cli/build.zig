@@ -8,8 +8,9 @@
 //! `--compress` deflates what the bundle holds. `--strict`, for a release build, refuses more
 //! than the link does (build_strict.zig). A build that fails writes no file.
 //!
-//! With `--mod`, it checks the data files of a mod of the story, and writes the packs of their
-//! texts alone (build_mod.zig), beside the mod's folder: `winter.de.kreate` for `winter/`.
+//! With `--mod`, it checks the data files of a mod of the story, and writes a bundle of the packs
+//! of their texts alone (build_mod.zig), beside the mod's folder: `winter.kreate.bin` for
+//! `winter/`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -24,8 +25,8 @@ const story_texts = @import("story_texts.zig");
 const Status = @import("root.zig").Status;
 
 const bundle = compiler.bundle;
+const bundle_mod = compiler.bundle_mod;
 const limits = @import("core").limits;
-const pack_extension = ".kreate";
 pub const extension = ".kreate.bin";
 
 const usage = "usage: kreate build [DIR] [--mod MOD] [--strict] [--compress] [-o FILE]\n";
@@ -104,8 +105,10 @@ fn write_files(context: *const Context, options: *const Options) story_texts.Err
         const packs = try build_mod.make(context, options.path, mod_path, options.strict);
         if (packs.len == 0) return .ok;
         const file = options.output orelse
-            (default_output(context, mod_path, pack_extension) orelse return .failed);
-        try write_packs(context, file, packs);
+            (default_output(context, mod_path) orelse return .failed);
+        var parts: bundle_mod.Parts = .{ .packs = packs };
+        if (options.compress) parts.deflated = try bundle_mod.deflate(context.arena, &parts);
+        try write_file(context, file, try bytes_of(context, bundle_mod, &parts));
         return .ok;
     }
     return if (try write_built(context, options) == null) .failed else .ok;
@@ -116,7 +119,7 @@ fn write_built(context: *const Context, options: *const Options) story_texts.Err
     const linking = story.read_and_link(context, options.path) orelse return null;
     if (options.strict and !build_strict.passes(context, &linking)) return null;
     const file = options.output orelse
-        (default_output(context, options.path, extension) orelse return null);
+        (default_output(context, options.path) orelse return null);
     assert(file.len > 0);
     const arena = context.arena;
     const linked = linking.linked.?;
@@ -126,7 +129,7 @@ fn write_built(context: *const Context, options: *const Options) story_texts.Err
         .files = try bundle.tool_files(arena, linking.imported.listing.files),
     };
     if (options.compress) parts.deflated = try bundle.deflate(arena, &parts);
-    try write_file(context, file, try bytes_of(context, &parts));
+    try write_file(context, file, try bytes_of(context, bundle, &parts));
     const codes = try arena.alloc([]const u8, parts.packs.len);
     for (codes, linked.languages[linked.languages.len - codes.len ..]) |*code, *language| {
         code.* = language.text();
@@ -134,37 +137,25 @@ fn write_built(context: *const Context, options: *const Options) story_texts.Err
     return .{ .file = file, .codes = codes };
 }
 
-/// The bundle of `parts`, or said why there is none.
-fn bytes_of(context: *const Context, parts: *const bundle.Parts) story_texts.Error![]const u8 {
-    if (!bundle.fits_limits(parts)) {
-        const message = "the story is larger than its bundle may be: {d} MiB for the linked " ++
-            "story and for each language's pack, {d} MiB for the file";
+/// The bundle of `parts`, which `format` writes, or said why there is none.
+fn bytes_of(
+    context: *const Context,
+    comptime format: type,
+    parts: *const format.Parts,
+) story_texts.Error![]const u8 {
+    if (!format.fits_limits(parts)) {
+        const message = "it is larger than a bundle may be: {d} MiB for the linked story and " ++
+            "for each language's pack, {d} MiB for the file";
         return story_texts.report(context, message, .{
             limits.bundle_entry_bytes_max >> 20, limits.bundle_bytes_max >> 20,
         });
     }
-    const bytes = try context.arena.alloc(u8, @intCast(bundle.image_bytes(parts)));
+    const bytes = try context.arena.alloc(u8, @intCast(format.image_bytes(parts)));
     var writer: std.Io.Writer = .fixed(bytes);
     // The bundle is exactly `image_bytes` long.
-    bundle.write(parts, &writer) catch unreachable;
+    format.write(parts, &writer) catch unreachable;
     assert(writer.end == bytes.len);
     return bytes;
-}
-
-/// Writes a mod's `packs` beside `file`, named after it: `NAME.de.kreate`.
-fn write_packs(
-    context: *const Context,
-    file: []const u8,
-    packs: []const build_mod.Pack,
-) story_texts.Error!void {
-    assert(file.len > 0);
-    const is_named = std.mem.endsWith(u8, file, pack_extension);
-    const stem = if (is_named) file[0 .. file.len - pack_extension.len] else file;
-    for (packs) |*pack| {
-        const parts = .{ stem, pack.code, pack_extension };
-        const name = try std.fmt.allocPrint(context.arena, "{s}.{s}{s}", parts);
-        try write_file(context, name, pack.bytes);
-    }
 }
 
 fn write_file(
@@ -178,13 +169,9 @@ fn write_file(
     };
 }
 
-/// NAME and `own_extension` beside the story's folder or script, NAME its folder's name or its
-/// script's stem; null, and said why, when there is none.
-fn default_output(
-    context: *const Context,
-    path: []const u8,
-    own_extension: []const u8,
-) ?[]const u8 {
+/// `NAME.kreate.bin` beside the story's folder or script, or the mod's folder, NAME the folder's
+/// name or the script's stem; null, and said why, when there is none.
+fn default_output(context: *const Context, path: []const u8) ?[]const u8 {
     assert(path.len > 0);
     const real = context.cwd.realPathFileAlloc(context.io, path, context.arena) catch |failure|
         {
@@ -194,7 +181,7 @@ fn default_output(
     const stem = for ([_][]const u8{ ".krt", ".kreate" }) |script| {
         if (std.mem.endsWith(u8, real, script)) break real[0 .. real.len - script.len];
     } else real;
-    return std.mem.concat(context.arena, u8, &.{ stem, own_extension }) catch {
+    return std.mem.concat(context.arena, u8, &.{ stem, extension }) catch {
         context.err.writeAll("kreate: no memory for the output's name\n") catch {};
         return null;
     };

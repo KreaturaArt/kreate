@@ -222,7 +222,7 @@ IDs, a template and catalogs in the mod's own `l10n/`, by the same commands:
 kreate lines story --mod mods/winter                 # first, and after each change
 kreate export de story --mod mods/winter -o de.po
 kreate import de de.po story --mod mods/winter
-kreate build story --mod mods/winter                 # mods/winter.de.kreate
+kreate build story --mod mods/winter                 # mods/winter.kreate.bin
 ```
 
 Whoever makes the mod runs them, and needs the story's folder for it. What a mod can't change:
@@ -355,14 +355,15 @@ const take = output.text_of(line.take); // "K7Q2M.2", or empty when it has none
 isn't translated yet.
 
 **A mod's file** goes in the place of the story's with `set_data`. The texts that it leaves as they
-were keep their translations. The others get theirs from the packs that came with the mod, of
-however many languages:
+were keep their translations. The others get theirs from the bundle that came with the mod, which
+has a pack for each of its languages:
 
 ```zig
 _ = try game.story.set_data(.relics, bytes, data_memory, &.{});
-const size = try kreate.data_pack_memory_bytes(pack_bytes); // of winter.de.kreate
-const german = try kreate.load_data_pack(pack_bytes, try gpa.alignedAlloc(u8, alignment, size));
-try game.story.translate_data(.relics, &.{&german});
+const size = try kreate.ModBundle.memory_bytes(mod_bytes, null); // of winter.kreate.bin
+const mod_memory = try gpa.alignedAlloc(u8, alignment, size);
+const mod = try kreate.ModBundle.load(mod_bytes, mod_memory, null);
+try game.story.translate_data(.relics, mod.packs);
 ```
 
 Keep both memories as long as the file stands. A pack that was made of other bytes than the file's

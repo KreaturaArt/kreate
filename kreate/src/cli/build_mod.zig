@@ -1,7 +1,8 @@
 //! `kreate build [DIR] --mod MOD` (spec §10.2.8, §11.4.1): checks the mod's data files as a
 //! host's `set_data` does, and makes a data pack (docs/data_pack_format.md) for each language
-//! that the mod has a catalog of. What a catalog has that breaks a rule is told at its line, and
-//! the pack does without it; `--strict` refuses it, as it does for the story (build_packs.zig).
+//! that the mod has a catalog of, for the mod's bundle. What a catalog has that breaks a rule is
+//! told at its line, and the pack does without it; `--strict` refuses it, as it does for the
+//! story (build_packs.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -16,19 +17,13 @@ const catalog_import = compiler.catalog_import;
 const data_pack = compiler.data_pack;
 const Remark = kreate.PackRemark;
 
-pub const Pack = struct {
-    /// `de`.
-    code: []const u8,
-    bytes: []const u8,
-};
-
 /// The packs of the mod at `mod_path` of the story at `path`. That there are none is said.
 pub fn make(
     context: *const Context,
     path: []const u8,
     mod_path: []const u8,
     strict: bool,
-) story_texts.Error![]const Pack {
+) story_texts.Error![]const data_pack.Parts {
     const mod = try mod_texts.link(context, path, mod_path);
     defer mod.close(context);
     assert(mod.files.len > 0);
@@ -38,19 +33,14 @@ pub fn make(
     }
     const texts = try mod_texts.texts_of(context, &mod, mod_path);
     const arena = context.arena;
-    var packs: std.ArrayList(Pack) = .empty;
+    var packs: std.ArrayList(data_pack.Parts) = .empty;
     var remarks: std.ArrayList(Remark) = .empty;
     const codes = mod.linking.linked.?.languages;
     for (codes[1..]) |*code| {
         const translations = try read_language(context, &texts, code.text(), &remarks) orelse
             continue;
-        const parts = try compiler.story_mod.pack(arena, mod.files, &mod.units, code, translations);
-        const bytes = try arena.alloc(u8, @intCast(data_pack.image_bytes(&parts)));
-        var writer: std.Io.Writer = .fixed(bytes);
-        // The image is exactly `image_bytes` long.
-        data_pack.write(&parts, &writer) catch unreachable;
-        assert(writer.end == bytes.len);
-        try packs.append(arena, .{ .code = code.text(), .bytes = bytes });
+        const pack = try compiler.story_mod.pack(arena, mod.files, &mod.units, code, translations);
+        try packs.append(arena, pack);
     }
     const refused = build_packs.write_remarks(context, remarks.items, strict);
     if (strict and refused > 0) return error.Reported;

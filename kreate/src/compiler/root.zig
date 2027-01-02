@@ -73,6 +73,7 @@ pub const story_stats = @import("story_stats.zig");
 pub const po = @import("po.zig");
 pub const bundle = @import("bundle.zig");
 pub const bundle_deflate = @import("bundle_deflate.zig");
+pub const bundle_mod = @import("bundle_mod.zig");
 pub const bundle_table = @import("bundle_table.zig");
 pub const bundle_write = @import("bundle_write.zig");
 pub const pack_image = @import("pack_image.zig");
@@ -258,6 +259,7 @@ test {
     _ = bundle_deflate;
     _ = @import("bundle_test.zig");
     _ = @import("bundle_deflate_test.zig");
+    _ = @import("bundle_mod_test.zig");
     _ = @import("data_pack_test.zig");
     _ = @import("printed_items_test.zig");
     _ = @import("data_printers_test.zig");
