@@ -176,6 +176,7 @@ test {
     _ = @import("stats_test.zig");
     if (@import("cli_options").reads_xliff) _ = @import("xliff_read_test.zig");
     _ = @import("save_test_test.zig");
+    _ = @import("lessons.zig");
     if (serves_editors) _ = @import("lsp_test.zig");
 }
 
