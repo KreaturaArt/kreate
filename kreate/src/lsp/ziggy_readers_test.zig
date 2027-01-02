@@ -80,7 +80,6 @@ fn read_schema(text: []const u8, diagnostic: *kreate_data.Diagnostic) Verdict {
 
 /// What `kreate_data` refuses in a schema that Ziggy takes (spec §3.6.1, §3.6.3, §3.6.4).
 const limits_of_kreate = [_][]const u8{
-    "a union needs at least one case",
     "kreate takes no ",
     "kreate: ",
     "marker",
@@ -151,4 +150,51 @@ test "kreate_data and Ziggy agree on mangled files" {
         // Enough of them still read, and enough don't.
         try testing.expect(taken_count > rounds_max / 10 and taken_count < rounds_max / 10 * 9);
     }
+}
+
+const graph_types_max = 6;
+const graph_members_max = 4;
+
+/// A schema of random structs and unions whose fields name one another, half of them directly:
+/// many have a type without an end, or a union without a case.
+fn write_type_graph(random: std.Random, writer: *std.Io.Writer) !void {
+    const count = random.intRangeAtMost(u32, 1, graph_types_max);
+    assert(count <= graph_types_max);
+    try writer.writeAll("$ = T0\n");
+    for (0..count) |index| {
+        const is_union = random.boolean();
+        try writer.print("{s} T{d} {{", .{ if (is_union) "union" else "struct", index });
+        // One in eight is empty.
+        const is_empty = random.uintLessThan(u32, 8) == 0;
+        const members = if (is_empty) 0 else random.intRangeAtMost(u32, 1, graph_members_max);
+        for (0..members) |member| {
+            const target = random.uintLessThan(u32, count);
+            switch (random.uintLessThan(u32, 8)) {
+                0 => try writer.print(" m{d}: int,", .{member}),
+                1 => try writer.print(" m{d}: ?T{d},", .{ member, target }),
+                2 => try writer.print(" m{d}: []T{d},", .{ member, target }),
+                3 => if (is_union) {
+                    try writer.print(" m{d},", .{member});
+                } else {
+                    try writer.print(" m{d}: {{:}}T{d},", .{ member, target });
+                },
+                else => try writer.print(" m{d}: T{d},", .{ member, target }),
+            }
+        }
+        try writer.writeAll(" }\n");
+    }
+}
+
+test "kreate_data and Ziggy agree on which types have an end" {
+    var prng: std.Random.DefaultPrng = .init(testing.random_seed);
+    const rounds_max = 10_000;
+    var taken_count: u32 = 0;
+    for (0..rounds_max) |_| {
+        var fixed: std.heap.FixedBufferAllocator = .init(&memory);
+        var buffer: [files_test.text_bytes_max]u8 = undefined;
+        var writer: std.Io.Writer = .fixed(&buffer);
+        try write_type_graph(prng.random(), &writer);
+        if (try compare(fixed.allocator(), .schema, writer.buffered())) taken_count += 1;
+    }
+    try testing.expect(taken_count > rounds_max / 10 and taken_count < rounds_max / 10 * 9);
 }

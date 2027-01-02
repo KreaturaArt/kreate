@@ -470,7 +470,6 @@ an item reads its own entry (rule 2).
    empty document, or one with only comments, is a struct whose fields are all left out. A `\u`
    in a string takes four hex digits (`\u00e9`), and a character above U+FFFF is written as
    JSON writes it, in two halves (`\ud83d\ude00`). kreate refuses a little that Ziggy takes:
-   - a union without cases, which no value can have;
    - a string whose `\x` escapes make bytes that aren't UTF-8;
    - a string, a list, a struct or a map as a default (rule 4).
 2. The data file is a read-only value. A path steps into it with dot names: into a struct's
