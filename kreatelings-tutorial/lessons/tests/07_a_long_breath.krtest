@@ -1,0 +1,7 @@
+start quay
+expect | The lighthouse stairs go round and round,
+expect | and Marrow climbs them the way the tide comes in.
+expect marrow: (weary) | Three hundred and twelve steps, scribe,
+expect marrow: (weary) | and every one of them remembers my knees.
+expect | At the top the lamp waits, cold and patient.
+expect ended

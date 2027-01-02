@@ -15,4 +15,30 @@
         .title = "The tide turns",
         .hint = "Cut the lines from 'cue lamp' to its 'end cue', and paste them above 'cue tide'.",
     },
+    .{
+        .path = "lessons/04_the_keeper_speaks.krt",
+        .title = "The keeper speaks",
+        .hint = "Above 'area quay': 'character marrow', '| Old Marrow' and 'end character'.",
+        .introduces = ["character"],
+    },
+    .{
+        .path = "lessons/05_nine_eyes_one_voice.krt",
+        .title = "Nine eyes, one voice",
+        .hint = "In the gull line, write '(gruff)' where it says '(bark)'; not '(@\"bark\")'.",
+    },
+    .{
+        .path = "lessons/06_salt_in_the_margin.krt",
+        .title = "Salt in the margin",
+        .hint = "The line kreate names is the note: put '// ' in front of 'Nobody asks'.",
+    },
+    .{
+        .path = "lessons/07_a_long_breath.krt",
+        .title = "A long breath",
+        .hint = "Put 'marrow: (weary) ' in front of '| and every one of them remembers my knees.'",
+    },
+    .{
+        .path = "lessons/08_the_quay.krt",
+        .title = "Quiz: the quay",
+        .hint = "'//' for the fog note, '(aside)', a speaker after 'scribe. \\', the lamp cue up.",
+    },
 ],

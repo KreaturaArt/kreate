@@ -1,0 +1,11 @@
+start quay
+expect | Dusk on the quay. The boats come in one by one,
+expect | their lamps swinging like slow fireflies.
+expect | Old Marrow climbs the stairs and lights the lamp.
+expect marrow: (weary) | There. Now they can find their way home.
+expect | Then, far under the water, the sea begins to hum.
+expect marrow: (aside) | There you are, old thing.
+expect | Marrow takes out the knitting: a grey scarf, nearly done.
+expect marrow: (warm) | Write it down, scribe.
+expect marrow: (warm) | Every evening is worth a line.
+expect ended

@@ -1,0 +1,32 @@
+// 04 · The keeper speaks
+//
+// Saltmarrow has people in it, and people talk. Before someone can speak
+// in the book, the story must know them. A `character` gives them a name
+// for the script, and under it a `|` line with the name the reader sees:
+//
+//     character marrow
+//         | Old Marrow
+//     end character
+//
+// Write the character at the top of the file, above the area. Then a line
+// that starts with their name and `:` is spoken by them:
+//
+//     marrow: | Evening, scribe.
+//
+// A `|` line right after it is narration again: every spoken line names
+// its speaker.
+//
+// Old Marrow speaks below, but the story has never met them. Declare the
+// character `marrow`, with the name line `| Old Marrow`, and save.
+
+character marrow
+    | Old Marrow
+end character
+
+area quay
+    cue keeper
+        | Old Marrow comes down the lighthouse steps, one at a time.
+        marrow: | Evening, scribe. You have ink on your sleeve.
+        | You do. You always will, now.
+    end cue
+end area

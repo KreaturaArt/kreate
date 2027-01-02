@@ -1,0 +1,37 @@
+// 07 · A long breath
+//
+// Some sentences are too long for one line of the script. A `\` at the
+// very end of a line glues the next line to it: the reader sees one line.
+//
+//     | The fog comes in off the bay, \
+//     | slow and warm.
+//
+// prints `The fog comes in off the bay, slow and warm.`
+//
+// Write the spacing as it reads. The space before the `\` is kept, so it
+// comes between `bay,` and `slow`; without it they would touch. Spaces at
+// the start and end of a line are trimmed, and a run of them becomes one.
+//
+// Glue joins only the lines of one speaker. Narration is a voice of its
+// own, so a spoken line glued to a `|` line is an error. When a spoken line
+// goes on, the next line names its speaker and tone again:
+//
+//     marrow: (weary) | Forty years of stairs, \
+//     marrow: (weary) | and not one of them shorter.
+//
+// Marrow takes a long breath below, and the second half of it has lost its
+// speaker. Give it back `marrow: (weary)` and save.
+
+character marrow
+    | Old Marrow
+end character
+
+area quay
+    cue stairs
+        | The lighthouse stairs go round and round, \
+        | and Marrow climbs them the way the tide comes in.
+        marrow: (weary) | Three hundred and twelve steps, scribe, \
+        marrow: (weary) | and every one of them remembers my knees.
+        | At the top the lamp waits, cold and patient.
+    end cue
+end area

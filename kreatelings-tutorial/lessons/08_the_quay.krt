@@ -1,0 +1,40 @@
+// 08 · Quiz: the quay
+//
+// Your first evening as tide-scribe: the whole dusk on the quay, from the
+// boats coming in to the first hum of the sea. Everything in it is from
+// lessons 01 to 07, and four things in the book have gone wrong:
+//
+// - a note to yourself that the story tries to read;
+// - a tone that is a keyword;
+// - a spoken line glued to a line that lost its speaker;
+// - two cues the wrong way round: Marrow lights the lamp before the sea
+//   hums, never after.
+//
+// Mend them one at a time. Save after each, and read what kreate says:
+// the test names the line it wanted and the line that came.
+
+character marrow
+    | Old Marrow
+end character
+
+area quay
+    cue dusk
+        | Dusk on the quay. The boats come in one by one, \
+        | their lamps swinging like slow fireflies.
+        Check the colour of the fog. Pell says it was green last week.
+    end cue
+
+    cue hum
+        | Then, far under the water, the sea begins to hum.
+        marrow: (side) | There you are, old thing.
+        | Marrow takes out the knitting: a grey scarf, nearly done.
+        marrow: (warm) | Write it down, scribe. \
+        | Every evening is worth a line.
+    end cue
+
+    cue lamp
+        | Old Marrow climbs the stairs and lights the lamp.
+        // A match from the left pocket. Always the left.
+        marrow: (weary) | There. Now they can find their way home.
+    end cue
+end area

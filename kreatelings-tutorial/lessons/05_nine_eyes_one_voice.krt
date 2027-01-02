@@ -1,0 +1,30 @@
+// 05 · Nine eyes, one voice
+//
+// Old Marrow has nine eyes and only one voice, but that voice has many
+// moods. A tone says how a line is spoken. Write it in brackets between
+// the `:` and the `|`:
+//
+//     marrow: (weary) | Nine eyes, and not one of them sleeps.
+//
+// The game can use the tone to pick a face or a voice for the line. A
+// tone is any word you like, in small letters, except the keywords: the
+// 31 words the script itself is built from, such as `area`, `cue`, `end`
+// and `character`. A tone can't be one of them.
+//
+// Marrow shouts at the gulls below, and the book says `(bark)`. But `bark`
+// is a keyword too (you will meet it in part 5). The test wants
+// the gulls told off `(gruff)`. Change the tone and save.
+
+character marrow
+    | Old Marrow
+end character
+
+area quay
+    cue gulls
+        | Old Marrow watches the bay with all nine eyes.
+        marrow: (weary) | Nine eyes, and not one of them sleeps.
+        | A gull lands on the lamp rope and looks at you.
+        marrow: (bark) | Off my rope, you. Go and haunt a fishing boat.
+        | The gull goes, slowly, to show it was its own idea.
+    end cue
+end area

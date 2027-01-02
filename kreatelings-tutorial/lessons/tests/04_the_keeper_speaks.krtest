@@ -1,0 +1,5 @@
+start quay
+expect | Old Marrow comes down the lighthouse steps, one at a time.
+expect marrow: | Evening, scribe. You have ink on your sleeve.
+expect | You do. You always will, now.
+expect ended

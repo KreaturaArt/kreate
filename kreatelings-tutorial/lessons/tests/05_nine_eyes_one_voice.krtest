@@ -1,0 +1,7 @@
+start quay
+expect | Old Marrow watches the bay with all nine eyes.
+expect marrow: (weary) | Nine eyes, and not one of them sleeps.
+expect | A gull lands on the lamp rope and looks at you.
+expect marrow: (gruff) | Off my rope, you. Go and haunt a fishing boat.
+expect | The gull goes, slowly, to show it was its own idea.
+expect ended

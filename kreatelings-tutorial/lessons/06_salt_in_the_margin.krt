@@ -1,0 +1,31 @@
+// 06 · Salt in the margin
+//
+// The old tide-scribe wrote notes in the margins of the book: what to
+// remember, what to ask, where the ink ran. A line that starts with `//`
+// is such a note, to yourself. The reader never sees it, and the story
+// doesn't read it. A note takes a line of its own, anywhere you like:
+//
+//     // Ask Widow Brine about the tab.
+//     | The tide is out.
+//
+// Every line of these comments is a note too. (After a `|`, though, `//`
+// is only text: the reader would see it.)
+//
+// One of the old scribe's notes in the cue below has lost its `//`, and
+// now the story tries to read it as a line. It can't. Give the note back
+// its `//` and save. (A `|` won't do: then the reader would see it.)
+
+character marrow
+    | Old Marrow
+end character
+
+area quay
+    // The quay at dusk, when the lamp is lit.
+    cue tea
+        | Old Marrow pours two cups of tea on the quay wall.
+        // Marrow salts the tea. Nobody knows why.
+        marrow: (warm) | One for you, and one for whoever is listening.
+        Nobody asks who is listening. Marrow would tell them.
+        | Something under the water hums, once, and is quiet.
+    end cue
+end area

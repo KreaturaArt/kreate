@@ -1,7 +1,8 @@
 // 03 · The tide turns
 //
 // An area holds as many cues as you like. When the story comes into the
-// area, its cues play from the top down, one after the other.
+// area, its cues play from the top down, one after the other, and each
+// plays once on every visit.
 //
 // Old Marrow always lights the lamp before the tide turns. Tonight the
 // book has them the wrong way round, and the test wants the lamp first.

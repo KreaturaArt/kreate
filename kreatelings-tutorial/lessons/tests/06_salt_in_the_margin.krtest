@@ -1,0 +1,5 @@
+start quay
+expect | Old Marrow pours two cups of tea on the quay wall.
+expect marrow: (warm) | One for you, and one for whoever is listening.
+expect | Something under the water hums, once, and is quiet.
+expect ended
