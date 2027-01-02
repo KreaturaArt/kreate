@@ -12,17 +12,18 @@ const parts = [_][]const u8{ "lessons.ziggy", "lessons.ziggy-schema", "lessons",
 const learner_readme = "README.learner.md";
 /// More files than the tutorial will have: its lessons, their tests and solutions.
 const files_max = 1024;
+/// A file of a story is at most 1 MiB (spec §13.1).
+const bytes_max = 1024 * 1024;
 
 pub fn build(b: *std.Build) void {
     var paths: std.ArrayList([]const u8) = .empty;
     for (parts) |part| list_part(b, part, &paths);
     std.mem.sort([]const u8, paths.items, {}, less_than);
-    const written = b.addWriteFiles();
     var source: std.Io.Writer.Allocating = .init(b.allocator);
-    const writer = &source.writer;
-    write_source(writer, paths.items) catch @panic("OOM");
-    for (paths.items) |path| _ = written.addCopyFile(b.path(path), path);
-    _ = written.addCopyFile(b.path(learner_readme), "README.md");
+    write_source(b, &source.writer, paths.items) catch @panic("OOM");
+    // The bytes are in the source, not files beside it: its cache is its text alone, so a
+    // lesson that is gone leaves nothing behind.
+    const written = b.addWriteFiles();
     const root = written.add("kreatelings.zig", source.written());
     _ = b.addModule("kreatelings", .{ .root_source_file = root });
 }
@@ -74,7 +75,7 @@ fn less_than(_: void, left: []const u8, right: []const u8) bool {
     return std.mem.lessThan(u8, left, right);
 }
 
-fn write_source(writer: *std.Io.Writer, paths: []const []const u8) !void {
+fn write_source(b: *std.Build, writer: *std.Io.Writer, paths: []const []const u8) !void {
     try writer.writeAll(
         \\//! The files of kreatelings, made by its build.zig.
         \\
@@ -82,14 +83,32 @@ fn write_source(writer: *std.Io.Writer, paths: []const []const u8) !void {
         \\
         \\/// In path order, the learner's README first.
         \\pub const files = [_]File{
-        \\    .{ .path = "README.md", .bytes = @embedFile("README.md") },
         \\
     );
-    for (paths) |path| {
-        try writer.print("    .{{ .path = \"{s}\", .bytes = @embedFile(\"{s}\") }},\n", .{
-            path,
-            path,
-        });
-    }
+    try write_file(b, writer, "README.md", learner_readme);
+    for (paths) |path| try write_file(b, writer, path, path);
     try writer.writeAll("};\n");
+}
+
+/// The entry of the file at `source_path`, whose path in the tutorial is `path`.
+fn write_file(
+    b: *std.Build,
+    writer: *std.Io.Writer,
+    path: []const u8,
+    source_path: []const u8,
+) !void {
+    const io = b.graph.io;
+    const full = b.root.join(b.allocator, source_path) catch @panic("OOM");
+    const bytes = full.root_dir.handle.readFileAlloc(
+        io,
+        full.sub_path,
+        b.allocator,
+        .limited(bytes_max),
+    ) catch |failure| {
+        std.debug.panic("kreatelings: can't read '{s}': {t}", .{ source_path, failure });
+    };
+    try writer.print("    .{{ .path = \"{s}\", .bytes = \"{f}\" }},\n", .{
+        path,
+        std.zig.fmtString(bytes),
+    });
 }
