@@ -2,7 +2,8 @@
 //! tutorial's files that `kreate learn --init` writes, embedded: the manifest and its schema,
 //! the lessons, their tests and their solutions, and the learner's README. The design README
 //! stays out. kreate's own build depends on it (kreate/build.zig.zon). The list of files is
-//! made at every build from what the folders hold, so a new lesson needs no change here.
+//! made from what the folders hold, so a new lesson needs no change here: the build depends on
+//! each folder and file that it reads, and zig configures it again once one of them changes.
 
 const std = @import("std");
 
@@ -38,6 +39,8 @@ fn list_part(b: *std.Build, part: []const u8, paths: *std.ArrayList([]const u8))
         std.debug.panic("kreatelings: can't read '{s}': {t}", .{ part, failure });
     };
     if (stat.kind != .directory) return add_path(b, paths, part);
+    // zig keeps what a build.zig configured until what it read changes.
+    b.dependOnDirectoryContents(b.path(part));
     var folder = root.openDir(io, full.sub_path, .{ .iterate = true }) catch |failure| {
         std.debug.panic("kreatelings: can't open '{s}': {t}", .{ part, failure });
     };
@@ -47,12 +50,16 @@ fn list_part(b: *std.Build, part: []const u8, paths: *std.ArrayList([]const u8))
     while (walker.next(io) catch |failure| {
         std.debug.panic("kreatelings: can't list '{s}': {t}", .{ part, failure });
     }) |entry| {
-        if (entry.kind != .file) continue;
+        if (entry.kind != .file and entry.kind != .directory) continue;
         if (is_hidden(entry.path)) continue;
         const path = std.mem.concat(b.allocator, u8, &.{ part, "/", entry.path }) catch
             @panic("OOM");
         std.mem.replaceScalar(u8, path, '\\', '/');
-        add_path(b, paths, path);
+        if (entry.kind == .directory) {
+            b.dependOnDirectoryContents(b.path(path));
+        } else {
+            add_path(b, paths, path);
+        }
     }
 }
 
@@ -98,6 +105,7 @@ fn write_file(
     source_path: []const u8,
 ) !void {
     const io = b.graph.io;
+    b.dependOnFileContents(b.path(source_path));
     const full = b.root.join(b.allocator, source_path) catch @panic("OOM");
     const bytes = full.root_dir.handle.readFileAlloc(
         io,
