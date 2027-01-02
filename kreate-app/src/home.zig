@@ -56,6 +56,9 @@ const Row = struct {
 const rows = [_]Row{
     .{ .title = "New Story…", .command = "kreate.newStory" },
     .{ .title = "Open Folder", .command = "fizzy.openFolder", .keys = "open_folder" },
+    // The plugin's tour says which of the two it can (spec §11.6.11).
+    .{ .title = "Start the kreatelings Tutorial…", .command = "kreate.startTutorial" },
+    .{ .title = "Continue the kreatelings Tutorial", .command = "kreate.continueTutorial" },
     .{ .title = "The Writer's Guide", .command = "kreate.showGuide" },
 };
 
@@ -144,6 +147,7 @@ fn draw_start(host: *sdk.Host) !void {
 
     const keybinds = &dvui.currentWindow().keybinds;
     for (rows, 0..) |row, index| {
+        if (is_tour(row) and !host.commandEnabled(row.command)) continue;
         const keys = keybinds.get(row.keys) orelse dvui.enums.Keybind{};
         if (row_button(row.title, keys, index)) try host.runCommand(row.command);
     }
@@ -156,6 +160,11 @@ fn draw_start(host: *sdk.Host) !void {
         .font = dvui.Font.theme(.body).larger(-2),
     });
     if (small_button("Licences")) shows_licences = true;
+}
+
+/// Whether the row is one of the tour's, of which only the one that can run shows.
+fn is_tour(row: Row) bool {
+    return std.mem.endsWith(u8, row.command, "Tutorial");
 }
 
 /// The stories opened last, by their folders' names.

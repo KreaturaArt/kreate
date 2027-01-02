@@ -12,6 +12,7 @@ on:
       - "fizzy-kreate/**"
       - "tree-sitter-kreate/**"
       - "tree-sitter-krtest/**"
+      - "kreatelings-tutorial/**"
       - "kreate/build.zig*"
       - "kreate/src/**"
       - "kreate/tools/lint.zig"
@@ -96,6 +97,11 @@ jobs:
           done
           tail -n 50 "$RUNNER_TEMP/log.txt"
           exit 1
+
+      # The kreatelings tutorial as a writer takes it (spec §11.6.11): started from the first
+      # page, lesson 01 solved in the editor, and continued after a restart.
+      - name: Take the tour
+        run: SDL_VIDEO_DRIVER=offscreen tests/tour.sh zig-out/bin/kreate
 
   package:
     if: inputs.installers

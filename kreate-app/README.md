@@ -42,6 +42,8 @@ mise //kreate-app:package x86_64-macos             # for another one
 - `build.zig` says what fizzy builds the app from. Everything about the editor is in
   `../fizzy-kreate`, and what both need goes there.
 - `src/home.zig` is the page that Kreate shows while nothing is open.
+- `tests/tour.sh` takes the tour of the kreatelings tutorial as a writer would, without a screen,
+  through the app's control socket: `tests/tour.sh zig-out/bin/kreate`. CI runs it.
 - `icons/` has the icon for Windows and macOS, in the sizes that they want, drawn like
   [ICON.png](../ICON.png).
 - `licences.txt` names what is linked into the app. A new fizzy can bring something new.
