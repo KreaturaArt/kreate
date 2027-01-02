@@ -1,0 +1,5 @@
+// The knot was tied on an evening before this one, and stays tied.
+seen nets.last_knot
+start nets
+expect | One net is left, the oldest. Something in the water tugs at it.
+expect options: "Listen to the water"

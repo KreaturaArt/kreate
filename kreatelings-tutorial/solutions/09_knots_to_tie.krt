@@ -1,0 +1,35 @@
+// 09 · Knots to tie
+//
+// Down at the nets, Ansel Knot mends what the sea tore in the night.
+// Tonight he lets you choose what he shows you.
+//
+// A choice is an option. Options stand at the end of a cue, after its
+// lines. `do ?` and a title start one, and the lines under it play when
+// the reader picks it:
+//
+//     do ? Tie a reef knot
+//         ansel: | Right over left, left over right.
+//
+// The title shows in the menu only: the book doesn't print it after the
+// pick. What the reader should read then goes under the option. An option
+// is offered until it is picked, so after a pick the menu comes back with
+// the options that are left.
+//
+// The third knot has lost its `do ?`, so it reads as one more line of the
+// bowline. Write `do ?` in place of its `|` and save.
+
+character ansel
+    | Ansel Knot
+end character
+
+area nets
+    cue knots
+        ansel: | Three knots hold a net together. Pick one, and I'll show you.
+        do ? Tie a reef knot
+            ansel: | Right over left, left over right. Like folding your hands.
+        do ? Tie a bowline
+            ansel: | Up through the hole, round the post, back down. It never slips.
+        do ? Tie a sheet bend
+            ansel: | For two ropes that were never meant to meet.
+    end cue
+end area

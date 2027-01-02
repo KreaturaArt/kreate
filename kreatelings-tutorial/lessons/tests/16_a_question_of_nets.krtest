@@ -1,0 +1,14 @@
+start nets
+expect ansel: | The last net's pulling again. Gently. It always asks gently.
+expect options: "Ask Ansel about the tug", "Keep mending"
+pick "Ask Ansel about the tug"
+expect ansel: | You felt it too, then?
+expect options: "'Yes. Like a hand.'", "'No. Just the tide.'"
+pick "'No. Just the tide.'"
+expect | 'No. Just the tide.'
+expect ansel: | Just the tide. Yes. Let's say that.
+expect ansel: | Either way, it lets go at dawn. It always does.
+expect options: "Keep mending"
+pick "Keep mending"
+expect ansel: | Good. Hands busy, head quiet.
+expect ended

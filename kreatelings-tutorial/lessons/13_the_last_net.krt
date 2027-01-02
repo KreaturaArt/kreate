@@ -1,0 +1,29 @@
+// 13 · The last net
+//
+// Options have the same two words as cues. An option is offered once a
+// visit, until it is picked; `once` makes that once in the whole story,
+// and `again` keeps it in the menu after every pick.
+//
+// An option may also have a name, between `do` and the word, so the book
+// can remember it: the tests here call this one `nets.last_knot`, the
+// option `last_knot` in the area `nets`.
+//
+//     do last_knot once ? Tie the last knot
+//     do again ? Listen to the water
+//
+// An `again` option never runs out, so this evening has no end yet.
+// Lesson 15 gives it one.
+//
+// A knot tied is tied for good, and the water can be listened to as often
+// as you like. Give the knot its `once`, after its name, give the water its
+// `again`, and save.
+
+area nets
+    cue last_net
+        | One net is left, the oldest. Something in the water tugs at it.
+        do last_knot ? Tie the last knot
+            | You tie it tight. Below, the tugging stops, politely.
+        do ? Listen to the water
+            | The water hums, like someone who has forgotten the words.
+    end cue
+end area

@@ -1,0 +1,28 @@
+// The first evening at the nets.
+start nets
+expect | Ansel is already at the nets when you come down. He always is.
+expect | Somewhere under the boards, the sea hums.
+expect ansel: | Pass me things, tide-scribe. That's all the help I want.
+expect options: "Pass the bone needle", "Pass the twine"
+pick "Pass the twine"
+expect ansel: | Not that one. That one's for the drowned. The other.
+expect | Somewhere under the boards, the sea hums.
+expect options: "Pass the bone needle"
+pick "Pass the bone needle"
+expect ansel: | Thank you. It was my mother's, and her mother's.
+expect | Somewhere under the boards, the sea hums.
+expect ended
+
+// The next evening: no greeting, but the sea still hums.
+start nets
+expect | Somewhere under the boards, the sea hums.
+expect ansel: | Pass me things, tide-scribe. That's all the help I want.
+expect options: "Pass the bone needle", "Pass the twine"
+pick "Pass the bone needle"
+expect ansel: | Thank you. It was my mother's, and her mother's.
+expect | Somewhere under the boards, the sea hums.
+expect options: "Pass the twine"
+pick "Pass the twine"
+expect ansel: | Not that one. That one's for the drowned. The other.
+expect | Somewhere under the boards, the sea hums.
+expect ended

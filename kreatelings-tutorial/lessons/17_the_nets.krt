@@ -1,0 +1,57 @@
+// 17 · Quiz: the nets
+//
+// A whole evening at the nets, with a menu that keeps coming back.
+// Everything in it is from lessons 01 to 16, and four things in the book
+// have gone wrong:
+//
+// - the sea should hum after every choice, not only at the start;
+// - you ask about Isolde out loud, but nobody hears you;
+// - the knot can be tied again and again, where a knot tied stays tied;
+// - going home never ends the evening.
+//
+// Mend them one at a time. Save after each, and read what kreate says.
+
+character ansel
+    | Ansel Knot
+end character
+
+character isolde
+    | Isolde
+end character
+
+area nets
+    cue arrival once
+        | Fog on the water. Ansel is at the nets, counting under his breath.
+    end cue
+
+    cue hum
+        | Under the boards, the sea hums.
+    end cue
+
+    cue evening
+        ansel: | Four hundred and twelve. Sit, if you're sitting.
+        do again ? Count the knots with him
+            ansel: | Four hundred and twelve. Still. Good.
+        do ? 'Where's Isolde tonight?'
+            ansel: | At the water's edge. Singing back.
+            go shore
+        do again ? Tie the last knot
+            | The rope pulls, once, as if someone below held the other end.
+            ask
+                say ? 'Let go, now.'
+                say ? 'I'm sorry.'
+                    ansel: (gently) | It knows. They always know.
+            end ask
+            | The rope goes slack.
+        do ? Go home
+            | You leave Ansel counting. The fog walks you to your door.
+    end cue
+end area
+
+area shore
+    cue song
+        | Isolde stands in the shallows. The shell on her arms shines wet.
+        isolde: (singing) | Hush now, hush now, nobody's gone.
+        | Far out, something hums the rest of the tune.
+    end cue
+end area

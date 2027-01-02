@@ -1,0 +1,39 @@
+// 16 · A question of nets
+//
+// Sometimes an answer holds a question of its own. `ask` asks it right
+// where it stands: the options between `ask` and `end ask` are offered at
+// once, and after the reader's answer the lines after `end ask` play.
+//
+//     do ? Ask about the tug
+//         ansel: | You felt it too?
+//         ask
+//             say ? 'Yes.'
+//                 ansel: | Thought so.
+//             say ? 'No.'
+//         end ask
+//         ansel: | Either way, it lets go at dawn.
+//
+// Ansel's question has lost its `end ask`, so the book can't tell where
+// the answers stop and the rest of the evening starts. Write `end ask` on
+// a line of its own, right after Ansel's reply to the second answer, and
+// save.
+
+character ansel
+    | Ansel Knot
+end character
+
+area nets
+    cue tug
+        ansel: | The last net's pulling again. Gently. It always asks gently.
+        do ? Ask Ansel about the tug
+            ansel: | You felt it too, then?
+            ask
+                say ? 'Yes. Like a hand.'
+                    ansel: (quietly) | A hand wants holding. That's all it is.
+                say ? 'No. Just the tide.'
+                    ansel: | Just the tide. Yes. Let's say that.
+            ansel: | Either way, it lets go at dawn. It always does.
+        do ? Keep mending
+            ansel: | Good. Hands busy, head quiet.
+    end cue
+end area

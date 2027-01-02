@@ -1,0 +1,9 @@
+start lighthouse
+expect marrow: | The lamp's lit. Go to bed, or sit with me a while.
+expect options: "Sit with Old Marrow", "Go to bed"
+pick "Sit with Old Marrow"
+expect | Marrow knits. The scarf is for someone who won't come up to wear it.
+expect options: "Sit with Old Marrow", "Go to bed"
+pick "Go to bed"
+expect | You blow out the candle. Under the window, the sea hums you to sleep.
+expect ended

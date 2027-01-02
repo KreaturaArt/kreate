@@ -1,0 +1,12 @@
+start nets
+expect ansel: | Three knots hold a net together. Pick one, and I'll show you.
+expect options: "Tie a reef knot", "Tie a bowline", "Tie a sheet bend"
+pick "Tie a sheet bend"
+expect ansel: | For two ropes that were never meant to meet.
+expect options: "Tie a reef knot", "Tie a bowline"
+pick "Tie a reef knot"
+expect ansel: | Right over left, left over right. Like folding your hands.
+expect options: "Tie a bowline"
+pick "Tie a bowline"
+expect ansel: | Up through the hole, round the post, back down. It never slips.
+expect ended

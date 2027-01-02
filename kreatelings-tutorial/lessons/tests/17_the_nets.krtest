@@ -1,0 +1,24 @@
+// The knots, the last knot, and home.
+start nets
+expect | Fog on the water. Ansel is at the nets, counting under his breath.
+expect | Under the boards, the sea hums.
+expect ansel: | Four hundred and twelve. Sit, if you're sitting.
+expect options: "Count the knots with him", "'Where's Isolde tonight?'", "Tie the last knot",
+    "Go home"
+pick "Count the knots with him"
+expect ansel: | Four hundred and twelve. Still. Good.
+expect | Under the boards, the sea hums.
+expect options: "Count the knots with him", "'Where's Isolde tonight?'", "Tie the last knot",
+    "Go home"
+pick "Tie the last knot"
+expect | The rope pulls, once, as if someone below held the other end.
+expect options: "'Let go, now.'", "'I'm sorry.'"
+pick "'I'm sorry.'"
+expect | 'I'm sorry.'
+expect ansel: (gently) | It knows. They always know.
+expect | The rope goes slack.
+expect | Under the boards, the sea hums.
+expect options: "Count the knots with him", "'Where's Isolde tonight?'", "Go home"
+pick "Go home"
+expect | You leave Ansel counting. The fog walks you to your door.
+expect ended

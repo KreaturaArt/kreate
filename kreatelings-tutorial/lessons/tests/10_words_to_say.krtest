@@ -1,0 +1,11 @@
+start nets
+expect ansel: | Talk if you like. The knots don't mind.
+expect options: "'Who taught you to mend?'", "'Does the humming ever stop?'"
+pick "'Does the humming ever stop?'"
+expect | 'Does the humming ever stop?'
+expect ansel: (quietly) | Once. The winter the bay froze over. That was worse.
+expect options: "'Who taught you to mend?'"
+pick "'Who taught you to mend?'"
+expect | 'Who taught you to mend?'
+expect ansel: | My mother. The sea taught her, one hole at a time.
+expect ended

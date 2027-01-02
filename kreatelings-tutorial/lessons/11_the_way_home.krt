@@ -1,0 +1,34 @@
+// 11 · The way home
+//
+// When every option is picked and nothing is left to show, the evening
+// simply ends. Often something should be read first: the walk home.
+//
+// A `do` with nothing after it is the way out. It is never in the menu.
+// It is taken by itself, when the cue has no other option left to show:
+//
+//     do
+//         | You walk home along the water.
+//
+// When the reader should be able to leave whenever they like, give the
+// way out a title instead, a plain option such as `do ? Leave`: it shows
+// in the menu among the others. Lessons 14 and 15 show where it can lead.
+//
+// Ansel won't let you go before the work is done, but the book offers the
+// walk home from the start. Take its title away, so it is the way out,
+// and save.
+
+character ansel
+    | Ansel Knot
+end character
+
+area nets
+    cue mending
+        ansel: | There's a hole here the size of a gull. Two jobs, then home.
+        do ? Mend the hole
+            ansel: | Good. Now it only lets through the small fish, and the cold.
+        do ? Count the floats
+            ansel: | Thirty. Same as last night. Same as every night. Good.
+        do ? Walk home
+            | The nets are done. You walk home along the water, and it follows.
+    end cue
+end area

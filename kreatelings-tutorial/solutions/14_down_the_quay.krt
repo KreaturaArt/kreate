@@ -1,0 +1,39 @@
+// 14 · Down the quay
+//
+// An evening can move from place to place. `go` and the name of an area
+// take the story there: a new visit, whose cues play from the top down.
+//
+//     do ? Walk down the quay
+//         go quay
+//
+// `go` ends the option right there, so it is the last line of the option:
+// nothing written under it could ever be read.
+//
+// The nets are done, and Old Marrow waits at the lighthouse, but the walk
+// down the quay never gets there. Give the walk a `go quay` as its last
+// line and save.
+
+character ansel
+    | Ansel Knot
+end character
+
+character marrow
+    | Old Marrow
+end character
+
+area nets
+    cue done
+        ansel: | That's the nets. Go on, the lamp will want lighting.
+        do ? Walk down the quay
+            | You count the steps, as Ansel does. Forty-one to the lighthouse.
+            go quay
+        do ? Stay a while
+            ansel: | Suit yourself. The gulls will want your seat.
+    end cue
+end area
+
+area quay
+    cue lamp
+        marrow: (tired) | Evening, tide-scribe. Nine eyes, and I still need the lamp.
+    end cue
+end area

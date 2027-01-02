@@ -1,0 +1,30 @@
+// 15 · Lights out
+//
+// An evening ends by itself when nothing is left to show. But an `again`
+// option is always left, so a menu with one never closes on its own.
+//
+// `finish` ends the evening right there, whatever is still on offer:
+//
+//     do ? Go to bed
+//         | You blow out the candle.
+//         finish
+//
+// Like `go`, `finish` ends the option, so it is the option's last line.
+//
+// You may sit with Old Marrow as long as you like, but going to bed should
+// end the evening, and it doesn't. Give "Go to bed" a `finish` and save.
+
+character marrow
+    | Old Marrow
+end character
+
+area lighthouse
+    cue late
+        marrow: | The lamp's lit. Go to bed, or sit with me a while.
+        do again ? Sit with Old Marrow
+            | Marrow knits. The scarf is for someone who won't come up to wear it.
+        do ? Go to bed
+            | You blow out the candle. Under the window, the sea hums you to sleep.
+            finish
+    end cue
+end area

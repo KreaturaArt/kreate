@@ -1,0 +1,10 @@
+start nets
+expect ansel: | There's a hole here the size of a gull. Two jobs, then home.
+expect options: "Mend the hole", "Count the floats"
+pick "Count the floats"
+expect ansel: | Thirty. Same as last night. Same as every night. Good.
+expect options: "Mend the hole"
+pick "Mend the hole"
+expect ansel: | Good. Now it only lets through the small fish, and the cold.
+expect | The nets are done. You walk home along the water, and it follows.
+expect ended

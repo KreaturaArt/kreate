@@ -1,0 +1,7 @@
+start nets
+expect ansel: | That's the nets. Go on, the lamp will want lighting.
+expect options: "Walk down the quay", "Stay a while"
+pick "Walk down the quay"
+expect | You count the steps, as Ansel does. Forty-one to the lighthouse.
+expect marrow: (tired) | Evening, tide-scribe. Nine eyes, and I still need the lamp.
+expect ended

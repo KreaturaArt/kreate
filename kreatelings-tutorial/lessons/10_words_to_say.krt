@@ -1,0 +1,29 @@
+// 10 · Words to say
+//
+// Ansel talks while he works, and he doesn't mind being asked things.
+//
+// Some choices are words. A `say` option starts with `say ?` and its
+// title shows in the menu, as a `do` option's does. When the reader picks
+// it, the title is printed too, as what the reader says out loud:
+//
+//     say ? 'Who taught you to mend?'
+//         ansel: | My mother. The sea taught her, one hole at a time.
+//
+// Use `do` for what the reader does, and `say` for what the reader says.
+//
+// The second question was written with `do`, so the reader asks it and
+// nobody hears a word. Make it a `say` option and save.
+
+character ansel
+    | Ansel Knot
+end character
+
+area nets
+    cue chatter
+        ansel: | Talk if you like. The knots don't mind.
+        say ? 'Who taught you to mend?'
+            ansel: | My mother. The sea taught her, one hole at a time.
+        do ? 'Does the humming ever stop?'
+            ansel: (quietly) | Once. The winter the bay froze over. That was worse.
+    end cue
+end area

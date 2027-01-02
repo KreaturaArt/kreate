@@ -1,0 +1,13 @@
+// The water can be listened to as often as you like.
+start nets
+expect | One net is left, the oldest. Something in the water tugs at it.
+expect options: "Tie the last knot", "Listen to the water"
+pick "Listen to the water"
+expect | The water hums, like someone who has forgotten the words.
+expect options: "Tie the last knot", "Listen to the water"
+pick "Tie the last knot"
+expect | You tie it tight. Below, the tugging stops, politely.
+expect options: "Listen to the water"
+pick "Listen to the water"
+expect | The water hums, like someone who has forgotten the words.
+expect options: "Listen to the water"

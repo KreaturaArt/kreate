@@ -1,0 +1,38 @@
+// 12 · The hum again
+//
+// A cue's lines show once each time the story comes into its area: once
+// a visit. Two words after a cue's name change that:
+//
+//     cue arrival once     its lines show once in the whole story
+//     cue hum again        its lines show every time the cue plays
+//
+// After each pick, the area's cues are looked at again from the top, and
+// the first one that still has something to show plays. An `again` cue
+// always has, so it plays after every pick. A cue with no options, like
+// these two, plays and lets the next cue go on.
+//
+// The hum should come back after every choice, and Ansel's greeting should
+// be read on the first evening only: the test comes to the nets twice.
+// Give `arrival` its `once` and `hum` its `again`, and save.
+
+character ansel
+    | Ansel Knot
+end character
+
+area nets
+    cue arrival
+        | Ansel is already at the nets when you come down. He always is.
+    end cue
+
+    cue hum
+        | Somewhere under the boards, the sea hums.
+    end cue
+
+    cue work
+        ansel: | Pass me things, tide-scribe. That's all the help I want.
+        do ? Pass the bone needle
+            ansel: | Thank you. It was my mother's, and her mother's.
+        do ? Pass the twine
+            ansel: | Not that one. That one's for the drowned. The other.
+    end cue
+end area

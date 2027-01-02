@@ -1,0 +1,12 @@
+// Down to the shore, to hear Isolde sing.
+start nets
+expect | Fog on the water. Ansel is at the nets, counting under his breath.
+expect | Under the boards, the sea hums.
+expect ansel: | Four hundred and twelve. Sit, if you're sitting.
+pick "'Where's Isolde tonight?'"
+expect | 'Where's Isolde tonight?'
+expect ansel: | At the water's edge. Singing back.
+expect | Isolde stands in the shallows. The shell on her arms shines wet.
+expect isolde: (singing) | Hush now, hush now, nobody's gone.
+expect | Far out, something hums the rest of the tune.
+expect ended
