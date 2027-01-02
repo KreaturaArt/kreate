@@ -41,6 +41,7 @@ The first version.
 - An addon that plays a story in a scene: characters, events by what the player does, a box for the
   dialogue, the game's functions, saves and languages.
 - A dock with the cast, the events and the problems, and a look into the running story.
+- An exported game has the story as one file, which is built and checked at each export.
 
 ### For VS Code
 

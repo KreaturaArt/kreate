@@ -62,7 +62,7 @@ pub fn read(arena: Allocator, root: []const u8) Error![]const kreate.File {
 }
 
 /// Whether the file at `path` is one of the story's or of its translations.
-fn is_story_file(path: []const u8) bool {
+pub fn is_story_file(path: []const u8) bool {
     const files = compiler.story_files;
     return files.kind_of(path) != null or files.is_lock(path) or files.is_catalog(path) or
         files.is_overlay(path);

@@ -95,8 +95,8 @@ fn take_up(director: *KreateDirector, reloading: *Reloading) void {
     const allocator = director.allocator;
     const next = reloading.next.?;
     const before = director.playing.?;
-    const linked = next.linking.linked.?;
-    const old = before.linking.linked.?;
+    const linked = next.linked;
+    const old = before.linked;
     const was_running = !before.story.idle();
     var area = director.path_of(.{ .area = director.current_area() });
     defer area.deinit();

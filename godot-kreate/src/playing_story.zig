@@ -1,13 +1,18 @@
-//! The story that the director plays: its files, the link of them, and the state, each in memory of
-//! its own. Memory is taken when a story is loaded and at no other time.
+//! The story that the director plays: its files and the link of them, or the bundle of an exported
+//! game, and the state, each in memory of its own. Memory is taken when a story is loaded and at no
+//! other time.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
+const godot = @import("godot");
 const kreate = @import("kreate");
 const Cast = @import("cast.zig").Cast;
 const story_folder = @import("story_folder.zig");
 const Translations = @import("translations.zig").Translations;
+const variants = @import("variants.zig");
+
+const FileAccess = godot.class.FileAccess;
 
 const alignment: std.mem.Alignment = .fromByteUnits(kreate.alignment_max);
 const Block = []align(kreate.alignment_max) u8;
@@ -16,19 +21,24 @@ const Block = []align(kreate.alignment_max) u8;
 /// all.
 const link_tries_max = 4;
 
-pub const Error = story_folder.Error || kreate.run.Error || error{
+pub const Error = story_folder.Error || kreate.run.Error || kreate.BundleFault || error{
     /// The story has errors, which the writer was given.
     NotLinked,
+    /// An exported game has no bundle where its story should be.
+    NoBundle,
 };
 
 pub const PlayingStory = struct {
     allocator: Allocator,
-    /// The files' paths and bytes, which the linked story reads.
+    /// The files' paths and bytes, or the bundle's, which the linked story reads.
     arena: std.heap.ArenaAllocator,
     files: []const kreate.File = &.{},
+    /// What the link or the bundle's load takes.
     link_memory: Block = &.{},
     story_memory: Block = &.{},
-    linking: kreate.Linking = undefined,
+    /// The link of the files, or null for a story that a bundle has.
+    linking: ?kreate.Linking = null,
+    linked: *const kreate.Linked = undefined,
     story: kreate.Story = undefined,
     translations: Translations,
     cast: Cast = .{},
@@ -39,10 +49,12 @@ pub const PlayingStory = struct {
         folder: []const u8,
         /// Files that someone else holds: the story keeps a copy.
         files: []const kreate.File,
+        /// The bundle of an exported game, by its path there.
+        bundle: []const u8,
     };
 
-    /// Links the story of `source` and starts its state, bound to `host`. `errors` takes the
-    /// story's errors, a line each. On an error nothing is held.
+    /// Links or loads the story of `source` and starts its state, bound to `host`. `errors` takes
+    /// the story's errors, a line each. On an error nothing is held.
     pub fn init(
         playing: *PlayingStory,
         allocator: Allocator,
@@ -52,13 +64,12 @@ pub const PlayingStory = struct {
     ) Error!void {
         try playing.prepare(allocator, source, errors);
         errdefer playing.deinit();
-        const linked = playing.linking.linked.?;
-        const story_bytes = kreate.Story.memory_bytes(linked);
+        const story_bytes = kreate.Story.memory_bytes(playing.linked);
         playing.story_memory = try allocator.alignedAlloc(u8, alignment, @intCast(story_bytes));
-        playing.story = try .init(linked, playing.story_memory, host);
+        playing.story = try .init(playing.linked, playing.story_memory, host);
     }
 
-    /// Links the story of `source`, and gives it no state yet.
+    /// Links or loads the story of `source`, and gives it no state yet.
     pub fn prepare(
         playing: *PlayingStory,
         allocator: Allocator,
@@ -74,15 +85,44 @@ pub const PlayingStory = struct {
         const files = switch (source) {
             .folder => |root| try story_folder.read(playing.arena.allocator(), root),
             .files => |files| try copy_files(playing.arena.allocator(), files),
+            .bundle => |path| return playing.load(path),
         };
         playing.files = files;
         try playing.link(files);
-        if (playing.linking.linked == null) {
-            playing.linking.write_diagnostics(errors) catch {};
+        const linking = &playing.linking.?;
+        playing.linked = linking.linked orelse {
+            linking.write_diagnostics(errors) catch {};
             return error.NotLinked;
-        }
-        try playing.translations.ready(files, &playing.linking);
+        };
+        try playing.translations.ready(files, linking);
         playing.cast = try .of(playing.arena.allocator(), files);
+    }
+
+    /// Takes the story, its packs and its cast from the bundle at `path`. It comes with the game,
+    /// whose files anyone can change, so everything in it is checked.
+    fn load(playing: *PlayingStory, path: []const u8) Error!void {
+        assert(playing.link_memory.len == 0);
+        const arena = playing.arena.allocator();
+        const bytes = try read_bundle(arena, path);
+        const size = try kreate.Bundle.memory_bytes(bytes, null);
+        playing.link_memory = try playing.allocator.alignedAlloc(u8, alignment, @intCast(size));
+        const bundle: kreate.Bundle = try .load(bytes, playing.link_memory, null);
+        assert(bundle.packs.len == bundle.linked.languages.len -| 1);
+        playing.linked = bundle.linked;
+        playing.translations.bundled = bundle.packs;
+        playing.cast = try .of(arena, bundle.files);
+        assert(playing.linking == null);
+    }
+
+    fn read_bundle(arena: Allocator, path: []const u8) Error![]const u8 {
+        assert(path.len > 0);
+        var place = variants.string_of(path);
+        defer place.deinit();
+        if (!FileAccess.fileExists(place)) return error.NoBundle;
+        var bytes = FileAccess.getFileAsBytes(place);
+        defer bytes.deinit();
+        if (FileAccess.getOpenError() != .ok) return error.Unreadable;
+        return arena.dupe(u8, variants.slice_of(&bytes));
     }
 
     /// Takes over the state of `before`, a story that plays, between two of its steps (spec
@@ -94,7 +134,7 @@ pub const PlayingStory = struct {
         dropped: []kreate.Story.Dropped,
     ) (Allocator.Error || kreate.Story.ReloadError)!kreate.Story.Reloaded {
         assert(playing.story_memory.len == 0);
-        const linked = playing.linking.linked.?;
+        const linked = playing.linked;
         const size: usize = @intCast(try before.story.reload_memory_bytes(linked));
         const memory = try playing.allocator.alignedAlloc(u8, alignment, size);
         errdefer playing.allocator.free(memory);

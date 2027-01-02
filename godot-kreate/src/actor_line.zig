@@ -48,7 +48,7 @@ pub fn propose(
     errors: *std.Io.Writer,
 ) Error!Change {
     assert(handle.len > 0);
-    const linked = playing.linking.linked.?;
+    const linked = playing.linked;
     const declaration = for (linked.tables.characters) |character| {
         const declaration = character.declaration.to_int();
         const found: kreate.places.Path = .of(&linked.tree, declaration);

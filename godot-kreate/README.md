@@ -24,7 +24,7 @@ The editor links the story after each save, from whatever program, and says what
 its output. A game that runs from the editor takes the saved story up at once and plays on. The
 editor's file dock shows the story's files and its script editor opens them: the plugin adds their
 endings to the editor setting `docs/filesystem/textfile_extensions`. An exported game has the story
-whatever its preset exports.
+whatever its preset exports, as one file that the plugin builds at the export.
 
 The dock **Kreate** shows the story beside the open scene. *Cast* lists the characters and props
 with their nodes, and links the node that is selected: the node gets the actor's group, and a
@@ -94,9 +94,11 @@ if $KreateDialogBox.is_reading():
 - `demo/`: the lantern fair of `samples/story` as a game, which `-- --walk-through` has play itself.
   The build puts the addon and a copy of the story into it, so change the story in `samples/`.
 - `editor_checks/`: a project that checks the plugin's part in the editor and in an exported game.
-  The build copies it to `zig-out/editor_checks`, as the plugin writes to the project.
+  The build copies it to `zig-out/editor_checks`, as the plugin writes to the project, and to
+  `zig-out/refused_checks` with a story that has an error, which isn't exported.
 - `checks/`: a project whose scenes check the plugin, one for each part. Its `check.gd` writes down
   what it hears, and fails with exit code 1.
-- `tools/`: what the build runs, which puts macOS's two libraries into one.
+- `tools/`: what the build runs, which puts macOS's two libraries into one, and a script that looks
+  at what an exported pack holds.
 - `spikes/`: the spikes of milestone M0, throwaway code. What they found is in
   [SPIKES.md](SPIKES.md).

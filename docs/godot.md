@@ -135,8 +135,13 @@ read then: `if box.is_reading(): await box.read_all`. An `extern function` is as
 ([translation.md](translation.md)). Godot takes every CSV file for a translation of its own: put an
 empty file `.gdignore` into `l10n/voice` if you keep the voice lists in the project.
 
-**Exporting.** Export as always. The plugin adds the story to every export, whatever the preset
-exports, and says so if it has errors. The editor's part of the addon stays out.
+**Exporting.** Export as always. The plugin builds the story at each export, as
+`kreate build --strict` does, and puts one file into the game, `story.kreate.bin`: the story, its
+translations and its cast. It does so whatever the preset exports. The story's own files stay out,
+and so does the editor's part of the addon; pictures and sounds that you keep in the story's folder
+are exported as any others. A story that a strict build refuses isn't exported: the export fails,
+and its log says why. Godot has no such failure for a pack alone (`--export-pack`): that ends with a
+warning and the exit code 0, but there is no pack.
 
 ## Checking a level without playing it
 

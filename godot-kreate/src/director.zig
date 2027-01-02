@@ -19,6 +19,7 @@ const cast = @import("cast.zig");
 const data_files_module = @import("data_files.zig");
 const language = @import("language.zig");
 const members = @import("members.zig");
+const playing_story = @import("playing_story.zig");
 const reloading_module = @import("reloading.zig");
 const rendering = @import("rendering.zig");
 const reports = @import("reports.zig");
@@ -34,7 +35,7 @@ const Announcements = @import("announcements.zig").Announcements;
 const DebugLog = @import("debug_log.zig").DebugLog;
 const KreateLine = @import("kreate_line.zig").KreateLine;
 const KreateOption = @import("kreate_option.zig").KreateOption;
-const PlayingStory = @import("playing_story.zig").PlayingStory;
+const PlayingStory = playing_story.PlayingStory;
 const Reloading = reloading_module.Reloading;
 
 const Array = godot.builtin.Array;
@@ -42,8 +43,10 @@ const Dictionary = godot.builtin.Dictionary;
 const Heap = kreate.Heap;
 const Node = godot.class.Node;
 const Object = godot.class.Object;
+const Os = godot.class.Os;
 const Output = kreate.output.Output;
 const PackedStringArray = godot.builtin.PackedStringArray;
+const ProjectSettings = godot.class.ProjectSettings;
 const Registry = godot.extension.Registry;
 const String = godot.builtin.String;
 const StringName = godot.builtin.StringName;
@@ -294,7 +297,9 @@ pub const KreateDirector = struct {
         if (director.playing != null) return;
         director.load_story();
         zones.watch(director);
-        director.reloading = Reloading.create(director.allocator);
+        // An exported game's story has no files to watch.
+        const is_bundled = if (director.playing) |playing| playing.linking == null else false;
+        if (!is_bundled) director.reloading = Reloading.create(director.allocator);
     }
 
     pub const _process = reloading_module.process;
@@ -306,28 +311,22 @@ pub const KreateDirector = struct {
         director.playing = null;
     }
 
-    /// The story as its files are now, from its beginning.
+    /// The story as its files are now, or as an exported game has it, from its beginning.
     pub fn load_story(director: *KreateDirector) void {
         assert(director.playing == null);
         var root: [variants.text_bytes_max]u8 = undefined;
         const folder = settings_module.story_folder(&root);
+        var path: [settings_module.bundle_path_bytes_max]u8 = undefined;
+        const source = source_of(folder, &path);
         var buffer: [reports.text_bytes_max]u8 = undefined;
         var errors: std.Io.Writer = .fixed(&buffer);
         const playing = director.allocator.create(PlayingStory) catch @panic("out of memory");
         director.playing = playing;
         const host = bindings_module.host_of(director);
-        playing.init(director.allocator, .{ .folder = folder }, host, &errors) catch |failure| {
+        playing.init(director.allocator, source, host, &errors) catch |failure| {
             director.allocator.destroy(playing);
             director.playing = null;
-            switch (failure) {
-                error.NotLinked => reports.story_errors(folder, errors.buffered()),
-                error.NotAStory => reports.warned("no story in {s}: the project setting " ++
-                    "kreate/story names its folder", .{folder}),
-                else => reports.failed("the story in {s} can't be loaded: {t}", .{
-                    folder, failure,
-                }),
-            }
-            return;
+            return report_unloaded(source, failure, errors.buffered());
         };
         const linked = playing.story.linked;
         director.actors = Actors.init(director.allocator, linked) catch @panic("out of memory");
@@ -339,6 +338,43 @@ pub const KreateDirector = struct {
         // Else every game would shuffle alike.
         playing.story.seed(@truncate(godot.random.randi()));
         language.take_up(director);
+    }
+
+    /// A game that runs from the editor has the story's files, and an exported one the bundle that
+    /// the export plugin made of them, at a path in `path`.
+    fn source_of(
+        folder: []const u8,
+        path: *[settings_module.bundle_path_bytes_max]u8,
+    ) PlayingStory.Source {
+        const bundle = settings_module.bundle_path(folder, path);
+        var editor: String = .fromLatin1("editor");
+        defer editor.deinit();
+        if (!Os.hasFeature(editor)) return .{ .bundle = bundle };
+        // The editor's program also plays an exported pack, which is no folder on the disk.
+        var project: String = .fromLatin1("res://");
+        defer project.deinit();
+        var place = ProjectSettings.globalizePath(project);
+        defer place.deinit();
+        return if (place.isEmpty()) .{ .bundle = bundle } else .{ .folder = folder };
+    }
+
+    fn report_unloaded(
+        source: PlayingStory.Source,
+        failure: playing_story.Error,
+        errors: []const u8,
+    ) void {
+        const place = switch (source) {
+            .folder, .bundle => |path| path,
+            .files => unreachable,
+        };
+        switch (failure) {
+            error.NotLinked => reports.story_errors(place, errors),
+            error.NotAStory => reports.warned("no story in {s}: the project setting " ++
+                "kreate/story names its folder", .{place}),
+            error.NoBundle => reports.failed("the game has no story: {s} is missing, which an " ++
+                "export from Godot's editor puts into it", .{place}),
+            else => reports.failed("the story in {s} can't be loaded: {t}", .{ place, failure }),
+        }
     }
 
     /// Tells the story of its level when the scene has changed: the scene's file, `fair.tscn`,

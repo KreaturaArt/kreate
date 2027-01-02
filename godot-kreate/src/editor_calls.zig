@@ -46,7 +46,7 @@ pub fn get_story_errors(plugin: *KreateEditorPlugin) String {
 fn facts_of(plugin: *KreateEditorPlugin) ?Facts {
     const story = plugin.story orelse return null;
     const good = story.good orelse return null;
-    return .{ .linked = good.linking.linked.?, .folder = story.watch.folder };
+    return .{ .linked = good.linked, .folder = story.watch.folder };
 }
 
 pub fn get_story_actors(plugin: *KreateEditorPlugin) Array {

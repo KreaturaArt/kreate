@@ -53,7 +53,7 @@ pub const EditorStory = struct {
         editor.end_trial();
         const trial = editor.allocator.create(Trial) catch @panic("out of memory");
         const io = editor.watch.threaded.io();
-        trial.init(editor.allocator, io, place, &good.linking) catch |failure| {
+        trial.init(editor.allocator, io, place, &good.linking.?) catch |failure| {
             editor.allocator.destroy(trial);
             reports.failed("the story can't be tried: {t}", .{failure});
             return null;

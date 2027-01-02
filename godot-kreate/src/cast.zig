@@ -27,7 +27,8 @@ const text_bytes_max = 4 * 1024;
 pub const Cast = struct {
     document: ?Document = null,
 
-    /// The cast among the story's `files`, which the link has checked, or none.
+    /// The cast among the story's `files`, which the link or the bundle's load
+    /// has checked, or none.
     pub fn of(arena: Allocator, files: []const kreate.File) Allocator.Error!Cast {
         const file = for (files) |file| {
             if (std.mem.eql(u8, file.path, cast_path)) break file;

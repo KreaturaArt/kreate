@@ -2,6 +2,7 @@
 //! none.
 
 const std = @import("std");
+const assert = std.debug.assert;
 const godot = @import("godot");
 const variants = @import("variants.zig");
 
@@ -17,9 +18,21 @@ pub const player_group_default = "player";
 /// How long an actor that barked at the player stays silent when the player comes near again.
 pub const bark_cooldown_ms_default = 5000;
 
+const bundle_extension = ".kreate.bin";
+pub const bundle_path_bytes_max = variants.text_bytes_max + bundle_extension.len;
+
 /// The folder of the story, in `buffer`, without a `/` at its end.
 pub fn story_folder(buffer: *[variants.text_bytes_max]u8) []const u8 {
     return std.mem.trimEnd(u8, text_of("kreate/story", story_default, buffer), "/");
+}
+
+/// Where an exported game has the bundle of the story in `folder`, in `buffer`: beside it, named
+/// after it, as `kreate build` does.
+pub fn bundle_path(folder: []const u8, buffer: *[bundle_path_bytes_max]u8) []const u8 {
+    assert(folder.len > 0 and folder.len <= variants.text_bytes_max);
+    // The project's own folder, `res://`, has no name.
+    const place = if (folder[folder.len - 1] == ':') story_default else folder;
+    return std.fmt.bufPrint(buffer, "{s}" ++ bundle_extension, .{place}) catch unreachable;
 }
 
 /// Shows the settings in the project's settings, in the editor. One that a project leaves as it is

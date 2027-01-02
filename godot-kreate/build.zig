@@ -33,6 +33,7 @@ fn add_extension(
                 .{ .name = "godot", .module = godot },
                 .{ .name = "kreate", .module = kreate.module("kreate") },
                 .{ .name = "compiler", .module = kreate.module("compiler") },
+                .{ .name = "kreate_cli", .module = kreate.module("cli") },
                 .{ .name = "kreate_data", .module = kreate.module("kreate_data") },
                 .{ .name = "runtime", .module = kreate.module("runtime") },
             },
@@ -195,6 +196,10 @@ fn add_checks(b: *std.Build, addon: *std.Build.Step.WriteFile) void {
         last = &add_godot(b, "checks", last, &.{ "--headless", scene }).step;
     }
     last = add_editor_checks(b, addon, last);
+    // In an exported game, the translations and the cast are the bundle's.
+    last = add_exported_game(b, "checks", last, "Checks", &.{"res://language.tscn"});
+    last = &add_pack_run(b, "Checks.pck", last, &.{"res://box.tscn"}).step;
+    last = add_refused_exports(b, addon, last);
     check.dependOn(add_walk_through(b, last));
 }
 
@@ -251,7 +256,8 @@ fn add_walk_through(b: *std.Build, after: *std.Build.Step) *std.Build.Step {
 }
 
 /// Exports `project` as its `preset` says, and runs the game with `arguments`. It is a pack that
-/// Godot runs, which needs no export templates; the library is in the folder it runs in.
+/// Godot runs, which needs no export templates; the library is in the folder it runs in. It has
+/// the story's bundle and none of its files.
 fn add_exported_game(
     b: *std.Build,
     project: []const u8,
@@ -265,12 +271,85 @@ fn add_exported_game(
     const target = b.fmt("{s}zig-out/exported/{s}", .{ up, pack });
     const exporting = [_][]const u8{ "--headless", "--export-pack", preset, target };
     const exported = add_godot(b, project, after, &exporting);
-    const game = b.addSystemCommand(&.{ "godot", "--headless", "--main-pack", pack });
-    game.addArgs(arguments);
-    game.setCwd(b.path("zig-out/exported"));
-    game.has_side_effects = true;
-    game.step.dependOn(&exported.step);
-    return &game.step;
+    const game = add_pack_run(b, pack, &exported.step, arguments);
+    const holding = add_pack_run(b, pack, &game.step, &.{"--script"});
+    holding.addFileArg(b.path("tools/pack_check.gd"));
+    return &holding.step;
+}
+
+/// A run of the exported `pack`, after `after`.
+fn add_pack_run(
+    b: *std.Build,
+    pack: []const u8,
+    after: *std.Build.Step,
+    arguments: []const []const u8,
+) *std.Build.Step.Run {
+    std.debug.assert(std.mem.endsWith(u8, pack, ".pck"));
+    const run = b.addSystemCommand(&.{ "godot", "--headless", "--main-pack", pack });
+    run.addArgs(arguments);
+    run.setCwd(b.path("zig-out/exported"));
+    run.has_side_effects = true;
+    run.step.dependOn(after);
+    return run;
+}
+
+/// A story with an error keeps a game from being exported: a pack alone, and, where the addon has
+/// Linux's library, a whole game, whose export then fails. Its project is a copy of `editor_checks`
+/// with a file more.
+fn add_refused_exports(
+    b: *std.Build,
+    addon: *std.Build.Step.WriteFile,
+    after: *std.Build.Step,
+) *std.Build.Step {
+    const name = "refused_checks";
+    const project = b.addWriteFiles();
+    _ = project.addCopyDirectory(b.path("editor_checks"), "", .{});
+    _ = project.addCopyDirectory(addon.getDirectory(), "addons/kreate", .{});
+    _ = project.add("story/broken.krt", "area broken\n");
+    const extensions = "res://addons/kreate/kreate.gdextension\n";
+    _ = project.add(".godot/extension_list.cfg", extensions);
+    const files = b.addInstallDirectory(.{
+        .source_dir = project.getDirectory(),
+        .install_dir = .prefix,
+        .install_subdir = name,
+    });
+    files.step.dependOn(after);
+
+    const Export = struct { arguments: []const []const u8, ending: []const u8, exit_code: u8 };
+    const pack: Export = .{
+        .arguments = &.{ "--export-pack", "Everything" },
+        .ending = "pck",
+        // Godot has no way for a plugin to fail this one.
+        .exit_code = 0,
+    };
+    const game: Export = .{
+        .arguments = &.{ "--export-release", "Whole" },
+        .ending = "x86_64",
+        .exit_code = 1,
+    };
+    const host = b.graph.host.result;
+    const has_library = host.os.tag == .linux and host.cpu.arch == .x86_64;
+    const exports = [_]Export{ pack, game };
+    const count: usize = if (has_library) 2 else 1;
+    var last = &files.step;
+    for (exports[0..count]) |*one| {
+        const exporting = add_godot(b, "zig-out/" ++ name, last, &.{"--headless"});
+        exporting.addArgs(one.arguments);
+        exporting.addArg(b.fmt("../exported/refused.{s}", .{one.ending}));
+        exporting.expectExitCode(one.exit_code);
+        exporting.expectStdErrMatch("the export fails, as no game can play the story");
+        exporting.expectStdErrMatch("broken.krt:1:1: no 'end area' closes this area");
+        last = &exporting.step;
+        for ([_][]const u8{ "pck", "x86_64" }) |ending| {
+            const file = b.fmt("zig-out/exported/refused.{s}", .{ending});
+            const gone = b.addSystemCommand(&.{ "test", "!", "-e", file });
+            gone.setCwd(b.path("."));
+            gone.has_side_effects = true;
+            gone.step.dependOn(last);
+            last = &gone.step;
+        }
+    }
+    return last;
 }
 
 /// The spikes of M0 (SPIKES.md): an extension and a project of their own.

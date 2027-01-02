@@ -1,5 +1,6 @@
-//! The language packs of the story that plays (spec §10.5), made from its catalogs when a language
-//! is first asked for: a story that nobody plays translated costs nothing.
+//! The language packs of the story that plays (spec §10.5): those of an exported game's bundle, or
+//! made from the story's catalogs when a language is first asked for, so a story that nobody plays
+//! translated costs nothing.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -16,6 +17,8 @@ const Asked = union(enum) { not_yet, missing, made: *const kreate.Pack };
 pub const Translations = struct {
     /// The packs, and what they are made of.
     arena: std.heap.ArenaAllocator,
+    /// The bundle's, for each language but the story's first. Then there is nothing to make.
+    bundled: ?[]const kreate.Pack = null,
     files: []const kreate.File = &.{},
     linking: *const kreate.Linking = undefined,
     /// By the language's place among the story's.
@@ -49,6 +52,7 @@ pub const Translations = struct {
 
     /// The pack of the story's language at `place`, or null, the reason reported.
     pub fn find(translations: *Translations, place: u32) ?*const kreate.Pack {
+        if (translations.bundled) |packs| return &packs[place - 1];
         assert(place > 0 and place < translations.asked.len);
         const asked = &translations.asked[place];
         if (asked.* == .not_yet) {

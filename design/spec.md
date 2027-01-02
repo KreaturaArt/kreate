@@ -3269,11 +3269,11 @@ scene's name (§8.9): its file's, or its root node's for a scene without a file.
 1. **The story's files** stay plain files: Godot imports none of them. The story is **linked** from
    them in memory, when a game started from the editor starts and, in the editor, after each
    save, from whatever program. Its errors are in Godot's output, and the last good story stays
-   in use. An export plugin builds the story's bundle (§11.4.8) and puts it, and not the story's
-   files, into every exported game, whatever the preset exports, and the extension where the
-   preset leaves it out. An exported game loads the bundle and links nothing. A story with errors
-   isn't exported, and the plugin says why. Godot's file dock shows the story's
-   files, and its script editor opens them, as text files.
+   in use. An export plugin builds the story's bundle (§11.4.8), strictly (§11.4.1), and puts it,
+   and not the story's files, into every exported game, whatever the preset exports, and the
+   extension where the preset leaves it out. An exported game loads the bundle and links nothing.
+   A story that a strict build refuses isn't exported, and the plugin says why. Godot's file dock
+   shows the story's files, and its script editor opens them, as text files.
    There is nothing to enable: a project that has the folder `addons/kreate` has the plugin,
    which adds the autoload `Kreate` where the project has none and shows the `kreate/` settings.
 2. **The Kreate dock.** It follows each save of the story and each change of the open scene.
