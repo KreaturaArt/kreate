@@ -55,6 +55,78 @@ pub fn init(context: *const Context, path: ?[]const u8) Status {
     return .ok;
 }
 
+/// What an editor's tour does with the folder that the writer chose, which is there (spec
+/// §11.6.11): a tutorial's folder stays as it is, an empty folder gets the files, and any other
+/// gets a new `kreatelings` in it. It never writes over a file. The tutorial's folder, from the
+/// arena, or null when it can't be written: then why is written to `context.err`.
+pub fn init_in(context: *const Context, chosen: []const u8) ?[]const u8 {
+    assert(chosen.len > 0);
+    if (!has_tutorial) {
+        context.err.writeAll("kreate: built without the tutorial\n") catch {};
+        return null;
+    }
+    const held = holds(context, chosen) catch |failure| {
+        context.err.print("kreate: can't look into '{s}': {t}\n", .{ chosen, failure }) catch {};
+        return null;
+    };
+    const target = switch (held) {
+        .tutorial => return chosen,
+        .nothing => chosen,
+        .other => std.fs.path.join(context.arena, &.{ chosen, folder_default }) catch {
+            context.err.writeAll("kreate: no memory for the tutorial\n") catch {};
+            return null;
+        },
+    };
+    if (held == .other) {
+        if (context.cwd.statFile(context.io, target, .{})) |_| {
+            const message = "kreate: '{s}' is there already: choose an empty folder\n";
+            context.err.print(message, .{target}) catch {};
+            return null;
+        } else |_| {}
+    }
+    const written = if (held == .nothing)
+        write_each(context, target)
+    else
+        write_all(context, target);
+    written catch |failure| {
+        context.err.print("kreate: can't write the tutorial into '{s}': {t}\n", .{
+            target,
+            failure,
+        }) catch {};
+        return null;
+    };
+    return target;
+}
+
+/// What a folder that is there holds.
+fn holds(context: *const Context, path: []const u8) !enum { nothing, tutorial, other } {
+    var folder = try context.cwd.openDir(context.io, path, .{ .iterate = true });
+    defer folder.close(context.io);
+    if (folder.statFile(context.io, "lessons.ziggy", .{})) |_| {
+        return .tutorial;
+    } else |_| {}
+    var entries = folder.iterate();
+    return if (try entries.next(context.io) == null) .nothing else .other;
+}
+
+/// Writes every file into the empty folder `target`; on a fault, none stays.
+fn write_each(context: *const Context, target: []const u8) !void {
+    assert(files.len > 0);
+    const io = context.io;
+    var folder = try context.cwd.openDir(io, target, .{});
+    defer folder.close(io);
+    // Each name at the top is the tutorial's: the folder was empty.
+    errdefer for (files) |file| {
+        const top = std.mem.sliceTo(file.path, '/');
+        folder.deleteTree(io, top) catch {};
+    };
+    for (files) |file| {
+        assert(file.path.len > 0);
+        if (std.fs.path.dirname(file.path)) |parent| try folder.createDirPath(io, parent);
+        try folder.writeFile(io, .{ .sub_path = file.path, .data = file.bytes });
+    }
+}
+
 /// Writes every file into a folder beside `target`, then renames it to `target`; on a fault,
 /// none stays.
 fn write_all(context: *const Context, target: []const u8) !void {

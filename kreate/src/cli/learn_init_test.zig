@@ -68,6 +68,41 @@ test "the tutorial that --init wrote starts at its first lesson" {
     try testing.expect(!step.shows_hint);
 }
 
+test "a tour writes into an empty folder, into kreatelings in another, and keeps a tutorial" {
+    if (!learn_init.has_tutorial) return error.SkipZigTest;
+    var folder: Folder = .init();
+    defer folder.deinit();
+    var err: std.Io.Writer.Allocating = .init(testing.allocator);
+    defer err.deinit();
+    const context: cli.Context = .{
+        .io = testing.io,
+        .arena = folder.arena_state.allocator(),
+        .gpa = testing.allocator,
+        .cwd = folder.temporary.dir,
+        .out = &err.writer,
+        .err = &err.writer,
+    };
+    const cwd = folder.temporary.dir;
+    try cwd.createDirPath(testing.io, "empty");
+    try testing.expectEqualStrings("empty", learn_init.init_in(&context, "empty").?);
+    try testing.expectEqual(learn_init.files.len, try count_files(&folder, "empty"));
+    // Chosen again, it is the tutorial already.
+    try testing.expectEqualStrings("empty", learn_init.init_in(&context, "empty").?);
+    try testing.expectEqual(learn_init.files.len, try count_files(&folder, "empty"));
+
+    try folder.write("Documents/notes.txt", "mine");
+    const inside = learn_init.init_in(&context, "Documents").?;
+    const expected = try std.fs.path.join(context.arena, &.{ "Documents", "kreatelings" });
+    try testing.expectEqualStrings(expected, inside);
+    _ = try folder.read("Documents/kreatelings/lessons.ziggy");
+    try testing.expectEqualStrings("mine", try folder.read("Documents/notes.txt"));
+    try testing.expectEqual(null, learn_init.init_in(&context, "Documents"));
+    const refused = try std.fmt.allocPrint(context.arena, "kreate: '{s}' is there already: " ++
+        "choose an empty folder\n", .{expected});
+    try testing.expectEqualStrings(refused, err.written());
+    try testing.expectEqual(learn_init.files.len + 1, try count_files(&folder, "Documents"));
+}
+
 /// How many files the folder at `path` holds, in it and below.
 fn count_files(folder: *Folder, path: []const u8) !u32 {
     var root = try folder.temporary.dir.openDir(testing.io, path, .{ .iterate = true });
