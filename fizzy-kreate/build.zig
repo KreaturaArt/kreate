@@ -72,7 +72,13 @@ fn ziggy_grammars(
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
 ) ?*std.Build.Module {
-    const kreate = b.dependency("kreate", .{ .target = target, .optimize = optimize, .lsp = true });
+    const kreate = b.dependency("kreate", .{
+        .target = target,
+        .optimize = optimize,
+        .lsp = true,
+        // The tour of Kreate writes the tutorial (spec §11.6.11).
+        .tutorial = true,
+    });
     const ziggy = kreate.builder.lazyDependency("ziggy", .{
         .target = target,
         .optimize = optimize,
@@ -102,7 +108,13 @@ fn add_service(
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
 ) *std.Build.Module {
-    const kreate = b.dependency("kreate", .{ .target = target, .optimize = optimize, .lsp = true });
+    const kreate = b.dependency("kreate", .{
+        .target = target,
+        .optimize = optimize,
+        .lsp = true,
+        // The tour of Kreate writes the tutorial (spec §11.6.11).
+        .tutorial = true,
+    });
     return b.createModule(.{
         .root_source_file = b.path("src/service.zig"),
         .target = target,

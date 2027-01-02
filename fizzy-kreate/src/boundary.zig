@@ -263,6 +263,10 @@ pub const Order = enum(u8) {
     /// Counts the story's words, and those of the folder in the words, if there is one, now and
     /// after each change, or no longer if `number` is 0.
     count,
+    /// Follows the tutorial in the folder that is the words, for the tour (spec §11.6.11), with
+    /// lesson `number` shown, from 1, or the first that isn't solved for 0; or no longer for no
+    /// words.
+    guide,
 
     /// Whether it is about the story's tests, and not what plays.
     pub fn is_of_tests(order: Order) bool {
@@ -574,6 +578,50 @@ pub const Numbers = extern struct {
 /// The memory of the numbers, with the bytes they point to.
 pub const numbers_bytes_max: u32 = 1024 * 1024;
 
+/// What the tour knows of the lesson that it shows.
+pub const LessonState = enum(u8) {
+    /// No tutorial is followed.
+    none,
+    /// The folder has no tutorial, or one that is wrong: the report says why.
+    broken,
+    unsolved,
+    solved,
+    /// Every lesson is solved, and none was asked for: the last one is shown.
+    done,
+};
+
+/// The lesson that the tour shows, as `kreate learn` checks it, with the texts that are open.
+pub const Lesson = extern struct {
+    /// The tutorial's folder that it is of.
+    root: Bytes = .empty,
+    /// Its story, a script or a folder, and its solution, as paths from where fizzy runs.
+    path: Bytes = .empty,
+    solution: Bytes = .empty,
+    /// The script that the writer edits: the story itself, or a folder's `story.krt`.
+    script: Bytes = .empty,
+    title: Bytes = .empty,
+    /// What it asks, from the script's comments, without their `//`.
+    task: Bytes = .empty,
+    hint: Bytes = .empty,
+    pointer_text: Bytes = .empty,
+    /// What the pointer's button opens, or empty for none (cli's `lessons.views`).
+    pointer_view: Bytes = .empty,
+    /// What `kreate check` and `kreate test` say of it while it isn't solved, a line each, or
+    /// why there is no tutorial.
+    report: Bytes = .empty,
+    /// From 0.
+    index: u32 = 0,
+    count: u32 = 0,
+    /// The first that isn't solved, or `count` once all are.
+    unsolved: u32 = 0,
+    state: LessonState = .none,
+
+    pub const empty: Lesson = .{};
+};
+
+/// The memory of a lesson, with the bytes it points to.
+pub const lesson_bytes_max: u32 = 256 * 1024;
+
 /// The memory of a scene, with the bytes it points to.
 pub const scene_bytes_max: u32 = 4 * 1024 * 1024;
 
@@ -632,6 +680,12 @@ pub const calls = struct {
     pub extern fn kreate_service_tests(tests: *Tests) callconv(.c) State;
     /// The story's numbers, once they are counted anew: they hold until the next ones.
     pub extern fn kreate_service_numbers(numbers: *Numbers) callconv(.c) State;
+    /// The tour's lesson, once it isn't as it was: it holds until the next one.
+    pub extern fn kreate_service_lesson(lesson: *Lesson) callconv(.c) State;
+    /// Writes the tutorial into the folder that the writer chose, at once (cli's `init_in`):
+    /// whether it could. `said` is the tutorial's folder, or why there is none. It holds until
+    /// the next call.
+    pub extern fn kreate_service_learn(chosen: Bytes, said: *Bytes) callconv(.c) bool;
     /// Writes new files, at once, also while the service doesn't run: whether it did. `near` is
     /// the folder for a new story, or else a file or a folder of the story that gets them. `said`
     /// is the path of the new script, what came of the schemas, or why there is none. It holds
@@ -664,4 +718,5 @@ comptime {
     assert(@sizeOf(Tests) == 64);
     assert(@sizeOf(NumberRow) == 48);
     assert(@sizeOf(Numbers) == 80);
+    assert(@sizeOf(Lesson) == 176);
 }

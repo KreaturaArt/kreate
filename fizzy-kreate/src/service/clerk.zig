@@ -6,6 +6,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const kreate = @import("kreate");
+const cli = @import("kreate_cli");
 const lsp_server = @import("lsp_server");
 const boundary = @import("../boundary.zig");
 const Board = @import("board.zig").Board;
@@ -14,6 +15,7 @@ const Counter = @import("counter.zig").Counter;
 const counter_module = @import("counter.zig");
 const desk_module = @import("desk.zig");
 const errands = @import("errands.zig");
+const Guide = @import("guide.zig").Guide;
 const outbox_module = @import("outbox.zig");
 const Player = @import("player.zig").Player;
 const Stand = @import("stand.zig").Stand;
@@ -75,6 +77,7 @@ pub const Clerk = struct {
     player: Player,
     tester: Tester,
     census: Census,
+    guide: Guide,
     job: counter_module.Job,
 
     room: desk_module.Room,
@@ -103,6 +106,7 @@ pub const Clerk = struct {
         clerk.player.init(desk.io);
         clerk.tester.init(desk.io);
         clerk.census.init(desk.io);
+        clerk.guide.init(desk.io);
         clerk.is_serving = false;
         clerk.has_file_events = true;
         clerk.story_mebibytes = limits.story_mebibytes_default;
@@ -149,7 +153,11 @@ pub const Clerk = struct {
             .leave => clerk.close_server(),
             .close => |path| if (clerk.is_serving) clerk.close_file(path, now),
             .text => |*text| if (clerk.open_server(now)) clerk.send_text(text, now),
-            .news => |*news| if (clerk.is_serving) clerk.send_news(news, now),
+            .news => |*news| {
+                // The lessons are on the disk, whether a file of theirs is open or not.
+                clerk.guide.hear();
+                if (clerk.is_serving) clerk.send_news(news, now);
+            },
             .question => |*question| {
                 // Only what the server knows is asked about.
                 assert(clerk.is_serving);
@@ -171,6 +179,8 @@ pub const Clerk = struct {
                 clerk.tester.obey(play);
             } else if (play.order == .count) {
                 clerk.census.obey(play);
+            } else if (play.order == .guide) {
+                clerk.guide.obey(play);
             } else if (play.order == .open and test_script.is_test(play.words.slice())) {
                 clerk.open_by_test(play, now);
             } else clerk.player.take_order(clerk, play);
@@ -183,7 +193,9 @@ pub const Clerk = struct {
             clerk.host.wake();
             return .worked;
         }
-        if (!clerk.is_serving) return if (clerk.test_story()) .worked else .{ .idle = null };
+        if (!clerk.is_serving) {
+            return if (clerk.guide_lesson() or clerk.test_story()) .worked else .{ .idle = null };
+        }
         clerk.server.tick(now) catch unreachable;
         clerk.read_messages();
         clerk.note_links();
@@ -196,7 +208,7 @@ pub const Clerk = struct {
             clerk.host.wake();
             return .worked;
         }
-        if (clerk.count_story() or clerk.test_story()) return .worked;
+        if (clerk.guide_lesson() or clerk.count_story() or clerk.test_story()) return .worked;
         return .{ .idle = clerk.server.wait(now) };
     }
 
@@ -249,6 +261,36 @@ pub const Clerk = struct {
         clerk.stand.finish_numbers(&numbers);
         clerk.host.wake();
         return true;
+    }
+
+    /// Checks the tour's lesson, if something changed since; whether it did.
+    fn guide_lesson(clerk: *Clerk) bool {
+        const links_count = if (clerk.is_serving) clerk.server.links_count else 0;
+        if (!clerk.guide.is_due(links_count)) return false;
+        const memory = clerk.stand.start_lesson();
+        const lesson = clerk.guide.check(clerk.open_files(), links_count, memory);
+        clerk.stand.finish_lesson(&lesson);
+        clerk.host.wake();
+        return true;
+    }
+
+    /// The texts that fizzy has open, by their paths on the disk, for the turn.
+    fn open_files(clerk: *Clerk) []const cli.OpenFile {
+        if (!clerk.is_serving) return &.{};
+        const documents = &clerk.server.documents;
+        const files = clerk.arena.allocator().alloc(cli.OpenFile, documents.count()) catch
+            return &.{};
+        var count: u32 = 0;
+        for (documents.documents, 0..) |document, index| {
+            if (!document.is_open) continue;
+            const slot: u32 = @intCast(index);
+            const path = documents.path_of(slot) orelse continue;
+            const text = documents.text_of(slot) orelse continue;
+            files[count] = .{ .path = path, .bytes = text };
+            count += 1;
+        }
+        assert(count <= files.len);
+        return files[0..count];
     }
 
     /// Whether there is a server now.

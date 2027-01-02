@@ -1,6 +1,7 @@
-//! Where fizzy's thread meets the player (player.zig), the tester (tester.zig) and the census
-//! (census.zig): fizzy leaves orders, which are done one after the other, and finds the scene, the
-//! tests and the numbers as they are once they are done. Neither waits for the other.
+//! Where fizzy's thread meets the player (player.zig), the tester (tester.zig), the census
+//! (census.zig) and the guide (guide.zig): fizzy leaves orders, which are done one after the
+//! other, and finds the scene, the tests, the numbers and the lesson as they are once they are
+//! done. Neither waits for the other.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -41,6 +42,7 @@ pub const Stand = struct {
     scene: Tray(Scene, boundary.scene_bytes_max),
     tests: Tray(boundary.Tests, boundary.rows_bytes_max),
     numbers: Tray(boundary.Numbers, boundary.numbers_bytes_max),
+    lesson: Tray(boundary.Lesson, boundary.lesson_bytes_max),
 
     /// The memory isn't filled.
     pub fn init(stand: *Stand, io: std.Io, left: *std.Io.Event) void {
@@ -52,6 +54,7 @@ pub const Stand = struct {
         stand.scene.init();
         stand.tests.init();
         stand.numbers.init();
+        stand.lesson.init();
     }
 
     // What fizzy's thread does.
@@ -86,6 +89,13 @@ pub const Stand = struct {
         stand.lock.lockUncancelable(stand.io);
         defer stand.lock.unlock(stand.io);
         return stand.numbers.take();
+    }
+
+    /// The tour's lesson, if it isn't as it was the last time.
+    pub fn receive_lesson(stand: *Stand) ?boundary.Lesson {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        return stand.lesson.take();
     }
 
     // What the clerk does.
@@ -136,6 +146,18 @@ pub const Stand = struct {
         stand.lock.lockUncancelable(stand.io);
         defer stand.lock.unlock(stand.io);
         stand.numbers.finish(numbers.*);
+    }
+
+    pub fn start_lesson(stand: *Stand) []align(8) u8 {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        return stand.lesson.start();
+    }
+
+    pub fn finish_lesson(stand: *Stand, lesson: *const boundary.Lesson) void {
+        stand.lock.lockUncancelable(stand.io);
+        defer stand.lock.unlock(stand.io);
+        stand.lesson.finish(lesson.*);
     }
 };
 

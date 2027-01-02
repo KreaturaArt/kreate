@@ -262,6 +262,19 @@ const exports = struct {
         return .found;
     }
 
+    fn kreate_service_lesson(lesson: *boundary.Lesson) callconv(.c) State {
+        const running = the_service orelse return .nothing;
+        lesson.* = running.stand.receive_lesson() orelse return .nothing;
+        return .found;
+    }
+
+    fn kreate_service_learn(chosen: Bytes, said: *Bytes) callconv(.c) bool {
+        var threaded: std.Io.Threaded = .init_single_threaded;
+        const written = maker.learn(threaded.io(), chosen.slice());
+        said.* = .of(maker.said());
+        return written;
+    }
+
     fn kreate_service_make(
         making: boundary.Making,
         near: Bytes,
@@ -296,6 +309,8 @@ test {
     _ = @import("service/story_tests_test.zig");
     _ = @import("service/test_script.zig");
     _ = @import("service/census_test.zig");
+    _ = @import("service/guide.zig");
+    _ = @import("service/guide_test.zig");
     _ = @import("service/snippets_test.zig");
     _ = @import("service/maker_test.zig");
     _ = @import("service/help_topics_test.zig");

@@ -57,6 +57,35 @@ pub const Maker = struct {
         return true;
     }
 
+    /// Writes the tutorial into the folder that the writer chose, as cli's `init_in` does
+    /// (spec §11.6.11); whether it could. What it says is the tutorial's folder, or why not.
+    pub fn learn(maker: *Maker, io: Io, chosen: []const u8) bool {
+        maker.said_len = 0;
+        if (!std.fs.path.isAbsolute(chosen)) {
+            maker.say("no folder was chosen", .{});
+            return false;
+        }
+        var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
+        defer arena_state.deinit();
+        var why: Io.Writer = .fixed(&maker.memory);
+        const context: cli.Context = .{
+            .io = io,
+            .arena = arena_state.allocator(),
+            .gpa = std.heap.smp_allocator,
+            .cwd = .cwd(),
+            .out = &why,
+            .err = &why,
+        };
+        const root = cli.tutorial_init_in(&context, chosen) orelse {
+            const message = std.mem.trimEnd(u8, why.buffered(), "\n");
+            maker.say("{s}", .{std.mem.cutPrefix(u8, message, "kreate: ") orelse message});
+            return false;
+        };
+        maker.say("{s}", .{root});
+        assert(maker.said_len > 0);
+        return true;
+    }
+
     fn make_story(maker: *Maker, io: Io, near: []const u8, name: []const u8) Error!void {
         if (!is_folder_name(name)) return maker.refuse("a folder can't be named '{s}'", .{name});
         if (root_of(io, near)) |root| {

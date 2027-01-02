@@ -51,6 +51,10 @@ pub const tutorial = @import("tutorial.zig");
 /// The tutorial's files that this kreate embeds, if it does, for an editor that writes them as
 /// `kreate learn --init` does.
 pub const tutorial_files = @import("learn_init.zig").files;
+/// Writes them into the folder that a writer chose in an editor.
+pub const tutorial_init_in = @import("learn_init.zig").init_in;
+/// The manifest's lessons, and the views of an editor that a lesson's pointer may name.
+pub const lessons = @import("lessons.zig");
 /// The language packs of a story on the disk, for a player in an editor.
 pub const PackShelf = @import("pack_shelf.zig").Shelf;
 /// What `kreate stats` tells.
