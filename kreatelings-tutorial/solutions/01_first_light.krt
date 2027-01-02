@@ -1,0 +1,18 @@
+// 01 · First light
+//
+// Saltmarrow keeps a book of its evenings, and the one who wrote it went
+// down into the sea. You are the new tide-scribe.
+//
+// A story is made of lines. A line that starts with `|` is narration: the
+// reader sees it as you wrote it.
+//
+//     | The lamp on the quay is lit.
+//
+// The line below has lost its `|`. Give it back and save.
+// (Don't mind `area` and `cue` yet: lesson 02 is about them.)
+
+area quay
+    cue dusk
+        | The lamp on the quay is lit.
+    end cue
+end area

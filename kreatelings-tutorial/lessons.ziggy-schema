@@ -1,0 +1,25 @@
+$ = Tutorial
+
+/// kreatelings' manifest, lessons.ziggy at the tutorial's root (spec §11.4.9): its
+/// lessons, in the order `kreate learn` checks them.
+struct Tutorial {
+    lessons: []Lesson,
+}
+
+/// A story with something missing or wrong, for the writer to mend.
+struct Lesson {
+    /// Its story in lessons/, a .krt file or a folder: "lessons/01_first_light.krt".
+    /// Its solution has the same path in solutions/.
+    path: bytes,
+    /// Its name in `kreate learn --list`: "First light".
+    title: bytes,
+    /// One sentence more than its comments say, shown from its second failure on.
+    hint: bytes,
+    /// Whether its tests must also play every cue and pick every option, as
+    /// `kreate test --cover` has them: for a lesson where the writer writes the tests.
+    cover: bool = false,
+    /// What the editor's tour points to while this lesson is the one to do: a view of
+    /// Kreate, such as "outline". `kreate learn` doesn't read it.
+    pointer: ?bytes,
+}
+

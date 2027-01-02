@@ -1,0 +1,17 @@
+.lessons = [
+    .{
+        .path = "lessons/01_first_light.krt",
+        .title = "First light",
+        .hint = "Put '| ' in front of the sentence: '| The lamp on the quay is lit.'",
+    },
+    .{
+        .path = "lessons/02_the_quay.krt",
+        .title = "The quay",
+        .hint = "Write 'end cue' on a line of its own, right above 'end area'.",
+    },
+    .{
+        .path = "lessons/03_the_tide_turns.krt",
+        .title = "The tide turns",
+        .hint = "Cut the lines from 'cue lamp' to its 'end cue', and paste them above 'cue tide'.",
+    },
+],

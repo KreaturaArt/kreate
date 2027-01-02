@@ -1,0 +1,24 @@
+// 02 · The quay
+//
+// Every evening in Saltmarrow happens somewhere. An `area` is a place: it
+// starts with `area` and its name, and ends with `end area`.
+//
+// Inside an area the evening is told in cues. A `cue` starts with `cue`
+// and its name, and ends with `end cue`. The lines between are its own:
+//
+//     area quay
+//         cue dusk
+//             | The lamp on the quay is lit.
+//         end cue
+//     end area
+//
+// A name is written in small letters, with `_` between its words: `quay`,
+// `old_rope`.
+//
+// The cue below has lost its `end cue`. Give it one and save.
+
+area quay
+    cue fog
+        | Fog comes in off the bay, slow and warm.
+        | Somewhere under it, the sea is humming.
+end area

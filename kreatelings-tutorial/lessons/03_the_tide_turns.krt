@@ -1,0 +1,18 @@
+// 03 · The tide turns
+//
+// An area holds as many cues as you like. When the story comes into the
+// area, its cues play from the top down, one after the other.
+//
+// Old Marrow always lights the lamp before the tide turns. Tonight the
+// book has them the wrong way round, and the test wants the lamp first.
+// Move the cue `lamp` above the cue `tide` and save.
+
+area quay
+    cue tide
+        | The tide turns, and the boats lean toward the sea.
+    end cue
+
+    cue lamp
+        | Old Marrow climbs the lighthouse and lights the lamp.
+    end cue
+end area

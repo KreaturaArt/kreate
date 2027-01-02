@@ -1,0 +1,3 @@
+start quay
+expect | The lamp on the quay is lit.
+expect ended

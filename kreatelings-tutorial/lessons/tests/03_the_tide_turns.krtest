@@ -1,0 +1,4 @@
+start quay
+expect | Old Marrow climbs the lighthouse and lights the lamp.
+expect | The tide turns, and the boats lean toward the sea.
+expect ended

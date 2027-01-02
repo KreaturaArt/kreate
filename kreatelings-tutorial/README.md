@@ -96,7 +96,7 @@ kreatelings-tutorial/
     lessons.ziggy           the order: each lesson's path, hint and check
     lessons.ziggy-schema    its schema
     lessons/                the stories to mend, one file each, or a folder from lesson 39 on
-        tests/              each lesson's story tests, NN_name.krtest
+        tests/              the tests of the one-file lessons, NN_name.krtest
     solutions/              each lesson mended, as the lessons are laid out
 ```
 
@@ -104,6 +104,11 @@ kreatelings-tutorial/
 when it links without an error and its tests pass; lessons 49 to 52, where you write the tests,
 also need every cue and option covered. Nothing else records where you are, so mending an earlier
 lesson back into a broken one sends you back to it.
+
+A lesson's tests are where an editor finds them: those in `lessons/tests/` whose names begin with
+a one-file lesson's, such as `01_first_light.krtest`, and a folder lesson's own `tests/`. A
+lesson's entry in `lessons.ziggy` gives its path, its title, its hint, and `.cover = true` where
+its tests must reach every cue and option.
 
 ## Writing a lesson
 

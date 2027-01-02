@@ -1,0 +1,4 @@
+start quay
+expect | Fog comes in off the bay, slow and warm.
+expect | Somewhere under it, the sea is humming.
+expect ended
