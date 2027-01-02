@@ -2931,7 +2931,11 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    gives each its path, its hint and how it is checked. A lesson is **solved** when it links
    without an error and its story tests (§11.2) pass; a lesson that has the writer write tests is
    checked with `--cover` too. Nothing else records progress: the first lesson that isn't solved
-   is the one to do.
+   is the one to do. A lesson's tests are where an editor finds them (§11.6.7): a folder lesson's
+   own `tests/`, and for a one-file lesson those in `lessons/tests/` whose names begin with its
+   script's. The manifest's schema is kreate's own, and the tutorial keeps a copy of it,
+   `lessons.ziggy-schema`; at most 128 lessons, in at most 1 MiB. The check is a library,
+   `cli.tutorial`, so an editor's tour of the lessons checks them as `kreate learn` does.
    - `kreate learn` prints what the first unsolved lesson needs: the link error, or the failed
      expectation, as `kreate check` and `kreate test` print them, and the lesson's own words
      from its comments stay the writer's guide. From its second failure in a session on, the
@@ -4485,13 +4489,17 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
 90. Decided on 2027-01-02 by the maintainer: kreate has a tutorial, **kreatelings**, after ziglings
     and rustlings, in the top-level folder `kreatelings-tutorial/` (§11.4.9). It is for writers
     and teaches the language, assuming no programming: 46 lessons in seven parts, each part closed
-    by a quiz, 52 steps in all, from a first line to a story of the writer's own with its tests. Embedding in a game
-    stays in the docs. `kreate learn` runs it with nothing but kreate; `kreate learn --init` writes
+    by a quiz, 52 steps in all, from a first line to a story of the writer's own with its tests.
+    Embedding in a game stays in the docs. `kreate learn` runs it with nothing but kreate; `kreate learn --init` writes
     the lessons the binary embeds. Each lesson's solution ships, and is named once the lesson is
     solved. A hint shows from a lesson's second failure on. Its lessons are one running world,
     Saltmarrow, a fishing village where the sea hums at night: cozy horror, melancholic and
     never grim. Where nothing was said: a lesson is checked by its story tests, so progress needs
     no file of its own; CI checks that each lesson fails as it ships and passes with its solution.
+    Later the same day: the check is in the `cli` module, beside the test bench that an editor
+    already takes from it; `kreate.Watcher` gives a story's tests with the option `tests`, so a
+    saved test is checked again; and a row that reads as a sentence without its `|` is told "a
+    text line starts with '|', a spoken one with a name and ':'".
 91. Decided on 2027-01-02 by the maintainer: the Zig bindings take the loaded bundle, in a release
     and in a dev build alike (§11.3.3): `init(&core, &bundle, memory)`, `reload(&bundle, …)` and
     `Texts.init(&bundle)`. `Bundle.load` loads every pack, so `set_language` only switches, needs
