@@ -555,18 +555,57 @@ test "a bundle with any byte of its header, its table or its names changed is re
 fn load_any(_: void, smith: *testing.Smith) anyerror!void {
     var buffer: [4096]u8 align(8) = undefined;
     const length = smith.slice(&buffer);
-    const bytes = buffer[0..length];
-    _ = try expect_fault_or_same(bytes);
-    if (length < @sizeOf(Header)) return;
-    // With a header that holds, the table is read too.
-    const header = header_of(bytes);
-    header.magic = bundle_table.magic.*;
-    header.format_version = bundle_table.format_version;
-    header.endianness = 0x0102_0304;
-    header.kind = @backingInt(bundle_table.Kind.story);
-    header.entries_count = header.entries_count % (bundle_table.entries_max + 1);
+    _ = try expect_fault_or_same(buffer[0..length]);
+    // With a header that holds and entries that nearly do, what reads them is reached too.
+    const count = smith.valueRangeAtMost(u32, 1, 8);
+    const start = bundle_table.names_start(count);
+    @memset(buffer[@min(length, start)..start], 0);
+    const end = @max(std.mem.alignForward(usize, length, 8), start);
+    @memset(buffer[@max(length, start)..end], 0);
+    const bytes = buffer[0..end];
+    header_of(bytes).* = .{
+        .magic = bundle_table.magic.*,
+        .format_version = bundle_table.format_version,
+        .endianness = 0x0102_0304,
+        .kind = @backingInt(bundle_table.Kind.story),
+        .entries_count = count,
+        .bundle_bytes = 0,
+        .hash = 0,
+    };
+    shape_entries(smith, bytes);
     seal(bytes);
     _ = try expect_fault_or_same(bytes);
+}
+
+/// Gives the entries of `bytes` kinds, languages, names and places, most of them right.
+fn shape_entries(smith: *testing.Smith, bytes: []align(8) u8) void {
+    const entries = entries_of(bytes);
+    const codes = [_]Code{ .of("de"), .of("fr"), .of("ja"), Entry.no_language };
+    // At most 7 names of a letter each, padded to a word.
+    assert(entries.len <= 8);
+    const has_files = smith.value(bool);
+    const kind_max: u32 = if (has_files) 2 else 1;
+    const start = bundle_table.names_start(@intCast(entries.len));
+    var at: u32 = @min(start + @as(u32, if (has_files) 8 else 0), @as(u32, @intCast(bytes.len)));
+    var name_start: u32 = 0;
+    for (entries, 0..) |*entry, index| {
+        if (smith.eosWeightedSimple(15, 1)) continue;
+        const kind: u32 = if (index == 0) 0 else smith.valueRangeAtMost(u32, 1, kind_max);
+        const is_file = kind == @backingInt(bundle_table.EntryKind.tool_file);
+        const left: u32 = @intCast(bytes.len - at);
+        const size = smith.valueRangeAtMost(u32, 0, left);
+        entry.* = .{
+            .kind = kind,
+            .coding = 0,
+            .language = if (kind == 1) codes[smith.index(codes.len)] else Entry.no_language,
+            .name = if (is_file) .{ .start = name_start, .count = 1 } else .empty,
+            .offset = at,
+            .stored_bytes = size,
+            .bytes = size,
+        };
+        name_start += entry.name.count;
+        at = @min(std.mem.alignForward(u32, at + size, 8), @as(u32, @intCast(bytes.len)));
+    }
 }
 
 test "fuzz: any bytes load as a named fault or as the bundle they are" {
