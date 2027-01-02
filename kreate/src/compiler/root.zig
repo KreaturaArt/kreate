@@ -71,6 +71,8 @@ pub const unit_lines = @import("unit_lines.zig");
 pub const word_count = @import("word_count.zig");
 pub const story_stats = @import("story_stats.zig");
 pub const po = @import("po.zig");
+pub const bundle = @import("bundle.zig");
+pub const bundle_table = @import("bundle_table.zig");
 pub const pack_image = @import("pack_image.zig");
 pub const po_read = @import("po_read.zig");
 pub const icu_plural = @import("icu_plural.zig");
@@ -251,6 +253,7 @@ test {
     _ = @import("pack_parts.zig");
     _ = @import("language_packs_test.zig");
     _ = @import("pack_image_test.zig");
+    _ = @import("bundle_test.zig");
     _ = @import("data_pack_test.zig");
     _ = @import("printed_items_test.zig");
     _ = @import("data_printers_test.zig");

@@ -12,7 +12,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const builtin = @import("builtin");
 
-const endianness_word: u32 = 0x0102_0304;
+pub const endianness_word: u32 = 0x0102_0304;
 pub const section_alignment = 8;
 
 pub const Fault = error{
@@ -51,7 +51,7 @@ pub const Format = struct {
     element_sizes: []const u32,
 };
 
-fn padding_of(length: u64) u64 {
+pub fn padding_of(length: u64) u64 {
     return std.mem.alignForward(u64, length, section_alignment) - length;
 }
 

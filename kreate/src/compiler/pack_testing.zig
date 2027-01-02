@@ -29,7 +29,7 @@ const alignment = std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
 /// A story that prints of each kind of text: a plural, a variation, a value of data, an item,
 /// a tag that is translated, and texts of data; and a data file that a language may have of
 /// its own.
-const files = [_]Entry{
+pub const files = [_]Entry{
     .{ .path = "story.krt", .bytes =
     \\var coins = 3
     \\enum Tide: .low, .high
