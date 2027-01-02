@@ -33,20 +33,20 @@ const cast = [_]File{
 };
 
 /// The places of the entries in the bundle of `story_of`.
-const entry_linked = 0;
-const entry_german = 1;
-const entry_japanese = 3;
-const entry_cast = 4;
-const entry_schema = 5;
-const entries_count = 6;
+pub const entry_linked = 0;
+pub const entry_german = 1;
+pub const entry_japanese = 3;
+pub const entry_cast = 4;
+pub const entry_schema = 5;
+pub const entries_count = 6;
 
 /// The story of pack_testing.zig in its four languages, with a cast.
-const Story = struct {
+pub const Story = struct {
     fixture: Fixture,
     parts: Parts,
     bytes: []align(8) u8,
 
-    fn init(arena: Allocator) !Story {
+    pub fn init(arena: Allocator) !Story {
         const files = try std.mem.concat(arena, File, &.{ &cast, &pack_testing.files });
         var fixture: Fixture = try .init_files(arena, files);
         try fixture.translate("de", &pack_testing.german);
@@ -64,7 +64,7 @@ const Story = struct {
     }
 };
 
-fn bytes_of(arena: Allocator, parts: *const Parts) ![]align(8) u8 {
+pub fn bytes_of(arena: Allocator, parts: *const Parts) ![]align(8) u8 {
     const size: usize = @intCast(bundle_module.image_bytes(parts));
     const bytes = try arena.alignedAlloc(u8, .@"8", size);
     var writer: std.Io.Writer = .fixed(bytes);
@@ -73,32 +73,32 @@ fn bytes_of(arena: Allocator, parts: *const Parts) ![]align(8) u8 {
     return bytes;
 }
 
-fn header_of(bytes: []align(8) u8) *Header {
+pub fn header_of(bytes: []align(8) u8) *Header {
     return std.mem.bytesAsValue(Header, bytes[0..@sizeOf(Header)]);
 }
 
-fn entries_of(bytes: []align(8) u8) []Entry {
+pub fn entries_of(bytes: []align(8) u8) []Entry {
     const end = bundle_table.names_start(header_of(bytes).entries_count);
     return @alignCast(std.mem.bytesAsSlice(Entry, bytes[@sizeOf(Header)..end]));
 }
 
 /// Makes the header's size and hash those of `bytes`, so that a check past them finds what
 /// is wrong.
-fn seal(bytes: []align(8) u8) void {
+pub fn seal(bytes: []align(8) u8) void {
     assert(bytes.len >= @sizeOf(Header));
     const header = header_of(bytes);
     header.bundle_bytes = bytes.len;
     header.hash = std.hash.Wyhash.hash(0, bytes[@sizeOf(Header)..]);
 }
 
-fn load_bundle(arena: Allocator, bytes: []const u8, diagnostic: ?*Diagnostic) !Bundle {
+pub fn load_bundle(arena: Allocator, bytes: []const u8, diagnostic: ?*Diagnostic) !Bundle {
     const size = try Bundle.memory_bytes(bytes, diagnostic);
     const memory = try arena.alignedAlloc(u8, .@"8", @intCast(size));
     return Bundle.load(bytes, memory, diagnostic);
 }
 
 /// The sealed `bytes` are a fault, of the entry `entry` or of the bundle as a whole.
-fn expect_fault(arena: Allocator, bytes: []align(8) u8, fault: Fault, entry: ?u32) !void {
+pub fn expect_fault(arena: Allocator, bytes: []align(8) u8, fault: Fault, entry: ?u32) !void {
     seal(bytes);
     var diagnostic: Diagnostic = .{};
     try testing.expectError(fault, load_bundle(arena, bytes, &diagnostic));
@@ -106,7 +106,7 @@ fn expect_fault(arena: Allocator, bytes: []align(8) u8, fault: Fault, entry: ?u3
 }
 
 /// What `bundle` was written from.
-fn parts_of(arena: Allocator, bundle: *const Bundle) !Parts {
+pub fn parts_of(arena: Allocator, bundle: *const Bundle) !Parts {
     const packs = try arena.alloc(pack_image.Parts, bundle.packs.len);
     for (packs, bundle.packs) |*parts, *pack| parts.* = pack.parts;
     return .{ .linked = bundle.linked, .packs = packs, .files = bundle.files };
@@ -413,14 +413,17 @@ test "a bundle without a pack, or with a tool file that no host reads, is refuse
 }
 
 /// An entry to make a bundle of that `bundle.write` doesn't: of any kind, in any order.
-const Made = struct {
+pub const Made = struct {
     kind: bundle_table.EntryKind,
     language: Code = Entry.no_language,
     name: []const u8 = "",
+    /// As the file has them.
     bytes: []const u8,
+    /// Once unpacked, for a deflated entry.
+    unpacked_bytes: ?u32 = null,
 };
 
-fn entries_with_bytes(arena: Allocator, bytes: []align(8) u8) ![]Made {
+pub fn entries_with_bytes(arena: Allocator, bytes: []align(8) u8) ![]Made {
     const entries = entries_of(bytes);
     const made = try arena.alloc(Made, entries.len);
     const names = bytes[bundle_table.names_start(@intCast(entries.len))..];
@@ -428,12 +431,13 @@ fn entries_with_bytes(arena: Allocator, bytes: []align(8) u8) ![]Made {
         .kind = entry.kind_of(),
         .language = entry.language,
         .name = names[entry.name.start..][0..entry.name.count],
-        .bytes = bytes[entry.offset..][0..entry.bytes],
+        .bytes = bytes[entry.offset..][0..entry.stored_bytes],
+        .unpacked_bytes = if (entry.is_deflated()) entry.bytes else null,
     };
     return made;
 }
 
-fn bundle_of(arena: Allocator, kind: bundle_table.Kind, made: []const Made) ![]align(8) u8 {
+pub fn bundle_of(arena: Allocator, kind: bundle_table.Kind, made: []const Made) ![]align(8) u8 {
     const zeros: [8]u8 = @splat(0);
     var names: std.ArrayList(u8) = .empty;
     for (made) |*own| try names.appendSlice(arena, own.name);
@@ -448,12 +452,12 @@ fn bundle_of(arena: Allocator, kind: bundle_table.Kind, made: []const Made) ![]a
         const name_bytes: u32 = @intCast(own.name.len);
         entry.* = .{
             .kind = @backingInt(own.kind),
-            .coding = @backingInt(bundle_table.Coding.stored),
+            .coding = @intFromBool(own.unpacked_bytes != null),
             .language = own.language,
             .name = if (name_bytes == 0) .empty else .{ .start = name_start, .count = name_bytes },
             .offset = @intCast(start + payload.items.len),
             .stored_bytes = size,
-            .bytes = size,
+            .bytes = own.unpacked_bytes orelse size,
         };
         name_start += name_bytes;
         try payload.appendSlice(arena, own.bytes);
@@ -507,15 +511,38 @@ test "a mod's table has data packs alone, one for a language" {
 
 const room = 64 * 1024;
 var load_memory: [2 * 1024 * 1024]u8 align(memory_carver.alignment_max) = undefined;
-var rewritten: [room]u8 = undefined;
+var rewritten: [1024 * 1024]u8 = undefined;
+var rewritten_again: [1024 * 1024]u8 = undefined;
 
-/// `bytes` load as a named fault, or as a bundle that is written back as they are. Whether
-/// they load.
-fn expect_fault_or_same(bytes: []const u8) !bool {
-    const size = Bundle.memory_bytes(bytes, null) catch return false;
-    assert(size <= load_memory.len);
+/// `bytes` load as a named fault, or as a bundle that is written back as they are; with a
+/// deflated entry, as one that loads from what it is written back as, every entry stored.
+/// Whether they load.
+pub fn expect_fault_or_same(bytes: []const u8) !bool {
+    const first = try rewrite(bytes, &rewritten) orelse return false;
+    if (std.mem.eql(u8, bytes, first)) return true;
+    try testing.expect(has_deflated(bytes));
+    const again = try rewrite(first, &rewritten_again) orelse return error.TestUnexpectedResult;
+    try testing.expectEqualSlices(u8, first, again);
+    return true;
+}
+
+fn has_deflated(bytes: []const u8) bool {
+    var diagnostic: Diagnostic = .{};
+    const table = bundle_table.read(bytes, .story, &diagnostic) catch unreachable;
+    for (table.entries()) |*entry| if (entry.is_deflated()) return true;
+    return false;
+}
+
+/// What the bundle `bytes` is written back as, every entry stored, into `buffer`; null for
+/// one that is a fault, or is deflated and larger than the buffers.
+fn rewrite(bytes: []const u8, buffer: []u8) !?[]const u8 {
+    const size = Bundle.memory_bytes(bytes, null) catch return null;
+    if (size > load_memory.len) {
+        try testing.expect(has_deflated(bytes));
+        return null;
+    }
     const memory = load_memory[0..@intCast(size)];
-    const bundle = Bundle.load(bytes, memory, null) catch return false;
+    const bundle = Bundle.load(bytes, memory, null) catch return null;
     var packs: [bundle_table.packs_max]pack_image.Parts = undefined;
     for (bundle.packs, packs[0..bundle.packs.len]) |*pack, *parts| parts.* = pack.parts;
     const parts: Parts = .{
@@ -523,10 +550,10 @@ fn expect_fault_or_same(bytes: []const u8) !bool {
         .packs = packs[0..bundle.packs.len],
         .files = bundle.files,
     };
-    var writer: std.Io.Writer = .fixed(&rewritten);
+    if (bundle_module.image_bytes(&parts) > buffer.len) return null;
+    var writer: std.Io.Writer = .fixed(buffer);
     try bundle_module.write(&parts, &writer);
-    try testing.expectEqualSlices(u8, bytes, writer.buffered());
-    return true;
+    return writer.buffered();
 }
 
 test "a bundle with any byte of its header, its table or its names changed is refused" {
@@ -613,7 +640,7 @@ test "fuzz: any bytes load as a named fault or as the bundle they are" {
     try testing.fuzz({}, load_any, .{ .corpus = &.{ "", "KREATEBN", &words } });
 }
 
-fn load_mutated(source: []const u8, smith: *testing.Smith) anyerror!void {
+pub fn load_mutated(source: []const u8, smith: *testing.Smith) anyerror!void {
     var buffer: [room]u8 align(8) = undefined;
     @memcpy(buffer[0..source.len], source);
     const bytes = buffer[0..sample_testing.mutate(smith, &buffer, source.len)];

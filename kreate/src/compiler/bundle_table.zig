@@ -62,6 +62,10 @@ pub const EntryKind = enum(u32) {
 
 pub const Coding = enum(u32) { stored = 0, deflate = 1 };
 
+/// The most bytes that one byte of raw deflate unpacks to: 4 matches, each of 2 bits and 258
+/// bytes long. So a small bundle can't ask for much memory.
+pub const deflate_ratio_max = 4 * 258;
+
 pub const Header = extern struct {
     magic: [8]u8,
     format_version: u32,
@@ -91,6 +95,11 @@ pub const Entry = extern struct {
     pub fn kind_of(entry: *const Entry) EntryKind {
         assert(entry.kind <= @backingInt(EntryKind.data_pack));
         return @fromBackingInt(entry.kind);
+    }
+
+    pub fn is_deflated(entry: *const Entry) bool {
+        assert(entry.coding <= @backingInt(Coding.deflate));
+        return entry.coding == @backingInt(Coding.deflate);
     }
 };
 
@@ -216,13 +225,20 @@ fn check_entries(table: *const Table, kind: Kind, diagnostic: *Diagnostic) Fault
             try check_name(table, @intCast(index), names_bytes);
             names_bytes += entry.name.count;
         } else if (!std.meta.eql(entry.name, Range.empty)) return error.InvalidEntry;
-        // A deflated entry comes with `kreate build --compress` (M12.2).
-        if (entry.coding != @backingInt(Coding.stored)) return error.InvalidEntry;
-        if (entry.stored_bytes != entry.bytes) return error.InvalidEntry;
+        if (!has_coding(entry)) return error.InvalidEntry;
         if (entry.bytes > bytes_max_of(entry_kind)) return error.InvalidEntry;
     }
     diagnostic.entry = null;
     return names_bytes;
+}
+
+/// Whether the entry's coding is known and its two lengths may be that coding's: one that
+/// deflate doesn't make smaller is stored.
+fn has_coding(entry: *const Entry) bool {
+    if (entry.coding == @backingInt(Coding.stored)) return entry.stored_bytes == entry.bytes;
+    if (entry.coding != @backingInt(Coding.deflate)) return false;
+    if (entry.stored_bytes >= entry.bytes) return false;
+    return entry.bytes <= @as(u64, entry.stored_bytes) * deflate_ratio_max;
 }
 
 /// The longest that an entry of `kind` may be, unpacked.

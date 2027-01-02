@@ -1,5 +1,6 @@
-//! Every sample as a bundle (spec §11.4.8): it loads, is written back as it was, and plays as
-//! the story linked from its files does, in each of its languages.
+//! Every sample as a bundle (spec §11.4.8), its entries stored and deflated: it loads, is
+//! written back as it was, and plays as the story linked from its files does, in each of its
+//! languages.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -66,26 +67,43 @@ fn cast_of(arena: Allocator, files: []const File) ![]const File {
     return cast.items;
 }
 
-/// Writes `parts`, loads the bundle and writes it back to the same bytes.
+/// Writes `parts` stored and deflated, loads each bundle and writes it back to the same bytes.
+/// Gives the deflated one: both hold the same story, byte for byte.
 fn expect_round_trip(arena: Allocator, parts: *const bundle_image.Parts) !Bundle {
+    const stored = try bytes_of(arena, parts);
+    var deflated_parts = parts.*;
+    deflated_parts.deflated = try bundle_image.deflate(arena, parts);
+    const deflated = try bytes_of(arena, &deflated_parts);
+    try testing.expect(deflated.len < stored.len);
+    const loaded = [2]Bundle{ try load_bytes(arena, stored), try load_bytes(arena, deflated) };
+    for (&loaded) |*bundle| {
+        const packs = try arena.alloc(compiler.pack_image.Parts, bundle.packs.len);
+        for (packs, bundle.packs) |*own, *pack| own.* = pack.parts;
+        var own: bundle_image.Parts = .{
+            .linked = bundle.linked,
+            .packs = packs,
+            .files = bundle.files,
+        };
+        try testing.expectEqualSlices(u8, stored, try bytes_of(arena, &own));
+        own.deflated = try bundle_image.deflate(arena, &own);
+        try testing.expectEqualSlices(u8, deflated, try bytes_of(arena, &own));
+    }
+    return loaded[1];
+}
+
+fn bytes_of(arena: Allocator, parts: *const bundle_image.Parts) ![]const u8 {
     try testing.expect(bundle_image.fits_limits(parts));
-    var written: std.Io.Writer.Allocating = .init(arena);
-    try bundle_image.write(parts, &written.writer);
-    const bytes = written.written();
-    try testing.expectEqual(bundle_image.image_bytes(parts), bytes.len);
+    const bytes = try arena.alloc(u8, @intCast(bundle_image.image_bytes(parts)));
+    var writer: std.Io.Writer = .fixed(bytes);
+    try bundle_image.write(parts, &writer);
+    try testing.expectEqual(bytes.len, writer.end);
+    return bytes;
+}
+
+fn load_bytes(arena: Allocator, bytes: []const u8) !Bundle {
     const size = try Bundle.memory_bytes(bytes, null);
     const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
-    const bundle = try Bundle.load(bytes, memory, null);
-    const packs = try arena.alloc(compiler.pack_image.Parts, bundle.packs.len);
-    for (packs, bundle.packs) |*own, *pack| own.* = pack.parts;
-    var again: std.Io.Writer.Allocating = .init(arena);
-    try bundle_image.write(&.{
-        .linked = bundle.linked,
-        .packs = packs,
-        .files = bundle.files,
-    }, &again.writer);
-    try testing.expectEqualSlices(u8, bytes, again.written());
-    return bundle;
+    return Bundle.load(bytes, memory, null);
 }
 
 /// A story that plays a script, and what it printed.

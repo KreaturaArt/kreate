@@ -4,15 +4,16 @@
 //! table that hold them together.
 //!
 //! `load` trusts nothing, as the loads of the images don't. A stored tool file is read where
-//! it stands, so the bundle's bytes stay as long as the story plays.
+//! it stands, so the bundle's bytes stay as long as the story plays. A deflated entry is
+//! unpacked into the memory of the load, which `memory_bytes` counts.
 
 const std = @import("std");
 const assert = std.debug.assert;
-const builtin = @import("builtin");
 const core = @import("core");
 const kreate_data = @import("kreate_data");
+const bundle_deflate = @import("bundle_deflate.zig");
 const bundle_table = @import("bundle_table.zig");
-const image_layout = @import("image_layout.zig");
+const bundle_write = @import("bundle_write.zig");
 const linked_image = @import("linked_image.zig");
 const memory_carver = @import("memory_carver.zig");
 const pack_image = @import("pack_image.zig");
@@ -30,13 +31,12 @@ const File = story_files.Entry;
 const Linked = story_linked.Linked;
 const Pack = pack_image.Pack;
 const Table = bundle_table.Table;
-const Writer = std.Io.Writer;
 
 pub const Diagnostic = bundle_table.Diagnostic;
 
 /// `load`'s faults: the bundle's own, then those of the images in it. A diagnostic that names
 /// an entry tells a fault of that entry from one of the bundle's.
-pub const Fault = bundle_table.Fault || pack_image.Fault || error{
+pub const Fault = bundle_table.Fault || bundle_deflate.Fault || pack_image.Fault || error{
     /// A tool file that no host reads, a document without its schema or a schema without its
     /// document, or one that doesn't read as the link reads it.
     InvalidToolFile,
@@ -55,26 +55,16 @@ pub const Parts = struct {
     packs: []const pack_image.Parts,
     /// The cast and its schema, if the story has one.
     files: []const File,
+    /// What `deflate` gave for the rest, or empty for a bundle whose every entry is stored.
+    deflated: Deflated = &.{},
 
-    fn entries_count(parts: *const Parts) u32 {
-        const count: u32 = @intCast(1 + parts.packs.len + parts.files.len);
-        assert(count <= bundle_table.entries_max);
-        return count;
-    }
-
-    /// How long the entry at `index` is.
-    fn entry_bytes(parts: *const Parts, index: u32) u64 {
-        assert(index < parts.entries_count());
-        if (index == 0) return linked_image.image_bytes(parts.linked);
-        const pack = index - 1;
-        if (pack < parts.packs.len) return pack_image.image_bytes(&parts.packs[pack]);
-        return parts.files[pack - parts.packs.len].bytes.len;
-    }
-
-    fn kind_of(parts: *const Parts, index: u32) bundle_table.EntryKind {
-        assert(index < parts.entries_count());
-        if (index == 0) return .linked_story;
-        return if (index <= parts.packs.len) .language_pack else .tool_file;
+    fn contents(parts: *const Parts) bundle_write.Contents {
+        parts.assert_whole();
+        var result: bundle_write.Contents = .{ .kind = .story, .deflated = parts.deflated };
+        result.add(.{ .linked_story = parts.linked });
+        for (parts.packs) |*pack| result.add(.{ .language_pack = pack });
+        for (parts.files) |*file| result.add(.{ .tool_file = file });
+        return result;
     }
 
     fn assert_whole(parts: *const Parts) void {
@@ -90,115 +80,29 @@ pub const Parts = struct {
     }
 };
 
+pub const Deflated = bundle_write.Deflated;
+
 /// Whether `parts` keep to a bundle's limits (spec §13.1): only then are they written.
 pub fn fits_limits(parts: *const Parts) bool {
-    parts.assert_whole();
-    for (0..parts.entries_count()) |index| {
-        const place: u32 = @intCast(index);
-        const bytes_max = bundle_table.bytes_max_of(parts.kind_of(place));
-        if (parts.entry_bytes(place) > bytes_max) return false;
-    }
-    return image_bytes(parts) <= limits.bundle_bytes_max;
+    return bundle_write.fits_limits(&parts.contents());
+}
+
+/// The entries of `parts` deflated, in memory of `arena`: what `Parts.deflated` takes. An
+/// entry that deflate makes no smaller is stored.
+pub fn deflate(arena: std.mem.Allocator, parts: *const Parts) std.mem.Allocator.Error!Deflated {
+    assert(parts.deflated.len == 0);
+    return bundle_write.deflate(arena, &parts.contents());
 }
 
 /// The bundle's size in bytes, as `write` writes it.
 pub fn image_bytes(parts: *const Parts) u64 {
-    var total = payload_start(parts);
-    for (0..parts.entries_count()) |index| {
-        total += aligned(parts.entry_bytes(@intCast(index)));
-    }
-    assert(total % image_layout.section_alignment == 0);
-    return total;
-}
-
-fn aligned(length: u64) u64 {
-    return length + image_layout.padding_of(length);
-}
-
-/// Where the first entry starts, after the names.
-fn payload_start(parts: *const Parts) u64 {
-    var names_bytes: u64 = 0;
-    for (parts.files) |*file| names_bytes += file.path.len;
-    return aligned(bundle_table.names_start(parts.entries_count()) + names_bytes);
+    return bundle_write.image_bytes(&parts.contents());
 }
 
 /// Writes `parts`, which `fits_limits`, as a bundle. The same parts always give the same
 /// bytes.
-pub fn write(parts: *const Parts, writer: *Writer) Writer.Error!void {
-    comptime assert(builtin.cpu.arch.endian() == .little);
-    assert(fits_limits(parts));
-    var buffer: [4096]u8 = undefined;
-    var hashing: Writer.Hashing(std.hash.Wyhash) = .initHasher(.init(0), &buffer);
-    // Hashing never fails.
-    write_after_header(parts, &hashing.writer) catch unreachable;
-    hashing.writer.flush() catch unreachable;
-    const header: bundle_table.Header = .{
-        .magic = bundle_table.magic.*,
-        .format_version = bundle_table.format_version,
-        .endianness = image_layout.endianness_word,
-        .kind = @backingInt(bundle_table.Kind.story),
-        .entries_count = parts.entries_count(),
-        .bundle_bytes = image_bytes(parts),
-        .hash = hashing.hasher.final(),
-    };
-    try writer.writeAll(std.mem.asBytes(&header));
-    try write_after_header(parts, writer);
-}
-
-/// The table, the names and the entries: what the header's hash is of.
-fn write_after_header(parts: *const Parts, writer: *Writer) Writer.Error!void {
-    try write_table(parts, writer);
-    var names_bytes: u64 = 0;
-    for (parts.files) |*file| {
-        try writer.writeAll(file.path);
-        names_bytes += file.path.len;
-    }
-    try write_padding(names_bytes, writer);
-    // An image ends with its own padding, so none follows it.
-    try linked_image.write(parts.linked, writer);
-    for (parts.packs) |*pack| try pack_image.write(pack, writer);
-    for (parts.files) |*file| {
-        try writer.writeAll(file.bytes);
-        try write_padding(file.bytes.len, writer);
-    }
-}
-
-fn write_padding(length: u64, writer: *Writer) Writer.Error!void {
-    const zeros: [image_layout.section_alignment]u8 = @splat(0);
-    try writer.writeAll(zeros[0..@intCast(image_layout.padding_of(length))]);
-}
-
-fn write_table(parts: *const Parts, writer: *Writer) Writer.Error!void {
-    var offset = payload_start(parts);
-    var names_bytes: u32 = 0;
-    for (0..parts.entries_count()) |index| {
-        const place: u32 = @intCast(index);
-        const kind = parts.kind_of(place);
-        const bytes: u32 = @intCast(parts.entry_bytes(place));
-        var entry: Entry = .{
-            .kind = @backingInt(kind),
-            .coding = @backingInt(bundle_table.Coding.stored),
-            .language = Entry.no_language,
-            .name = .empty,
-            .offset = @intCast(offset),
-            .stored_bytes = bytes,
-            .bytes = bytes,
-        };
-        switch (kind) {
-            .linked_story => {},
-            .language_pack => entry.language = parts.packs[place - 1].languages[0],
-            .tool_file => {
-                const path = parts.files[place - 1 - parts.packs.len].path;
-                entry.name = .{ .start = names_bytes, .count = @intCast(path.len) };
-                names_bytes += entry.name.count;
-            },
-            // A mod's.
-            .data_pack => unreachable,
-        }
-        try writer.writeAll(std.mem.asBytes(&entry));
-        offset += aligned(bytes);
-    }
-    assert(offset == image_bytes(parts));
+pub fn write(parts: *const Parts, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    return bundle_write.write(&parts.contents(), writer);
 }
 
 /// How much memory each entry takes, by its place among its kind.
@@ -209,6 +113,10 @@ const Sizes = struct {
     files_count: u32,
     /// The longest tool file.
     file_bytes: u32,
+    /// What the longest deflated image unpacks into, one after the other.
+    image_bytes: u64,
+    /// What the deflated tool files unpack into: they stay.
+    files_bytes: u64,
 
     fn of_table(table: *const Table, diagnostic: *Diagnostic) Fault!Sizes {
         const entries = table.entries();
@@ -218,25 +126,63 @@ const Sizes = struct {
             .packs_count = table.count_of(.language_pack),
             .files_count = table.count_of(.tool_file),
             .file_bytes = 0,
+            .image_bytes = 0,
+            .files_bytes = 0,
         };
         assert(1 + sizes.packs_count + sizes.files_count == entries.len);
         diagnostic.entry = 0;
-        const story = table.stored_of(&entries[0]);
-        sizes.linked = try linked_image.load_memory_bytes(story);
-        const counts: linked_image.PackedCounts = try .of_image(story);
-        for (entries[1..], 1..) |*entry, index| {
+        const needs = try linked_needs(table, &entries[0]);
+        sizes.linked = needs.memory_bytes;
+        for (entries, 0..) |*entry, index| {
             diagnostic.entry = @intCast(index);
-            const bytes = table.stored_of(entry);
-            if (entry.kind_of() == .language_pack) {
-                sizes.packs[index - 1] = try pack_image.load_memory_bytes_by(&counts, bytes);
-            } else {
+            const unpacked = if (entry.is_deflated())
+                bundle_deflate.unpacked_bytes(entry.bytes)
+            else
+                0;
+            if (entry.kind_of() == .tool_file) {
                 sizes.file_bytes = @max(sizes.file_bytes, entry.bytes);
+                sizes.files_bytes += unpacked;
+                continue;
             }
+            sizes.image_bytes = @max(sizes.image_bytes, unpacked);
+            if (index == 0) continue;
+            sizes.packs[index - 1] = try pack_needs(table, entry, &needs.packed_counts);
         }
         diagnostic.entry = null;
         return sizes;
     }
 };
+
+/// What the load of the linked story `entry` takes: of a deflated one, as much is unpacked as
+/// says it.
+fn linked_needs(table: *const Table, entry: *const Entry) Fault!linked_image.Needs {
+    const stored = table.stored_of(entry);
+    if (!entry.is_deflated()) return .{
+        .memory_bytes = try linked_image.load_memory_bytes(stored),
+        .packed_counts = try .of_image(stored),
+    };
+    var unpacking: bundle_deflate.Unpacking = undefined;
+    const reader = unpacking.start(stored);
+    return linked_image.load_needs(reader, entry.bytes) catch |fault| switch (fault) {
+        error.ReadFailed, error.EndOfStream => error.InvalidDeflate,
+        else => |other| other,
+    };
+}
+
+fn pack_needs(
+    table: *const Table,
+    entry: *const Entry,
+    story: *const linked_image.PackedCounts,
+) Fault!u64 {
+    const stored = table.stored_of(entry);
+    if (!entry.is_deflated()) return pack_image.load_memory_bytes_by(story, stored);
+    var unpacking: bundle_deflate.Unpacking = undefined;
+    const reader = unpacking.start(stored);
+    return pack_image.load_needs(story, reader, entry.bytes) catch |fault| switch (fault) {
+        error.ReadFailed, error.EndOfStream => error.InvalidDeflate,
+        else => |other| other,
+    };
+}
 
 /// What a load fills.
 const Buffers = struct {
@@ -246,6 +192,10 @@ const Buffers = struct {
     linked_memory: []align(memory_carver.alignment_max) u8,
     /// Reads the tool files again.
     file: story_data.Buffers,
+    /// Each deflated image is unpacked here, and its load copies it.
+    image: []u8,
+    /// Each deflated tool file is unpacked into the next of these.
+    files_memory: []u8,
     /// Each pack's memory is cut from here, in order.
     packs_memory: Carver,
 
@@ -257,9 +207,31 @@ const Buffers = struct {
         buffers.files = carver.take(File, sizes.files_count);
         buffers.linked_memory = carver.take_aligned_bytes(sizes.linked);
         if (sizes.files_count > 0) buffers.file = .carve(carver, sizes.file_bytes);
+        buffers.image = carver.take(u8, sizes.image_bytes);
+        buffers.files_memory = carver.take(u8, sizes.files_bytes);
         buffers.packs_memory = carver.*;
         for (sizes.packs[0..sizes.packs_count]) |bytes| _ = carver.take_aligned_bytes(bytes);
         return buffers;
+    }
+
+    /// The bytes of the image `entry`: of a deflated one, until the next is read.
+    fn image_of(buffers: *const Buffers, table: *const Table, entry: *const Entry) ![]const u8 {
+        assert(entry.kind_of() != .tool_file);
+        const stored = table.stored_of(entry);
+        if (!entry.is_deflated()) return stored;
+        const room: usize = @intCast(bundle_deflate.unpacked_bytes(entry.bytes));
+        return bundle_deflate.unpack(stored, buffers.image[0..room], entry.bytes);
+    }
+
+    /// The bytes of the tool file `entry`.
+    fn file_of(buffers: *Buffers, table: *const Table, entry: *const Entry) ![]const u8 {
+        assert(entry.kind_of() == .tool_file);
+        const stored = table.stored_of(entry);
+        if (!entry.is_deflated()) return stored;
+        const room: usize = @intCast(bundle_deflate.unpacked_bytes(entry.bytes));
+        const own = buffers.files_memory[0..room];
+        buffers.files_memory = buffers.files_memory[room..];
+        return bundle_deflate.unpack(stored, own, entry.bytes);
     }
 };
 
@@ -337,7 +309,7 @@ fn load_as(
     var buffers: Buffers = .carve(&carver, &sizes);
     const entries = table.entries();
     diagnostic.entry = 0;
-    const story = table.stored_of(&entries[0]);
+    const story = try buffers.image_of(&table, &entries[0]);
     const linked = &buffers.linked[0];
     linked.* = switch (trust) {
         .checked => try linked_image.load(story, buffers.linked_memory),
@@ -347,7 +319,7 @@ fn load_as(
     for (buffers.packs, entries[1..][0..buffers.packs.len], 0..) |*pack, *entry, index| {
         diagnostic.entry = @intCast(1 + index);
         const pack_memory = buffers.packs_memory.take_aligned_bytes(sizes.packs[index]);
-        const pack_bytes = table.stored_of(entry);
+        const pack_bytes = try buffers.image_of(&table, entry);
         pack.* = switch (trust) {
             .checked => try pack_image.load(linked, pack_bytes, pack_memory),
             .trusted => try pack_image.load_trusted(linked, pack_bytes, pack_memory),
@@ -355,8 +327,9 @@ fn load_as(
         if (!std.meta.eql(pack.parts.languages[0], entry.language)) return error.InvalidEntry;
     }
     const first_file = 1 + buffers.packs.len;
-    for (buffers.files, entries[first_file..]) |*file, *entry| {
-        file.* = .{ .path = table.name_of(entry), .bytes = table.stored_of(entry) };
+    for (buffers.files, entries[first_file..], first_file..) |*file, *entry, index| {
+        diagnostic.entry = @intCast(index);
+        file.* = .{ .path = table.name_of(entry), .bytes = try buffers.file_of(&table, entry) };
     }
     const checks = trust == .checked or std.debug.runtime_safety;
     if (checks) try check_files(&buffers, @intCast(first_file), diagnostic);

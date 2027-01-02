@@ -13,8 +13,9 @@ optional deflate of each.
 
 ```text
 bundle.fits_limits(&parts)                            // whether write may write them
-bundle.write(&parts, options, writer)                 // deterministic
-bundle.image_bytes(&parts, options)                   // the size write produces
+bundle.deflate(arena, &parts)                         // what parts.deflated takes, to compress
+bundle.write(&parts, writer)                          // deterministic
+bundle.image_bytes(&parts)                            // the size write produces
 kreate.Bundle.memory_bytes(bytes, diagnostic) !u64    // to size the memory before a load
 kreate.Bundle.load(bytes, memory, diagnostic) !Bundle // everything checked
 kreate.Bundle.load_trusted(bytes, memory) !Bundle     // header, table and layout checked
@@ -26,12 +27,10 @@ kreate.ModBundle.load(bytes, memory) !ModBundle       // a mod's
 mod.packs                                              // the data packs, for translate_data
 ```
 
-Until `--compress` comes (M12.2), `write` and `image_bytes` take no options, and a load refuses a
-deflated entry (`InvalidEntry`). A mod's bundle has its table already, and its load comes with
-M12.4.
+A mod's bundle has its table already, and its load comes with M12.4.
 
-The same story and options always give the same bytes. Writing a loaded bundle with the same
-options gives its bytes back.
+The same story, deflated or not, always gives the same bytes. Writing a loaded bundle the way it
+was written gives its bytes back.
 
 ## What it holds
 
@@ -87,11 +86,14 @@ of 8 bytes. The file ends exactly after the last entry's padding.
 
 A **deflated** entry is raw deflate (`std.compress.flate`, container `raw`), level 6. `kreate build
 --compress` deflates every entry, and without it every entry is stored. An entry that deflate
-doesn't make smaller is stored anyway, so a bundle with `--compress` is never larger.
+doesn't make smaller is stored anyway, so a bundle with `--compress` is never larger, and a
+deflated entry's stored bytes are always fewer than its bytes.
 
 **Limits.** `entries_max` is 1 + (`languages_max` − 1) + 2 (spec §13.1): 66. That is the linked
 image, a pack for each language but the source, and the cast's two files. An entry unpacks to at most
-64 MiB, and a bundle is at most 256 MiB.
+64 MiB, a tool file to 1 MiB as a data file, and a bundle is at most 256 MiB. A deflated entry's
+bytes are at most 1032 times its stored bytes, the most that deflate packs, so a small file can't
+ask for much memory.
 
 ## Loading untrusted bundles
 
@@ -105,17 +107,17 @@ never a crash. It checks, in order:
    the order above, with one linked image, no language twice and each known to kreate; names only
    on tool files, inside the names, and in sorted order; the entries covering the payload in
    order, with zero padding (`InvalidPadding`); each within the limits;
-3. only then is the memory sized: each deflated entry's unpacked bytes, plus each image's own
-   load memory;
-4. each deflated entry, unpacked into exactly its bytes: fewer, more, or bytes that aren't deflate
-   are `InvalidDeflate`;
+3. only then is the memory sized: what each deflated entry unpacks into, and each image's own
+   load memory. Of a deflated image, as much is unpacked as says what its load takes;
+4. each deflated entry, unpacked into exactly its bytes: fewer, more, bytes after the stream's
+   end, or bytes that aren't deflate are `InvalidDeflate`;
 5. each entry, by the load of its kind: the linked image's (`linked_image.load`), then each pack's
    with the linked story (`pack_image.load`, which checks that the pack is this story's), then the
    tool files: the cast and its schema, both or neither, parsed again and the cast checked against
    its schema, as the link does (`InvalidToolFile`). The packs are those of the linked story's
    languages but the first, in order, and each is in the language that its entry says
-   (`InvalidEntry`). A mod's data packs load as
-   `kreate.load_data_pack` loads them, one language each.
+   (`InvalidEntry`). A mod's data packs load as `kreate.load_data_pack` loads them, one language
+   each.
 
 A fault of an entry keeps the image's own name, and the diagnostic has the entry's place in the
 table: `error.InvalidStrings`, `diagnostic.entry` 2. It is null for a fault of the bundle as a
@@ -131,11 +133,37 @@ A bundle that loads must write its bytes back.
 
 ## Memory
 
-`memory_bytes(bytes)` is exact: the unpacked bytes of each deflated entry, the deflate window
-while one unpacks (`flate.max_window_len`), each image's own load memory, which its
-`load_memory_bytes` gives, and what reads the tool files again. A pack's is counted from the
-counts of the linked image (`linked_image.PackedCounts`), before the story is loaded. A stored entry is read in place, so a host keeps the bundle's bytes for
-as long as the story plays. A load allocates nothing else.
+`memory_bytes(bytes)` is exact:
+
+- each image's own load memory, which its `load_memory_bytes` gives. A pack's is counted from
+  the counts of the linked image (`linked_image.PackedCounts`), before the story is loaded;
+- the longest deflated image, once: they are unpacked one after the other, and each load copies
+  what it needs. An entry unpacks right into its place, which is its own window;
+- each deflated tool file;
+- what reads the tool files again.
+
+A stored entry is read in place, so a host keeps the bundle's bytes for as long as the story
+plays. A load allocates nothing else. To size a deflated image, `memory_bytes` and `load` keep a
+window of 64 KiB (`flate.max_window_len`) on the stack.
+
+## Sizes
+
+Every sample's bundle, in bytes, with its entries stored and deflated, and the memory that each
+loads into:
+
+| Sample | Packs | Stored | Deflated | Of stored | Load, stored | Load, deflated |
+|---|---:|---:|---:|---:|---:|---:|
+| `00_showcase` | 0 | 11,528 | 3,248 | 28% | 16,509 | 27,958 |
+| `01_last_ferry` | 0 | 15,096 | 4,384 | 29% | 19,213 | 34,230 |
+| `02_market_days` | 0 | 29,704 | 8,304 | 28% | 212,686 | 242,311 |
+| `03_lighthouse_night` | 0 | 35,896 | 9,808 | 27% | 109,704 | 145,521 |
+| `story` | 0 | 68,328 | 20,568 | 30% | 87,162 | 155,411 |
+| `cabin` | 1 | 34,432 | 10,856 | 32% | 496,617 | 526,041 |
+| `stair` | 1 | 30,968 | 9,944 | 32% | 310,469 | 336,646 |
+| `road` | 0 | 22,488 | 7,264 | 32% | 534,040 | 556,329 |
+| `cardgame-workflow` | 2 | 52,624 | 16,712 | 32% | 1,172,816 | 1,211,440 |
+
+A deflated bundle is less than a third of the stored one.
 
 ## Changing the format
 
