@@ -51,12 +51,14 @@ pub const schema =
     \\    pointer: ?Pointer,
     \\}
     \\
-    \\/// A sentence in the tour's view, and a button beside it that opens a view of Kreate.
+    \\/// A sentence in the tour's view, and a button beside it that opens a part of Kreate.
     \\struct Pointer {
     \\    /// "Open Variables and watch `coins` change as you pick."
     \\    text: bytes,
-    \\    /// The view the button opens: "player", "problems", "variables", "tests", ...
-    \\    view: bytes,
+    \\    /// What the button opens: "player", "problems", "outline", "events", "variables",
+    \\    /// "tests", "word_count", "go_to_anything" or "build". Without it, there is no
+    \\    /// button: for what has no view, such as completion.
+    \\    view: ?bytes,
     \\}
     \\
 ;
@@ -69,7 +71,7 @@ pub const Lesson = struct {
     introduces: []const []const u8,
     pointer: ?Pointer,
 
-    pub const Pointer = struct { text: []const u8, view: []const u8 };
+    pub const Pointer = struct { text: []const u8, view: ?[]const u8 };
 
     /// The path of its solution: the same in `solutions/`.
     pub fn solution_path(lesson: *const Lesson, arena: std.mem.Allocator) ![]const u8 {
@@ -171,6 +173,12 @@ fn path_offsets(arena: std.mem.Allocator, document: *const Document, count: usiz
     return offsets;
 }
 
+/// What a pointer's button may open, in each editor that has the tour.
+pub const views = [_][]const u8{
+    "player", "problems",   "outline",        "events", "variables",
+    "tests",  "word_count", "go_to_anything", "build",
+};
+
 /// A lesson's rules that the schema doesn't have: how many, and where their paths lead.
 fn check_lessons(manifest: *const Manifest, diagnostic: *Diagnostic) Error!void {
     const lessons = manifest.lessons;
@@ -197,7 +205,20 @@ fn check_lessons(manifest: *const Manifest, diagnostic: *Diagnostic) Error!void 
             return error.ManifestInvalid;
         }
         try check_introduced(manifest, at, diagnostic);
+        const pointer = lesson.pointer orelse continue;
+        const view = pointer.view orelse continue;
+        if (!is_view(view)) {
+            manifest.fail_at_path(at, diagnostic, "'{s}' is no view of the tour's", .{view});
+            return error.ManifestInvalid;
+        }
     }
+}
+
+pub fn is_view(name: []const u8) bool {
+    for (views) |view| {
+        if (std.mem.eql(u8, view, name)) return true;
+    }
+    return false;
 }
 
 /// That what lesson `index` introduces are keywords, each introduced once.
@@ -276,7 +297,7 @@ test "a manifest's lessons, in order, with their places and their solutions" {
     try testing.expectEqual(0, introducer(manifest.lessons, "cue"));
     try testing.expectEqual(null, introducer(manifest.lessons, "ask"));
     try testing.expect(manifest.lessons[1].cover);
-    try testing.expectEqualStrings("tests", manifest.lessons[1].pointer.?.view);
+    try testing.expectEqualStrings("tests", manifest.lessons[1].pointer.?.view.?);
     const solution = try first.solution_path(arena);
     try testing.expectEqualStrings("solutions/01_first_light.krt", solution);
     manifest.fail_at_path(1, &diagnostic, "no lesson at '{s}'", .{manifest.lessons[1].path});
@@ -305,6 +326,12 @@ test "a manifest that breaks a rule is an error at its place" {
                 ".introduces = [\"lamp\"] }],\n",
             .line = 1,
             .message = "'lamp' is no keyword",
+        },
+        .{
+            .source = ".lessons = [.{ .path = \"lessons/a.krt\", .title = \"A\", .hint = \"B\", " ++
+                ".pointer = .{ .text = \"C\", .view = \"inspector\" } }],\n",
+            .line = 1,
+            .message = "'inspector' is no view of the tour's",
         },
         .{
             .source = ".lessons = [.{ .path = \"lessons/../a.krt\", " ++

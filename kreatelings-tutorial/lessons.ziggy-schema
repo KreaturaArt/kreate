@@ -26,10 +26,12 @@ struct Lesson {
     pointer: ?Pointer,
 }
 
-/// A sentence in the tour's view, and a button beside it that opens a view of Kreate.
+/// A sentence in the tour's view, and a button beside it that opens a part of Kreate.
 struct Pointer {
     /// "Open Variables and watch `coins` change as you pick."
     text: bytes,
-    /// The view the button opens: "player", "problems", "variables", "tests", ...
-    view: bytes,
+    /// What the button opens: "player", "problems", "outline", "events", "variables",
+    /// "tests", "word_count", "go_to_anything" or "build". Without it, there is no
+    /// button: for what has no view, such as completion.
+    view: ?bytes,
 }
