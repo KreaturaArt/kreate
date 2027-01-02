@@ -4,7 +4,7 @@
 //! or one of its tests is saved, as `kreate watch` does. From a lesson's second failure on, its
 //! hint follows. A lesson that passes is named solved with the path of its solution, and the
 //! next is checked; once the last is, the tutorial is done and the command ends. `--list` names
-//! each lesson and whether it is solved, and ends.
+//! each lesson and whether it is solved, and ends. `--init` writes the lessons (learn_init.zig).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -13,6 +13,7 @@ const Context = @import("context.zig").Context;
 const story = @import("story.zig");
 const Status = @import("root.zig").Status;
 const tutorial_module = @import("tutorial.zig");
+const learn_init = @import("learn_init.zig");
 
 const Tutorial = tutorial_module.Tutorial;
 const Session = tutorial_module.Session;
@@ -22,23 +23,29 @@ const Watcher = kreate.Watcher;
 /// How often the files are looked at, as `kreate watch` does.
 const poll_interval_ms = 50;
 
-const usage = "usage: kreate learn [DIR] [--list]\n";
+const usage = "usage: kreate learn [DIR] [--list], or kreate learn --init [DIR]\n";
 
 pub fn learn(context: *const Context, arguments: []const []const u8) Status {
-    var path: []const u8 = ".";
-    var paths_count: u32 = 0;
+    var path: ?[]const u8 = null;
     var lists = false;
+    var inits = false;
     for (arguments) |argument| {
-        if (std.mem.eql(u8, argument, "--list") and !lists) {
+        if (std.mem.eql(u8, argument, "--list") and !lists and !inits) {
             lists = true;
-        } else if (argument.len == 0 or argument[0] == '-' or paths_count == 1) {
+        } else if (std.mem.eql(u8, argument, "--init") and !inits and !lists) {
+            inits = true;
+        } else if (argument.len == 0 or argument[0] == '-' or path != null) {
             context.err.writeAll(usage) catch {};
             return .usage;
         } else {
             path = argument;
-            paths_count += 1;
         }
     }
+    if (inits) return learn_init.init(context, path);
+    return run(context, path orelse ".", lists);
+}
+
+fn run(context: *const Context, path: []const u8, lists: bool) Status {
     assert(path.len > 0);
     const tutorial = Tutorial.open(context, path) orelse return .failed;
     if (lists) return write_list(context, &tutorial);

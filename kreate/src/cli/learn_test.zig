@@ -236,10 +236,8 @@ test "a manifest that names a missing lesson is an error at its place" {
         \\lessons.ziggy:13:17: no lesson at 'lessons/03_the_tide_turns.krt'
         \\
     );
-    try folder.expect_run(&.{ "learn", "nowhere" }, .failed, "",
-        \\kreate: no kreatelings at 'nowhere': it has no lessons.ziggy
-        \\
-    );
-    const usage = "usage: kreate learn [DIR] [--list]\n";
+    try folder.expect_run(&.{ "learn", "nowhere" }, .failed, "", "kreate: no kreatelings at " ++
+        "'nowhere': it has no lessons.ziggy; 'kreate learn --init' writes the lessons\n");
+    const usage = "usage: kreate learn [DIR] [--list], or kreate learn --init [DIR]\n";
     try folder.expect_run(&.{ "learn", "a", "b" }, .usage, "", usage);
 }

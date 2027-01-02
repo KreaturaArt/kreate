@@ -36,7 +36,8 @@ pub const Tutorial = struct {
         ) catch |failure| {
             const said = switch (failure) {
                 error.FileNotFound => context.err.print(
-                    "kreate: no kreatelings at '{s}': it has no {s}\n",
+                    "kreate: no kreatelings at '{s}': it has no {s}; " ++
+                        "'kreate learn --init' writes the lessons\n",
                     .{ root, lessons_module.path },
                 ),
                 else => context.err.print("kreate: can't read '{s}': {t}\n", .{

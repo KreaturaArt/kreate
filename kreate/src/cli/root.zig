@@ -47,6 +47,9 @@ pub const stats = stats_module.stats;
 pub const learn = learn_module.learn;
 /// kreatelings checked, for `kreate learn` and for an editor's tour of it.
 pub const tutorial = @import("tutorial.zig");
+/// The tutorial's files that this kreate embeds, if it does, for an editor that writes them as
+/// `kreate learn --init` does.
+pub const tutorial_files = @import("learn_init.zig").files;
 /// The language packs of a story on the disk, for a player in an editor.
 pub const PackShelf = @import("pack_shelf.zig").Shelf;
 /// What `kreate stats` tells.
@@ -99,6 +102,7 @@ const usage =
     \\  learn [DIR] [--list]      the tutorial kreatelings: check its lessons in order, say what
     \\                            the first that isn't solved needs, and check again on a save;
     \\                            --list names each lesson and whether it is solved
+    \\  learn --init [DIR]        write the tutorial's lessons into DIR, kreatelings by default
     \\
     \\'lines', 'export', 'import' and 'build' take '--mod MOD', a folder of data files that
     \\replace the story's: then their texts are those that the mod changed.
@@ -188,6 +192,8 @@ test {
     _ = @import("tutorial.zig");
     _ = learn_module;
     _ = @import("learn_test.zig");
+    _ = @import("learn_init.zig");
+    _ = @import("learn_init_test.zig");
     if (serves_editors) _ = @import("lsp_test.zig");
 }
 

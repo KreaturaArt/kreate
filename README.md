@@ -121,6 +121,16 @@ zig-out/bin/kreate play ../samples/story --start harbour.talk_mara    # `help` l
 `zig-out/bin/kreate` alone lists the other commands, `kreate check` and the formatter `kreate fmt`
 among them.
 
+**New to writing in kreate?** Start with the tutorial
+[kreatelings](kreatelings-tutorial/README.md): it teaches the language one small step at a time, by
+mending stories that are almost right, and needs nothing but `kreate`.
+
+```sh
+kreate learn --init      # writes the lessons into ./kreatelings/
+cd kreatelings
+kreate learn             # shows what the first lesson needs, and checks again on every save
+```
+
 mise installs the pinned tools (Zig 0.17.1, tree-sitter, …) the first time a task needs them.
 
 ## kreate in a Zig game

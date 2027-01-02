@@ -19,6 +19,8 @@ The first version.
 - Checks, builds, plays, tests, formats and counts a story, and is a language server for editors.
 - A story builds into one file, `NAME.kreate.bin`, with every language it is translated to.
 - The runtime plays a story with memory that the game gives it, and saves a run.
+- `kreate learn --init` writes the tutorial kreatelings, and `kreate learn` runs it: a writer's
+  way in, one small step at a time, in the fishing village of Saltmarrow.
 
 ### Kreate, the app
 

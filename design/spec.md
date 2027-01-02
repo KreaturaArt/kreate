@@ -2943,7 +2943,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    - A lesson that passes is named done, with the path of its solution to compare with,
      `solutions/09_knots_to_tie.krt`, and the next lesson follows.
    - `--init` writes the lessons that this kreate embeds, so they always match it, and never
-     writes over a folder that is there.
+     writes over a folder that is there: every file, into a folder beside it that is then renamed,
+     or none. kreate's own build embeds them from the package `kreatelings-tutorial/`; a game's
+     doesn't, unless it asks with `-Dtutorial`, as an editor's plugin that offers the tutorial
+     does. `cli.tutorial_files` has them.
 
 ### 11.5 The language server
 
