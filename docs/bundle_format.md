@@ -83,7 +83,8 @@ A **deflated** entry is raw deflate (`std.compress.flate`, container `raw`), lev
 --compress` deflates every entry, and without it every entry is stored. An entry that deflate
 doesn't make smaller is stored anyway, so a bundle with `--compress` is never larger.
 
-**Limits.** `entries_max` is 1 + `languages_max` + 2 (spec §13.1): 67. An entry unpacks to at most
+**Limits.** `entries_max` is 1 + (`languages_max` − 1) + 2 (spec §13.1): 66. That is the linked
+image, a pack for each language but the source, and the cast's two files. An entry unpacks to at most
 64 MiB, and a bundle is at most 256 MiB.
 
 ## Loading untrusted bundles
