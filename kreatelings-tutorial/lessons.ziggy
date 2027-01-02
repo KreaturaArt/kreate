@@ -3,6 +3,7 @@
         .path = "lessons/01_first_light.krt",
         .title = "First light",
         .hint = "Put '| ' in front of the sentence: '| The lamp on the quay is lit.'",
+        .introduces = ["area", "cue", "end"],
     },
     .{
         .path = "lessons/02_the_quay.krt",

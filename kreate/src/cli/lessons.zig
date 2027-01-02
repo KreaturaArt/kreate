@@ -7,6 +7,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const kreate_data = @import("kreate_data");
 const limits = @import("core").limits;
+const keywords = @import("core").keywords;
 
 const Diagnostic = kreate_data.Diagnostic;
 const Document = kreate_data.document.Document;
@@ -42,6 +43,9 @@ pub const schema =
     \\    /// Whether its tests must also play every cue and pick every option, as
     \\    /// `kreate test --cover` has them: for a lesson where the writer writes the tests.
     \\    cover: bool = false,
+    \\    /// The keywords it is the first to use: "area", "cue", "end". A lesson, and its
+    \\    /// solution, use no other keyword than those of the lessons up to it.
+    \\    introduces: []bytes,
     \\    /// What the editor's tour points to while this lesson is the one to do.
     \\    /// `kreate learn` doesn't read it.
     \\    pointer: ?Pointer,
@@ -62,6 +66,7 @@ pub const Lesson = struct {
     title: []const u8,
     hint: []const u8,
     cover: bool,
+    introduces: []const []const u8,
     pointer: ?Pointer,
 
     pub const Pointer = struct { text: []const u8, view: []const u8 };
@@ -191,7 +196,35 @@ fn check_lessons(manifest: *const Manifest, diagnostic: *Diagnostic) Error!void 
             manifest.fail_at_path(at, diagnostic, "'{s}' is a lesson already", .{lesson.path});
             return error.ManifestInvalid;
         }
+        try check_introduced(manifest, at, diagnostic);
     }
+}
+
+/// That what lesson `index` introduces are keywords, each introduced once.
+fn check_introduced(manifest: *const Manifest, index: u32, diagnostic: *Diagnostic) Error!void {
+    const lessons = manifest.lessons;
+    assert(index < lessons.len);
+    for (lessons[index].introduces) |word| {
+        if (!keywords.is_keyword(word)) {
+            manifest.fail_at_path(index, diagnostic, "'{s}' is no keyword", .{word});
+            return error.ManifestInvalid;
+        }
+        if (introducer(lessons[0..index], word) != null) {
+            manifest.fail_at_path(index, diagnostic, "'{s}' is introduced already", .{word});
+            return error.ManifestInvalid;
+        }
+    }
+}
+
+/// The first of `lessons` that introduces the keyword `word`, or null.
+pub fn introducer(lessons: []const Lesson, word: []const u8) ?u32 {
+    assert(lessons.len <= lessons_max);
+    for (lessons, 0..) |lesson, index| {
+        for (lesson.introduces) |introduced| {
+            if (std.mem.eql(u8, introduced, word)) return @intCast(index);
+        }
+    }
+    return null;
 }
 
 /// Whether `lesson_path` names a file or folder in `lessons/`, with no part empty, hidden, or
@@ -215,6 +248,7 @@ const example =
     \\        .path = "lessons/01_first_light.krt",
     \\        .title = "First light",
     \\        .hint = "Put '| ' before the sentence.",
+    \\        .introduces = ["area", "cue", "end"],
     \\    },
     \\    .{
     \\        .path = "lessons/49_the_keepers_log.krt",
@@ -238,12 +272,15 @@ test "a manifest's lessons, in order, with their places and their solutions" {
     try testing.expectEqualStrings("First light", first.title);
     try testing.expect(!first.cover);
     try testing.expectEqual(null, first.pointer);
+    try testing.expectEqual(3, first.introduces.len);
+    try testing.expectEqual(0, introducer(manifest.lessons, "cue"));
+    try testing.expectEqual(null, introducer(manifest.lessons, "ask"));
     try testing.expect(manifest.lessons[1].cover);
     try testing.expectEqualStrings("tests", manifest.lessons[1].pointer.?.view);
     const solution = try first.solution_path(arena);
     try testing.expectEqualStrings("solutions/01_first_light.krt", solution);
     manifest.fail_at_path(1, &diagnostic, "no lesson at '{s}'", .{manifest.lessons[1].path});
-    try testing.expectEqual(8, diagnostic.line);
+    try testing.expectEqual(9, diagnostic.line);
     try testing.expectEqual(17, diagnostic.column);
 }
 
@@ -263,6 +300,12 @@ test "a manifest that breaks a rule is an error at its place" {
             .message = "'lessons/a.krt' is a lesson already",
         },
         .{ .source = ".lessons = [.{ .path = \"lessons/a.krt\" }],\n", .line = 1, .message = "" },
+        .{
+            .source = ".lessons = [.{ .path = \"lessons/a.krt\", .title = \"A\", .hint = \"B\", " ++
+                ".introduces = [\"lamp\"] }],\n",
+            .line = 1,
+            .message = "'lamp' is no keyword",
+        },
         .{
             .source = ".lessons = [.{ .path = \"lessons/../a.krt\", " ++
                 ".title = \"A\", .hint = \"B\" }],\n",
