@@ -48,6 +48,23 @@ const tool_paths = [limits.bundle_tool_files_max][]const u8{
     story_templates.cast.path ++ "-schema",
 };
 
+/// Those of `files`, a story's, that go into its bundle, in memory of `arena`.
+pub fn tool_files(
+    arena: std.mem.Allocator,
+    files: []const story_files.File,
+) std.mem.Allocator.Error![]const File {
+    var found: std.ArrayList(File) = .empty;
+    for (tool_paths) |path| {
+        for (files) |*file| {
+            if (!std.mem.eql(u8, file.path, path)) continue;
+            try found.append(arena, .{ .path = file.path, .bytes = file.bytes });
+        }
+    }
+    assert(found.items.len <= tool_paths.len);
+    // A story may have the schema without a document yet, and then it has no cast.
+    return if (found.items.len == tool_paths.len) found.items else &.{};
+}
+
 /// What a story's bundle holds.
 pub const Parts = struct {
     linked: *const Linked,
@@ -243,12 +260,13 @@ fn memory_bytes_of(sizes: *const Sizes) u64 {
 }
 
 /// A story's bundle, loaded. It borrows the memory it was loaded into, and the bundle's bytes.
+/// A dev build makes one of the story it linked itself: `kreate.Packs.bundle`.
 pub const Bundle = struct {
     linked: *const Linked,
     /// One for each of the story's languages but the first, its source, in their order.
-    packs: []const Pack,
+    packs: []const Pack = &.{},
     /// The tool files, by path: the cast's document and its schema, or none.
-    files: []const File,
+    files: []const File = &.{},
 
     /// The bytes of memory `load` and `load_trusted` need for the bundle `bytes`, once its
     /// header, its table and each image's counts are checked. A fault of an entry names it in

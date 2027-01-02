@@ -52,7 +52,7 @@ pub fn link_translated(arena: std.mem.Allocator, path: []const u8) ![]const Tran
         if (!has_catalog) continue;
         const packs = try arena.create(packs_module.Packs);
         try packs.init(testing.allocator, arena, all, &linking);
-        const pack = try load_pack(arena, linked, try packs.pack_bytes(code));
+        const pack = try packs.pack(code);
         try testing.expectEqual(0, packs.remarks.items.len);
         try translated.append(arena, .{ .linked = linked, .code = code, .pack = pack });
     }

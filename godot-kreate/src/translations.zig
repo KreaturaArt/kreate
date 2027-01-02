@@ -7,7 +7,6 @@ const Allocator = std.mem.Allocator;
 const kreate = @import("kreate");
 const reports = @import("reports.zig");
 
-const alignment: std.mem.Alignment = .fromByteUnits(kreate.alignment_max);
 /// What is wrong with the catalogs is reported so far: `kreate check` says it all.
 const remarks_reported_max = 8;
 
@@ -67,7 +66,6 @@ pub const Translations = struct {
 
     fn make(translations: *Translations, code: []const u8) !*const kreate.Pack {
         const arena = translations.arena.allocator();
-        const linked = translations.linking.linked.?;
         if (translations.packs == null) {
             translations.packs = @as(kreate.Packs, undefined);
             const packs = &translations.packs.?;
@@ -79,12 +77,7 @@ pub const Translations = struct {
                 return failure;
             };
         }
-        const bytes = try translations.packs.?.pack_bytes(code);
-        const size: usize = @intCast(try kreate.pack_memory_bytes(linked, bytes));
-        const memory = try arena.alignedAlloc(u8, alignment, size);
-        const pack = try arena.create(kreate.Pack);
-        pack.* = try kreate.load_pack(linked, bytes, memory);
-        return pack;
+        return translations.packs.?.pack(code);
     }
 
     /// What the packs leave out, as their catalogs have it wrong.

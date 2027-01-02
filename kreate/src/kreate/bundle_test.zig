@@ -3,7 +3,6 @@
 //! languages.
 
 const std = @import("std");
-const assert = std.debug.assert;
 const testing = std.testing;
 const compiler = @import("compiler");
 const kreate = @import("root.zig");
@@ -12,7 +11,6 @@ const sample_testing = @import("sample_testing.zig");
 
 const Allocator = std.mem.Allocator;
 const Bundle = kreate.Bundle;
-const File = kreate.File;
 const Linked = kreate.Linked;
 const Pack = kreate.Pack;
 const Recorder = sample_testing.Recorder;
@@ -43,28 +41,15 @@ fn bundle_sample(arena: Allocator, path: []const u8) !Bundled {
     const packs = try arena.alloc(*const Pack, languages.len);
     const parts = try arena.alloc(compiler.pack_image.Parts, languages.len);
     for (packs, parts, languages) |*pack, *own, *code| {
-        const bytes = try made.pack_bytes(code.text());
-        pack.* = try kreate_testing.load_pack(arena, linked, bytes);
+        pack.* = try made.pack(code.text());
         own.* = pack.*.parts;
     }
     const bundle = try expect_round_trip(arena, &.{
         .linked = linked,
         .packs = parts,
-        .files = try cast_of(arena, files),
+        .files = try bundle_image.tool_files(arena, linking.imported.listing.files),
     });
     return .{ .linked = linked, .packs = packs, .bundle = bundle };
-}
-
-/// The cast and its schema among `files`, if the story has one.
-fn cast_of(arena: Allocator, files: []const File) ![]const File {
-    var cast: std.ArrayList(File) = .empty;
-    for ([_][]const u8{ "cast.ziggy", "cast.ziggy-schema" }) |path| {
-        for (files) |file| {
-            if (std.mem.eql(u8, file.path, path)) try cast.append(arena, file);
-        }
-    }
-    assert(cast.items.len == 0 or cast.items.len == 2);
-    return cast.items;
 }
 
 /// Writes `parts` stored and deflated, loads each bundle and writes it back to the same bytes.

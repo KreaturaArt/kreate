@@ -11,7 +11,6 @@ const Context = @import("context.zig").Context;
 const story_texts = @import("story_texts.zig");
 
 const Pack = kreate.Pack;
-const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
 /// It stays where it is, as what `source` gives points at it.
 pub const Shelf = struct {
@@ -64,9 +63,8 @@ pub const Shelf = struct {
     fn make(shelf: *Shelf, code: []const u8) !*const Pack {
         const context = shelf.context;
         const arena = context.arena;
-        const linked = shelf.linking.linked.?;
         const packs = shelf.packs orelse ready: {
-            const codes = linked.languages[1..];
+            const codes = shelf.linking.linked.?.languages[1..];
             const files = try build_packs.read_translations(context, shelf.path, codes);
             const packs = try arena.create(kreate.Packs);
             packs.init(context.gpa, arena, files, shelf.linking) catch |failure| {
@@ -77,12 +75,7 @@ pub const Shelf = struct {
             break :ready packs;
         };
         defer shelf.write_remarks(packs);
-        const bytes = try packs.pack_bytes(code);
-        const size: usize = @intCast(try kreate.pack_memory_bytes(linked, bytes));
-        const memory = try arena.alignedAlloc(u8, alignment, size);
-        const pack = try arena.create(Pack);
-        pack.* = try kreate.load_pack(linked, bytes, memory);
-        return pack;
+        return packs.pack(code);
     }
 
     /// Writes what is wrong with the catalogs read since the last time.

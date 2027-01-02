@@ -74,7 +74,7 @@ const Game = struct {
         const linking = try kreate_testing.linking_of(arena, files);
         const packs = try arena.create(packs_module.Packs);
         try packs.init(testing.allocator, arena, files, &linking);
-        return kreate_testing.load_pack(arena, linking.linked.?, try packs.pack_bytes("de"));
+        return packs.pack("de");
     }
 
     /// The change that a save gives, once it is quiet.

@@ -7,7 +7,6 @@ const link_module = @import("link.zig");
 const packs_module = @import("packs.zig");
 
 const alignment = std.mem.Alignment.fromByteUnits(link_module.alignment_max);
-const load_pack = @import("testing.zig").load_pack;
 
 test "the cabin's pack is made from its files' bytes, and every line of it is German" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
@@ -23,7 +22,7 @@ test "the cabin's pack is made from its files' bytes, and every line of it is Ge
     // Without its catalog the pack has the source's lines.
     try packs.init(testing.allocator, arena, files, &linking);
     const linked = linking.linked.?;
-    const untranslated = try load_pack(arena, linked, try packs.pack_bytes("de"));
+    const untranslated = try packs.pack("de");
     try testing.expectEqual(null, untranslated.language_of(0));
 
     const path = "l10n/de.po";
@@ -36,7 +35,7 @@ test "the cabin's pack is made from its files' bytes, and every line of it is Ge
         .{ .path = grammar_path, .bytes = grammar },
     } });
     try packs.init(testing.allocator, arena, all, &linking);
-    const pack = try load_pack(arena, linked, try packs.pack_bytes("de"));
+    const pack = try packs.pack("de");
     try testing.expectEqual(0, packs.remarks.items.len);
     for (linked.line_ids, pack.parts.lines) |id, line| {
         const has_id = id != compiler.story_line_ids.no_id;
@@ -44,6 +43,14 @@ test "the cabin's pack is made from its files' bytes, and every line of it is Ge
     }
     try testing.expect(pack.parts.data_texts.len > 0);
     try testing.expectEqual(1, pack.parts.overlays.len);
+    // All of them, with the story, as a build's bundle gives them.
+    const bundle = try packs.bundle();
+    try testing.expectEqual(linked, bundle.linked);
+    try testing.expectEqual(1, bundle.packs.len);
+    const own = &bundle.packs[0].parts;
+    try testing.expectEqualSlices(u8, pack.parts.overlay_bytes, own.overlay_bytes);
+    try testing.expectEqual(2, bundle.files.len);
+    try testing.expectEqualStrings("cast.ziggy", bundle.files[0].path);
     try testing.expectError(error.LanguageUnknown, packs.pack_bytes("en"));
     try testing.expectError(error.LanguageUnknown, packs.pack_bytes("fr"));
 }
