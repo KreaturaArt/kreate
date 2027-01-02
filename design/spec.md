@@ -2793,6 +2793,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [DIR] [FILES] [--cover]` | runs story tests (§11.2); with `--cover`, names the options and cues that none of them reaches, and fails if there are any (§11.2.6) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
+   | `kreate learn [DIR] [--init] [--list]` | the tutorial kreatelings (rule 9): checks its lessons in order and stops at the first that isn't solved, then checks it again on every save; `--init` writes a fresh copy of the lessons, into `kreatelings/` without DIR; `--list` names each lesson and whether it is solved |
    | `kreate fmt [FILES\|DIR] [--check] [--stdin]` | writes kreate files in the one layout of §2.7 and names those it changed: the files given, or every `.krt` and `.kreate` file of the folder, without an argument the current one; `--check` writes nothing, names the files that would change and fails if there is one; `--stdin` formats standard input to standard output, for editors. A file with a syntax error is reported as `kreate check` reports it and stays as it is, and the others are formatted. Ziggy files are `ziggy fmt`'s |
    | `kreate lsp [--story-memory MIB]` | the language server, for editors (§11.5), over standard input and output |
    | `kreate watch [DIR] [--notes]` | relinks on every save and reports what `kreate check` does; a running dev build watches the story itself (§11.3.7) |
@@ -2918,6 +2919,21 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    is read where it stands. A mod's bundle, `MOD.kreate.bin`, holds its data packs, one for each
    language, which `translate_data` takes as they are. Its name doesn't end in `.kreate`, so no
    tool takes it for a script.
+9. **kreatelings**, the tutorial, teaches a writer the language one idea at a time, as ziglings
+   and rustlings teach theirs ([kreatelings-tutorial/](../kreatelings-tutorial/README.md)). Its
+   lessons are stories with something missing or wrong, in the order of `lessons.ziggy`, which
+   gives each its path, its hint and how it is checked. A lesson is **solved** when it links
+   without an error and its story tests (§11.2) pass; a lesson that has the writer write tests is
+   checked with `--cover` too. Nothing else records progress: the first lesson that isn't solved
+   is the one to do.
+   - `kreate learn` prints what the first unsolved lesson needs: the link error, or the failed
+     expectation, as `kreate check` and `kreate test` print them, and the lesson's own words
+     from its comments stay the writer's guide. From its second failure in a session on, the
+     hint follows. It checks again when a file of the tutorial is saved, as `kreate watch` does.
+   - A lesson that passes is named done, with the path of its solution to compare with,
+     `solutions/09_knots_to_tie.krt`, and the next lesson follows.
+   - `--init` writes the lessons that this kreate embeds, so they always match it, and never
+     writes over a folder that is there.
 
 ### 11.5 The language server
 
@@ -4458,6 +4474,16 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     had, each checked by its own load, not a format of its own
     ([bundle_format.md](../docs/bundle_format.md)); it is hashed whole with Wyhash; an entry that
     deflate doesn't make smaller is stored.
+90. Decided on 2027-01-02 by the maintainer: kreate has a tutorial, **kreatelings**, after ziglings
+    and rustlings, in the top-level folder `kreatelings-tutorial/` (§11.4.9). It is for writers
+    and teaches the language, assuming no programming: 46 lessons in seven parts, each part closed
+    by a quiz, 52 steps in all, from a first line to a story of the writer's own with its tests. Embedding in a game
+    stays in the docs. `kreate learn` runs it with nothing but kreate; `kreate learn --init` writes
+    the lessons the binary embeds. Each lesson's solution ships, and is named once the lesson is
+    solved. A hint shows from a lesson's second failure on. Its lessons are one running world,
+    Saltmarrow, a fishing village where the sea hums at night: cozy horror, melancholic and
+    never grim. Where nothing was said: a lesson is checked by its story tests, so progress needs
+    no file of its own; CI checks that each lesson fails as it ships and passes with its solution.
 
 ---
 
