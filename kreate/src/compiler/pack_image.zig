@@ -338,9 +338,27 @@ pub fn load_memory_bytes(linked: *const Linked, bytes: []const u8) Fault!u64 {
 /// As `load_memory_bytes`, for a story that isn't loaded yet: by its counts.
 pub fn load_memory_bytes_by(story: *const PackedCounts, bytes: []const u8) Fault!u64 {
     const layout = try layout_of(bytes);
-    try check_counts(story, &layout);
+    return memory_bytes_of(story, &layout);
+}
+
+/// As `load_memory_bytes_by`, for a pack of `bytes` bytes that `reader` unpacks: it reads as
+/// far as the counts.
+pub fn load_needs(
+    story: *const PackedCounts,
+    reader: *std.Io.Reader,
+    bytes: u64,
+) (Fault || std.Io.Reader.Error)!u64 {
+    const layout = Layout.outline(reader, bytes, &.{}) catch |fault| return switch (fault) {
+        error.WrongMagic => error.NotALanguagePack,
+        else => |other| other,
+    };
+    return memory_bytes_of(story, &layout);
+}
+
+fn memory_bytes_of(story: *const PackedCounts, layout: *const Layout) Fault!u64 {
+    try check_counts(story, layout);
     var carver: Carver = .counting_only;
-    _ = Buffers.carve(&carver, story, &layout);
+    _ = Buffers.carve(&carver, story, layout);
     assert(carver.used > 0);
     return carver.used;
 }

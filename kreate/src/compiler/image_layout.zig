@@ -63,11 +63,20 @@ pub fn LayoutOf(comptime format: Format) type {
         const Layout = @This();
         pub const sections_count = format.element_sizes.len;
 
+        /// A section that an outline doesn't keep is empty here.
         sections: [sections_count][]const u8,
+        counts: [sections_count]u32,
+
+        /// A section that an outline reads, by its place, and where to: one that is longer
+        /// than that isn't kept.
+        pub const Kept = struct { position: u32, buffer: []u8 };
 
         pub fn read(bytes: []const u8) Fault!Layout {
-            try check_header(bytes);
-            var layout: Layout = .{ .sections = undefined };
+            if (bytes.len < @sizeOf(Header)) return error.WrongMagic;
+            var header: Header = undefined;
+            @memcpy(std.mem.asBytes(&header), bytes[0..@sizeOf(Header)]);
+            try check_header(&header);
+            var layout: Layout = .{ .sections = undefined, .counts = undefined };
             const table_end = @sizeOf(Header) + sections_count * @sizeOf(SectionEntry);
             if (bytes.len < table_end) return error.ImageTruncated;
             var at: u64 = table_end;
@@ -79,6 +88,7 @@ pub fn LayoutOf(comptime format: Format) type {
                 const length = @as(u64, entry.count) * entry.element_bytes;
                 if (at + length > bytes.len) return error.ImageTruncated;
                 layout.sections[position] = bytes[@intCast(at)..][0..@intCast(length)];
+                layout.counts[position] = entry.count;
                 at += length;
                 const padding = padding_of(length);
                 if (at + padding > bytes.len) return error.ImageTruncated;
@@ -91,10 +101,44 @@ pub fn LayoutOf(comptime format: Format) type {
             return layout;
         }
 
-        fn check_header(bytes: []const u8) Fault!void {
-            if (bytes.len < @sizeOf(Header)) return error.WrongMagic;
+        /// The layout of an image of `bytes` bytes that `reader` gives from its first on, as
+        /// far as the last section of `kept`, in order: enough to size a load's memory
+        /// before the image is unpacked. What `read` finds wrong past that stays for it.
+        pub fn outline(
+            reader: *std.Io.Reader,
+            bytes: u64,
+            kept: []const Kept,
+        ) (Fault || std.Io.Reader.Error)!Layout {
             var header: Header = undefined;
-            @memcpy(std.mem.asBytes(&header), bytes[0..@sizeOf(Header)]);
+            try reader.readSliceAll(std.mem.asBytes(&header));
+            try check_header(&header);
+            var layout: Layout = .{ .sections = @splat(""), .counts = undefined };
+            for (format.element_sizes, &layout.counts) |element_bytes, *count| {
+                var entry: SectionEntry = undefined;
+                try reader.readSliceAll(std.mem.asBytes(&entry));
+                if (entry.element_bytes != element_bytes) return error.SectionLayoutMismatch;
+                count.* = entry.count;
+            }
+            if (bytes_of(&layout.counts) != bytes) return error.ImageTruncated;
+            var next: u32 = 0;
+            for (kept) |section| {
+                assert(section.position >= next and section.position < sections_count);
+                while (next < section.position) : (next += 1) {
+                    const length = layout.length_at(next);
+                    try reader.discardAll64(length + padding_of(length));
+                }
+                const length = layout.length_at(next);
+                if (length > section.buffer.len) return layout;
+                const buffer = section.buffer[0..@intCast(length)];
+                try reader.readSliceAll(buffer);
+                try reader.discardAll64(padding_of(length));
+                layout.sections[next] = buffer;
+                next += 1;
+            }
+            return layout;
+        }
+
+        fn check_header(header: *const Header) Fault!void {
             if (!std.mem.eql(u8, &header.magic, format.magic)) return error.WrongMagic;
             if (header.endianness != endianness_word) return error.UnsupportedEndianness;
             if (header.format_version != format.version) return error.UnsupportedFormatVersion;
@@ -103,9 +147,12 @@ pub fn LayoutOf(comptime format: Format) type {
         }
 
         pub fn count_at(layout: *const Layout, position: usize) u32 {
-            const bytes = layout.sections[position];
-            assert(bytes.len % format.element_sizes[position] == 0);
-            return @intCast(bytes.len / format.element_sizes[position]);
+            return layout.counts[position];
+        }
+
+        /// The section's length in bytes, without its padding.
+        pub fn length_at(layout: *const Layout, position: usize) u64 {
+            return @as(u64, layout.counts[position]) * format.element_sizes[position];
         }
 
         /// Copies a section into `items`: sections may sit at any alignment in the caller's

@@ -606,7 +606,7 @@ const LoadBuffers = struct {
     ) LoadBuffers {
         var buffers: LoadBuffers = undefined;
         for (&buffers.sections, 0..) |*section, position| {
-            section.* = carver.take_aligned_bytes(layout.sections.sections[position].len);
+            section.* = carver.take_aligned_bytes(layout.sections.length_at(position));
         }
         var lengths: unit_tables.Lengths = .initFill(0);
         for (unit_tables.tables, base_sections_count..) |table, position| {
@@ -662,17 +662,52 @@ fn image_tag_schema(layout: *const Layout) ?Range {
 /// that read its data files, each as long as the file it reads.
 pub fn load_memory_bytes(bytes: []const u8) Fault!u64 {
     const layout = try Layout.of(bytes);
-    try check_counts(&layout);
+    return memory_bytes_of(&layout);
+}
+
+/// What a load of an image takes, and what a load of its story's packs does.
+pub const Needs = struct { memory_bytes: u64, packed_counts: PackedCounts };
+
+/// As `load_memory_bytes`, for an image of `bytes` bytes that `reader` unpacks: it reads as far
+/// as it needs to.
+pub fn load_needs(
+    reader: *std.Io.Reader,
+    bytes: u64,
+) (Fault || std.Io.Reader.Error)!Needs {
+    var data_files: [core.limits.data_files_per_story_max]ImageDataFile = undefined;
+    var tag_schema: [1]Range = undefined;
+    const sections = Sections.outline(reader, bytes, &.{
+        .{
+            .position = @backingInt(Section.data_files),
+            .buffer = std.mem.sliceAsBytes(&data_files),
+        },
+        .{
+            .position = @backingInt(Section.tag_schema),
+            .buffer = std.mem.sliceAsBytes(&tag_schema),
+        },
+    }) catch |fault| return switch (fault) {
+        error.WrongMagic => error.NotALinkedImage,
+        else => |other| other,
+    };
+    const layout: Layout = .{ .sections = sections };
+    return .{
+        .memory_bytes = try memory_bytes_of(&layout),
+        .packed_counts = .of_layout(&layout),
+    };
+}
+
+fn memory_bytes_of(layout: *const Layout) Fault!u64 {
+    try check_counts(layout);
     var records: [core.limits.data_files_per_story_max]ImageDataFile = undefined;
-    const data_files = image_data_files(&layout, &records);
+    const data_files = image_data_files(layout, &records);
     const data_bytes = layout.count(.data_bytes);
     for (data_files) |data_file| {
         const ranges = [2]Range{ data_file.schema_bytes, data_file.document_bytes };
         for (ranges) |range| try check_data_range(range, data_bytes);
     }
-    if (image_tag_schema(&layout)) |range| try check_data_range(range, data_bytes);
+    if (image_tag_schema(layout)) |range| try check_data_range(range, data_bytes);
     var carver: Carver = .counting_only;
-    _ = LoadBuffers.carve(&carver, &layout, data_files);
+    _ = LoadBuffers.carve(&carver, layout, data_files);
     assert(carver.used > 0);
     return carver.used;
 }
@@ -711,6 +746,12 @@ pub const PackedCounts = struct {
     pub fn of_image(bytes: []const u8) Fault!PackedCounts {
         const layout = try Layout.of(bytes);
         try check_counts(&layout);
+        return of_layout(&layout);
+    }
+
+    /// Those of an image whose counts are checked.
+    fn of_layout(layout: *const Layout) PackedCounts {
+        assert(layout.count(.targets) == layout.count(.references));
         return .{
             .string_bytes = layout.count(.string_bytes),
             .strings = layout.count(.string_ends),

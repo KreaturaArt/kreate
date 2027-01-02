@@ -271,6 +271,16 @@ test "a trusted pack loads as a checked one, its memory counted from the story's
     const counts: linked_image.PackedCounts = try .of_image(image.written());
     try testing.expectEqual(linked_image.PackedCounts.of(fixture.linked), counts);
     const size = try pack_image.load_memory_bytes_by(&counts, bytes);
+    // A reader gives the same as the bytes do.
+    var image_reader: std.Io.Reader = .fixed(image.written());
+    const needs = try linked_image.load_needs(&image_reader, image.written().len);
+    try testing.expectEqual(counts, needs.packed_counts);
+    try testing.expectEqual(
+        try linked_image.load_memory_bytes(image.written()),
+        needs.memory_bytes,
+    );
+    var pack_reader: std.Io.Reader = .fixed(bytes);
+    try testing.expectEqual(size, try pack_image.load_needs(&counts, &pack_reader, bytes.len));
     const alignment = comptime std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
     const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
     const pack = try pack_image.load_trusted(fixture.linked, bytes, memory);
