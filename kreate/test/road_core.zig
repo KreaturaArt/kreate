@@ -6,6 +6,7 @@ const std = @import("std");
 const testing = std.testing;
 const kreate = @import("kreate");
 const road = @import("road");
+const embedded = @import("embedded.zig");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 const steps_max = 16;
@@ -114,14 +115,11 @@ test "§11.3: a minimal core plays samples/road by its bindings, with typed outc
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const image = road.image();
-    const linked = try arena.create(kreate.Linked);
-    const linked_bytes: usize = @intCast(try kreate.load_memory_bytes(image));
-    linked.* = try kreate.load_trusted(image, try arena.alignedAlloc(u8, alignment, linked_bytes));
+    const bundle = try embedded.load(arena, road);
     var core: Core = .{ .random = .init(3) };
     const Bound = @TypeOf(core.story);
-    const story_bytes: usize = @intCast(try Bound.memory_bytes(linked));
-    try core.story.init(&core, linked, try arena.alignedAlloc(u8, alignment, story_bytes));
+    const story_bytes: usize = @intCast(try Bound.memory_bytes(bundle.linked));
+    try core.story.init(&core, bundle, try arena.alignedAlloc(u8, alignment, story_bytes));
     core.story.story.seed(5);
 
     try core.begin_run();

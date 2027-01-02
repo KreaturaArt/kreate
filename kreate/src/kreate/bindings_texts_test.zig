@@ -93,11 +93,6 @@ const Menu = struct {
     };
 };
 
-/// The packs, which a test makes: a build embeds them.
-const packs = struct {
-    pub var de: []const u8 = "";
-};
-
 /// The bindings, whose cards' slots are `CardText`.
 fn names_with(comptime CardText: type) bindings.Names {
     return .{
@@ -131,11 +126,6 @@ fn names_with(comptime CardText: type) bindings.Names {
 
 const names = names_with(Card.CardText);
 const Texts = bindings.Texts(names);
-const translated_names = translated: {
-    var own = names;
-    own.packs = packs;
-    break :translated own;
-};
 
 /// Renders both cards and the menu's gold by the bindings' names and by their paths.
 fn expect_renders(texts: *const Texts, owl_expected: []const u8) !void {
@@ -179,14 +169,14 @@ test "a core renders the templates typed, with no story and by a playing one's t
     const arena = arena_state.allocator();
     const linked = try kreate_testing.link(arena, &files);
     const shown = "Deal 6, 0.5, true, Wren.";
-    const texts: Texts = try .init(linked);
+    const texts: Texts = try .init(&.{ .linked = linked });
     try expect_renders(&texts, shown);
 
     const Bound = bindings.Bound(names, *u32, struct {});
     const bytes: usize = @intCast(try Bound.memory_bytes(linked));
     var core: u32 = 0;
     var bound: Bound = undefined;
-    try bound.init(&core, linked, try arena.alignedAlloc(u8, alignment, bytes));
+    try bound.init(&core, &.{ .linked = linked }, try arena.alignedAlloc(u8, alignment, bytes));
     const own = bound.texts();
     try expect_renders(&own, shown);
 }
@@ -200,10 +190,9 @@ test "typed texts in a language of the bindings, and of the source's again" {
         .{ "Owl", &.{"Eule"} },
         .{ "Summon {summons.name}.", &.{"Ruft {summons.name}."} },
     });
-    packs.de = try fixture.pack_bytes("de");
-    var texts: bindings.Texts(translated_names) = try .init(fixture.linked);
-    const bytes: usize = @intCast(texts.language_memory_bytes());
-    const memory = try arena.alignedAlloc(u8, alignment, bytes);
+    const linked = fixture.linked;
+    const german = try kreate_testing.load_pack(arena, linked, try fixture.pack_bytes("de"));
+    var texts: Texts = try .init(&.{ .linked = linked, .packs = &.{german.*} });
     const slots: Card.CardText = .{
         .damage = 6,
         .weight = null,
@@ -212,20 +201,26 @@ test "typed texts in a language of the bindings, and of the source's again" {
         .summons = .owl,
     };
     var rendered: Rendered = .{};
-    try texts.set_language(.de, memory);
+    try texts.set_language(.de);
     try texts.render(.cards, .fox, .rules, slots, &rendered);
     try testing.expectEqualStrings("Ruft Eule.", rendered.text());
-    try texts.set_language(.en, &.{});
+    try texts.set_language(.en);
     try texts.render(.cards, .fox, .rules, slots, &rendered);
     try testing.expectEqualStrings("Summon Owl.", rendered.text());
-    try testing.expectError(error.PackMissing, texts.set_language(.ja, memory));
+    try testing.expectError(error.PackMissing, texts.set_language(.ja));
 
-    // A damaged pack leaves the texts in the source language.
-    try texts.set_language(.de, memory);
-    packs.de = packs.de[0 .. packs.de.len - 1];
-    try testing.expect(std.meta.isError(texts.set_language(.de, memory)));
+    // A language that the bundle lacks, or has of another story, leaves the texts as they are.
+    try texts.set_language(.de);
+    try testing.expectError(error.PackMissing, texts.set_language(.ja));
+    var other: bindings.Texts(names) = try .init(&.{
+        .linked = try kreate_testing.link(arena, &(files ++ .{
+            Entry{ .path = "more.krt", .bytes = "var more = 1\n" },
+        })),
+        .packs = &.{german.*},
+    });
+    try testing.expectError(error.PackOfAnotherStory, other.set_language(.de));
     try texts.render(.cards, .fox, .rules, slots, &rendered);
-    try testing.expectEqualStrings("Summon Owl.", rendered.text());
+    try testing.expectEqualStrings("Ruft Eule.", rendered.text());
 }
 
 test "a story whose template has other slots than the bindings is refused" {
@@ -250,13 +245,15 @@ test "a story whose template has other slots than the bindings is refused" {
     const linked = try kreate_testing.link(arena, &files);
     inline for (others) |CardText| {
         const own = comptime names_with(CardText);
-        try testing.expectError(error.BindingsDiffer, bindings.Texts(own).init(linked));
+        const made = bindings.Texts(own).init(&.{ .linked = linked });
+        try testing.expectError(error.BindingsDiffer, made);
         const Bound = bindings.Bound(own, *u32, struct {});
         try testing.expectError(error.BindingsDiffer, Bound.memory_bytes(linked));
         var core: u32 = 0;
         var bound: Bound = undefined;
         const memory = try arena.alignedAlloc(u8, alignment, 4 * 1024 * 1024);
-        try testing.expectError(error.BindingsDiffer, bound.init(&core, linked, memory));
+        const bound_made = bound.init(&core, &.{ .linked = linked }, memory);
+        try testing.expectError(error.BindingsDiffer, bound_made);
         try testing.expectEqualStrings("cards.ziggy-schema", bound.diagnostic.path);
     }
 
@@ -266,7 +263,7 @@ test "a story whose template has other slots than the bindings is refused" {
     const short = cards_schema[0..end] ++ "}\n";
     changed[1].bytes = try std.mem.replaceOwned(u8, arena, short, "template CardText", "text");
     const plain = try kreate_testing.link(arena, &changed);
-    try testing.expectError(error.BindingsDiffer, Texts.init(plain));
+    try testing.expectError(error.BindingsDiffer, Texts.init(&.{ .linked = plain }));
     const gone = try kreate_testing.link(arena, files[2..]);
-    try testing.expectError(error.BindingsDiffer, Texts.init(gone));
+    try testing.expectError(error.BindingsDiffer, Texts.init(&.{ .linked = gone }));
 }

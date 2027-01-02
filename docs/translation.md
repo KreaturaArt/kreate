@@ -25,7 +25,7 @@ story.krt, cards.ziggy ── kreate lines ──▶ l10n/lines.ziggy   the line
                                                                           │
 l10n/de.po ◀──────────────── kreate import de FILE ◀──────────────────────┘
         │
-        └── kreate build, kreate.addStory ──▶ story.de.kreate, the language pack the game loads
+        └── kreate build, kreate.addStory ──▶ story.kreate.bin, with a pack of each language
 ```
 
 `l10n/de.po` is the German, and only `kreate import` writes it. `l10n/lines.ziggy` and
@@ -292,10 +292,15 @@ msgstr "Ist sie abgebrannt, hinterlässt sie {@field(grammar, summons, \"accusat
 
 ## Programmers
 
-`kreate.addStory` makes a pack of each language of the manifest, embeds it with the story and gives
-the bindings an enum of them:
+`kreate.addStory` makes a pack of each language of the manifest, embeds it with the story as one
+bundle and gives the bindings an enum of them:
 
 ```zig
+const bytes = story.bundle();
+const size = try kreate.Bundle.memory_bytes(bytes, null); // for the story and every pack
+const bundle = try kreate.Bundle.load_trusted(bytes, try gpa.alignedAlloc(u8, alignment, size));
+// …
+try game.story.init(&game, &bundle, story_memory); // the bundle stays as long as the story
 try game.story.set_language(.de); // between two steps; .en goes back
 ```
 
@@ -318,8 +323,8 @@ A string with a number in it is a template (`"{amount} gold"`), rendered as a ca
 your rules work out:
 
 ```zig
-var texts: story.Texts = try .init(linked);
-try texts.set_language(.de, language_memory); // texts.language_memory_bytes() of it, kept
+var texts: story.Texts = try .init(&bundle);
+try texts.set_language(.de);
 var rendered: kreate.Rendered = .{};
 var slots = text_slots(card, fight); // a story.data.cards.Card.CardText, by your rules
 slots.damage = 3;
@@ -364,5 +369,6 @@ Keep both memories as long as the file stands. A pack that was made of other byt
 is refused (`error.PackOfAnotherFile`): build the mod again. An update of the game leaves it valid
 ([data_pack_format.md](data_pack_format.md)).
 
-**Without `addStory`**, `kreate build` writes `story.kreate` and `story.de.kreate`, and
-`kreate.Story` takes the pack the host loaded ([pack_format.md](pack_format.md)).
+**Without `addStory`**, `kreate build` writes `story.kreate.bin`. The host loads it with
+`kreate.Bundle.load`, and `kreate.Story` takes its packs, `story.set_language(bundle.pack("de"))`
+([bundle_format.md](bundle_format.md)).

@@ -215,8 +215,7 @@ const Listing = struct {
         try listing.files.append(context.arena, path);
     }
 
-    /// Every kreate file under the folder at `path`, but not what is hidden, and no story that
-    /// `kreate build` wrote there.
+    /// Every kreate file under the folder at `path`, but not what is hidden.
     fn add_folder(listing: *Listing, path: []const u8) error{OutOfMemory}!void {
         const context = listing.context;
         const io = context.io;
@@ -244,26 +243,10 @@ const Listing = struct {
                 listing.report(entry_path, failure);
                 continue;
             };
-            if (is_built(io, entry.dir, entry.basename)) continue;
             try listing.add_file(entry_path, stat.size);
         }
     }
 };
-
-/// Whether the file is what `kreate build` writes, a linked story or a language pack, which ends in
-/// `.kreate` as a script may.
-fn is_built(io: std.Io, folder: std.Io.Dir, name: []const u8) bool {
-    assert(name.len > 0);
-    if (!std.mem.endsWith(u8, name, ".kreate")) return false;
-    const magics = [_][]const u8{ compiler.linked_image.magic, compiler.pack_image.magic };
-    var buffer: [8]u8 = undefined;
-    // A file that can't be read is reported when it is formatted.
-    const start = folder.readFile(io, name, &buffer) catch return false;
-    for (magics) |magic| {
-        if (std.mem.eql(u8, start, magic)) return true;
-    }
-    return false;
-}
 
 /// What formatting takes, for files of at most `bytes_max` bytes.
 const Memory = struct {

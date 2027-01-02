@@ -124,14 +124,13 @@ test "2a80d71: a core reads and renders the texts of maps in a file's fields" {
         .{ "Bell", &.{"Glocke"} },
         .{ "Heal {heal}.", &.{"Heile {heal}."} },
     });
-    var packs: Bound.Packs = .initFill(null);
-    packs.set(.de, try fixture.pack_bytes("de"));
     const linked = fixture.linked;
-    const bytes: usize = @intCast(try Bound.memory_bytes_with(linked, packs));
+    const german = try kreate_testing.load_pack(arena, linked, try fixture.pack_bytes("de"));
+    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
     const memory = try arena.alignedAlloc(u8, alignment, bytes);
     var core: u32 = 0;
     var bound: Bound = undefined;
-    try bound.init_with(&core, linked, packs, memory);
+    try bound.init(&core, &.{ .linked = linked, .packs = &.{german.*} }, memory);
     // An item that the core has at run time.
     var card: CardName = .guard;
     _ = &card;
@@ -162,7 +161,7 @@ test "2a80d71: a map's templates with other slots than the bindings' are refused
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const linked = try kreate_testing.link(arena_state.allocator(), &files);
-    _ = try bindings.Texts(names_with(Relic.Slots)).init(linked);
+    _ = try bindings.Texts(names_with(Relic.Slots)).init(&.{ .linked = linked });
     const Others = bindings.Texts(names_with(struct { healing: i32 }));
-    try testing.expectError(error.BindingsDiffer, Others.init(linked));
+    try testing.expectError(error.BindingsDiffer, Others.init(&.{ .linked = linked }));
 }

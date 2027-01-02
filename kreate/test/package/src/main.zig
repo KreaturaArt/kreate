@@ -38,20 +38,20 @@ const Game = struct {
     };
 };
 
-var linked: kreate.Linked = undefined;
-var linked_cabin: kreate.Linked = undefined;
+var bundle: kreate.Bundle = undefined;
+var bundle_cabin: kreate.Bundle = undefined;
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
-    const linked_bytes = try kreate.load_memory_bytes(story.image());
-    const linked_memory = try arena.alignedAlloc(u8, alignment, @intCast(linked_bytes));
-    linked = try kreate.load_trusted(story.image(), linked_memory);
+    const bundle_bytes = try kreate.Bundle.memory_bytes(story.bundle(), null);
+    const bundle_memory = try arena.alignedAlloc(u8, alignment, @intCast(bundle_bytes));
+    bundle = try kreate.Bundle.load_trusted(story.bundle(), bundle_memory);
 
     var game: Game = .{};
-    const story_bytes = try Game.Bound.memory_bytes(&linked);
+    const story_bytes = try Game.Bound.memory_bytes(bundle.linked);
     const story_memory = try arena.alignedAlloc(u8, alignment, @intCast(story_bytes));
-    try game.bound.init(&game, &linked, story_memory);
+    try game.bound.init(&game, &bundle, story_memory);
     if (try game.bound.happen(.attempt_begins, .{}) != .started) return error.EventRefused;
     const name = game.bound.text(.cards, .owl, .name);
     if (!std.mem.eql(u8, name, "Owl")) return error.TextDiffers;
@@ -59,14 +59,14 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn play_german(arena: std.mem.Allocator) !void {
-    const linked_bytes = try kreate.load_memory_bytes(cabin.image());
-    const linked_memory = try arena.alignedAlloc(u8, alignment, @intCast(linked_bytes));
-    linked_cabin = try kreate.load_trusted(cabin.image(), linked_memory);
+    const bundle_bytes = try kreate.Bundle.memory_bytes(cabin.bundle(), null);
+    const bundle_memory = try arena.alignedAlloc(u8, alignment, @intCast(bundle_bytes));
+    bundle_cabin = try kreate.Bundle.load_trusted(cabin.bundle(), bundle_memory);
     const Bound = cabin.Bound(void, struct {});
     const bound = try arena.create(Bound);
-    const story_bytes = try Bound.memory_bytes(&linked_cabin);
+    const story_bytes = try Bound.memory_bytes(bundle_cabin.linked);
     const story_memory = try arena.alignedAlloc(u8, alignment, @intCast(story_bytes));
-    try bound.init({}, &linked_cabin, story_memory);
+    try bound.init({}, &bundle_cabin, story_memory);
     try bound.set_language(.de);
     if (try bound.happen(.attempt_begins, .{}) != .started) return error.EventRefused;
     _ = try bound.story.step();

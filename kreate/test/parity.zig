@@ -12,17 +12,17 @@ const sample_testing = kreate.sample_testing;
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
-/// The linked story the build embeds of each sample, by the stem of its golden transcript.
-const embedded_samples = [_]struct { stem: []const u8, image: []const u8 }{
-    .{ .stem = "00_showcase", .image = @import("00_showcase").image() },
-    .{ .stem = "01_last_ferry", .image = @import("01_last_ferry").image() },
-    .{ .stem = "02_market_days", .image = @import("02_market_days").image() },
-    .{ .stem = "03_lighthouse_night", .image = @import("03_lighthouse_night").image() },
-    .{ .stem = "story", .image = @embedFile("story") },
-    .{ .stem = "cabin", .image = @import("cabin").image() },
-    .{ .stem = "stair", .image = @import("stair").image() },
-    .{ .stem = "road", .image = @import("road").image() },
-    .{ .stem = "cardgame-workflow", .image = @import("cardgame-workflow").image() },
+/// The bundle the build embeds of each sample, by the stem of its golden transcript.
+const embedded_samples = [_]struct { stem: []const u8, bundle: []const u8 }{
+    .{ .stem = "00_showcase", .bundle = @import("00_showcase").bundle() },
+    .{ .stem = "01_last_ferry", .bundle = @import("01_last_ferry").bundle() },
+    .{ .stem = "02_market_days", .bundle = @import("02_market_days").bundle() },
+    .{ .stem = "03_lighthouse_night", .bundle = @import("03_lighthouse_night").bundle() },
+    .{ .stem = "story", .bundle = @embedFile("story") },
+    .{ .stem = "cabin", .bundle = @import("cabin").bundle() },
+    .{ .stem = "stair", .bundle = @import("stair").bundle() },
+    .{ .stem = "road", .bundle = @import("road").bundle() },
+    .{ .stem = "cardgame-workflow", .bundle = @import("cardgame-workflow").bundle() },
 };
 
 /// One of the two stories a script is played on, and the transcript it writes.
@@ -46,26 +46,29 @@ const Player = struct {
     }
 };
 
-/// Plays `script` on the sample linked now and on `image`, the one embedded.
+/// Plays `script` on the sample linked now and on the one in `bundle_bytes`, embedded.
 fn expect_parity(
     arena: std.mem.Allocator,
     script: *const sample_testing.Script,
-    image: []const u8,
+    bundle_bytes: []const u8,
 ) !void {
     assert(script.actions.len > 0);
     const linked = try sample_testing.link_sample(arena, script.path);
     const bytes = try arena.alloc(u8, @intCast(compiler.linked_image.image_bytes(linked)));
     var writer: std.Io.Writer = .fixed(bytes);
     try compiler.linked_image.write(linked, &writer);
-    try testing.expectEqualSlices(u8, writer.buffered(), image);
 
-    const memory_bytes: usize = @intCast(try kreate.load_memory_bytes(image));
+    const memory_bytes: usize = @intCast(try kreate.Bundle.memory_bytes(bundle_bytes, null));
     const memory = try arena.alignedAlloc(u8, alignment, memory_bytes);
-    const loaded = try kreate.load_trusted(image, memory);
+    const loaded = (try kreate.Bundle.load_trusted(bundle_bytes, memory)).linked;
+    const embedded_bytes = try arena.alloc(u8, bytes.len);
+    var embedded_writer: std.Io.Writer = .fixed(embedded_bytes);
+    try compiler.linked_image.write(loaded, &embedded_writer);
+    try testing.expectEqualSlices(u8, writer.buffered(), embedded_writer.buffered());
     var at_run_time: Player = undefined;
     try at_run_time.init(arena, linked, script);
     var embedded: Player = undefined;
-    try embedded.init(arena, &loaded, script);
+    try embedded.init(arena, loaded, script);
     const hash_new = try at_run_time.story.state_hash();
     try testing.expectEqual(hash_new, try embedded.story.state_hash());
 
@@ -101,7 +104,7 @@ test "each sample plays the same linked at run time and embedded" {
         errdefer std.debug.print("{s}: no parity\n", .{embedded.stem});
         try testing.expectEqualStrings(sample[1], embedded.stem);
         const script = script_of(embedded.stem) orelse return error.TestUnexpectedResult;
-        try expect_parity(arena_state.allocator(), script, embedded.image);
+        try expect_parity(arena_state.allocator(), script, embedded.bundle);
         _ = arena_state.reset(.retain_capacity);
     }
 }

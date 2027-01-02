@@ -1,5 +1,6 @@
-//! `kreate build` (build.zig): each sample's linked story loads, and is the image
-//! `kreate.link` gives; without `-o` it stands beside the story, named after it.
+//! `kreate build` (build.zig): each sample's bundle loads, and holds what `kreate.link` and
+//! `kreate.Packs` give; without `-o` it stands beside the story, named after it, and nothing
+//! else does.
 
 const std = @import("std");
 const testing = std.testing;
@@ -36,59 +37,126 @@ fn link(arena: std.mem.Allocator, files: []const kreate.File) !kreate.Linking {
     return kreate.link(files, memory, &needed);
 }
 
-/// The image `kreate.link` gives for the story at `path` under `samples`.
-fn linked_bytes(arena: std.mem.Allocator, samples: std.Io.Dir, path: []const u8) ![]const u8 {
-    const files = try compiler.story_walk.walk(testing.io, arena, samples, path);
-    const linking = try link(arena, files);
-    const linked = linking.linked orelse return error.TestUnexpectedResult;
-    const bytes = try arena.alloc(u8, @intCast(compiler.linked_image.image_bytes(linked)));
-    var writer: std.Io.Writer = .fixed(bytes);
-    try compiler.linked_image.write(linked, &writer);
-    return bytes;
+/// The bundle that `kreate.Packs` gives for the story at `path` under `samples`, in memory.
+fn bundle_of(arena: std.mem.Allocator, samples: std.Io.Dir, path: []const u8) !kreate.Bundle {
+    const io = testing.io;
+    const source: compiler.story_walk.Source = try .open(io, samples, path);
+    defer source.close(io);
+    const listed = try source.list_translations(io, arena);
+    const translations = try arena.alloc(kreate.File, listed.len);
+    for (translations, listed) |*file, *found| {
+        file.* = .{ .path = found.path, .bytes = try source.read(io, arena, found.path) };
+    }
+    const files = try compiler.story_walk.walk(io, arena, samples, path);
+    const linking = try arena.create(kreate.Linking);
+    linking.* = try link(arena, files);
+    const packs = try arena.create(kreate.Packs);
+    try packs.init(testing.allocator, arena, translations, linking);
+    return packs.bundle();
 }
 
-test "kreate build: each sample's linked story loads, and is kreate.link's" {
+fn load_bundle(arena: std.mem.Allocator, bytes: []const u8) !kreate.Bundle {
+    const size = try kreate.Bundle.memory_bytes(bytes, null);
+    const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
+    return kreate.Bundle.load(bytes, memory, null);
+}
+
+/// Both hold the same story, packs and files, byte for byte.
+fn expect_same(
+    arena: std.mem.Allocator,
+    expected: *const kreate.Bundle,
+    found: *const kreate.Bundle,
+) !void {
+    const stories = .{ expected.linked, found.linked };
+    try expect_same_image(arena, compiler.linked_image, stories);
+    try testing.expectEqual(expected.packs.len, found.packs.len);
+    for (expected.packs, found.packs) |*own, *other| {
+        try expect_same_image(arena, compiler.pack_image, .{ &own.parts, &other.parts });
+    }
+    try testing.expectEqual(expected.files.len, found.files.len);
+    for (expected.files, found.files) |*own, *other| {
+        try testing.expectEqualStrings(own.path, other.path);
+        try testing.expectEqualStrings(own.bytes, other.bytes);
+    }
+}
+
+fn expect_same_image(arena: std.mem.Allocator, comptime image: type, both: anytype) !void {
+    var bytes: [2][]const u8 = undefined;
+    inline for (both, &bytes) |own, *slot| {
+        const buffer = try arena.alloc(u8, @intCast(image.image_bytes(own)));
+        var writer: std.Io.Writer = .fixed(buffer);
+        try image.write(own, &writer);
+        try testing.expectEqual(buffer.len, writer.end);
+        slot.* = buffer;
+    }
+    try testing.expectEqualSlices(u8, bytes[0], bytes[1]);
+}
+
+test "kreate build: each sample's bundle is what is made in memory, also with --compress" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const io = testing.io;
     var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
     defer samples.close(io);
-    var temporary = testing.tmpDir(.{});
+    var temporary = testing.tmpDir(.{ .iterate = true });
     defer temporary.cleanup();
-    const output_folder = try temporary.dir.realPathFileAlloc(io, ".", arena);
+    const folder = try temporary.dir.realPathFileAlloc(io, ".", arena);
+    var packs: usize = 0;
     for (compiler.sample_testing.sample_stories) |sample| {
         const path, const stem = sample;
-        const output = try std.fmt.allocPrint(arena, "{s}/{s}.kreate", .{ output_folder, stem });
+        const name = try std.fmt.allocPrint(arena, "{s}.kreate.bin", .{stem});
+        const output = try std.fs.path.join(arena, &.{ folder, name });
         try run_build(arena, samples, &.{ "build", path, "-o", output, "--strict" });
-        const written = try temporary.dir.readFileAlloc(
-            io,
-            try std.fmt.allocPrint(arena, "{s}.kreate", .{stem}),
-            arena,
-            .unlimited,
-        );
-        try testing.expectEqualSlices(u8, try linked_bytes(arena, samples, path), written);
-        const memory_bytes = try compiler.linked_image.load_memory_bytes(written);
-        const memory = try arena.alignedAlloc(u8, alignment, @intCast(memory_bytes));
-        _ = try compiler.linked_image.load(written, memory);
+        const stored = try temporary.dir.readFileAlloc(io, name, arena, .unlimited);
+        const expected = try bundle_of(arena, samples, path);
+        try expect_same(arena, &expected, &try load_bundle(arena, stored));
+        packs += expected.packs.len;
+        try run_build(arena, samples, &.{ "build", path, "-o", output, "--compress" });
+        const deflated = try temporary.dir.readFileAlloc(io, name, arena, .unlimited);
+        try testing.expect(deflated.len < stored.len);
+        try expect_same(arena, &expected, &try load_bundle(arena, deflated));
     }
+    try testing.expect(packs > 0);
+    const samples_count = compiler.sample_testing.sample_stories.len;
+    try testing.expectEqual(samples_count, try count_of(temporary.dir));
 }
 
-test "kreate build: without -o, the story's file stands beside it, named after it" {
+/// How many files and folders are in `folder`.
+fn count_of(folder: std.Io.Dir) !usize {
+    var count: usize = 0;
+    var entries = folder.iterate();
+    while (try entries.next(testing.io)) |_| count += 1;
+    return count;
+}
+
+test "kreate build: without -o, the bundle stands beside the story, named after it, alone" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const io = testing.io;
-    var temporary = testing.tmpDir(.{});
+    var temporary = testing.tmpDir(.{ .iterate = true });
     defer temporary.cleanup();
+    const folder = temporary.dir;
     const story = "area a\ncue c\n    | Hello.\nend cue\nend area\n";
-    try temporary.dir.createDir(io, "tale", .default_dir);
-    try temporary.dir.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
-    try temporary.dir.writeFile(io, .{ .sub_path = "short.krt", .data = story });
-    try run_build(arena, temporary.dir, &.{ "build", "tale" });
-    try run_build(arena, temporary.dir, &.{ "build", "short.krt" });
-    _ = try temporary.dir.statFile(io, "tale.kreate", .{});
-    _ = try temporary.dir.statFile(io, "short.kreate", .{});
+    try folder.createDir(io, "tale", .default_dir);
+    try folder.writeFile(io, .{ .sub_path = "tale/story.krt", .data = story });
+    try folder.writeFile(io, .{ .sub_path = "short.krt", .data = story });
+    try folder.writeFile(io, .{ .sub_path = "long.kreate", .data = story });
+    for ([_][]const u8{ "tale", "short.krt", "long.kreate" }) |path| {
+        try run_build(arena, folder, &.{ "build", path });
+    }
+    for ([_][]const u8{ "tale", "short", "long" }) |stem| {
+        const name = try std.fmt.allocPrint(arena, "{s}.kreate.bin", .{stem});
+        const bytes = try folder.readFileAlloc(io, name, arena, .unlimited);
+        const bundle = try load_bundle(arena, bytes);
+        try testing.expectEqual(0, bundle.packs.len);
+        try testing.expectEqual(0, bundle.files.len);
+    }
+    // The script stays what it was.
+    const script = try folder.readFileAlloc(io, "long.kreate", arena, .unlimited);
+    try testing.expectEqualStrings(story, script);
+    try testing.expectEqual(6, try count_of(folder));
 }
 
 test "kreate build --strict refuses an event area no data names, and writes nothing" {
@@ -138,9 +206,9 @@ test "kreate build --strict refuses an event area no data names, and writes noth
             "no 'kreate: area' field or key names it\n",
         err.buffered(),
     );
-    try testing.expectError(error.FileNotFound, folder.statFile(io, "tale.kreate", .{}));
+    try testing.expectError(error.FileNotFound, folder.statFile(io, "tale.kreate.bin", .{}));
     try run_build(arena, folder, &.{ "build", "tale" });
-    _ = try folder.statFile(io, "tale.kreate", .{});
+    _ = try folder.statFile(io, "tale.kreate.bin", .{});
 }
 
 test "§10.2.6: kreate build --strict refuses a text the lock file doesn't have" {
@@ -190,37 +258,6 @@ test "§10.2.6: kreate build --strict refuses a text the lock file doesn't have"
     try run_build(arena, folder, &.{ "build", "tale" });
     try testing.expectEqual(.ok, cli.run(&context, &.{ "lines", "tale" }));
     try run_build(arena, folder, &strict);
-}
-
-test "kreate build: the cabin's German pack is the one kreate.Packs makes in memory" {
-    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
-    defer arena_state.deinit();
-    const arena = arena_state.allocator();
-    const io = testing.io;
-    var samples = try std.Io.Dir.cwd().openDir(io, "../samples", .{});
-    defer samples.close(io);
-    var temporary = testing.tmpDir(.{});
-    defer temporary.cleanup();
-    const folder = try temporary.dir.realPathFileAlloc(io, ".", arena);
-    const output = try std.fmt.allocPrint(arena, "{s}/cabin.kreate", .{folder});
-    try run_build(arena, samples, &.{ "build", "cabin", "-o", output });
-    const written = try temporary.dir.readFileAlloc(io, "cabin.de.kreate", arena, .unlimited);
-
-    const catalog = try samples.readFileAlloc(io, "cabin/l10n/de.po", arena, .unlimited);
-    const grammar_path = "l10n/de/grammar.ziggy";
-    const grammar =
-        try samples.readFileAlloc(io, "cabin/" ++ grammar_path, arena, .unlimited);
-    const files = try std.mem.concat(arena, kreate.File, &.{
-        &.{ .{ .path = "l10n/de.po", .bytes = catalog }, .{
-            .path = grammar_path,
-            .bytes = grammar,
-        } },
-        try compiler.story_walk.walk(io, arena, samples, "cabin"),
-    });
-    const linking = try link(arena, files);
-    var packs: kreate.Packs = undefined;
-    try packs.init(testing.allocator, arena, files, &linking);
-    try testing.expectEqualSlices(u8, written, try packs.pack_bytes("de"));
 }
 
 /// A story in `de` and `de_AT`, with its lock file, run by `kreate lines`.
@@ -294,41 +331,31 @@ const Translated = struct {
         try testing.expectEqual(status, ended);
     }
 
-    /// The pack in `file`.
-    fn load_pack(made: *Translated, file: []const u8) !compiler.pack_image.Pack {
-        const arena = made.arena;
-        const story_file = "tale.kreate";
-        const linked_file =
-            try made.folder.readFileAlloc(testing.io, story_file, arena, .unlimited);
-        const linked_image = compiler.linked_image;
-        const size = try linked_image.load_memory_bytes(linked_file);
-        const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
-        const linked = try linked_image.load(linked_file, memory);
-        const pack_image = compiler.pack_image;
-        const bytes = try made.folder.readFileAlloc(testing.io, file, arena, .unlimited);
-        const pack_size = try pack_image.load_memory_bytes(&linked, bytes);
-        const pack_memory = try arena.alignedAlloc(u8, alignment, @intCast(pack_size));
-        return pack_image.load(&linked, bytes, pack_memory);
+    /// The pack of the language `code` in the bundle `file`.
+    fn load_pack(made: *Translated, file: []const u8, code: []const u8) !*const kreate.Pack {
+        const bytes = try made.folder.readFileAlloc(testing.io, file, made.arena, .unlimited);
+        const bundle = try load_bundle(made.arena, bytes);
+        return bundle.pack(code) orelse error.TestUnexpectedResult;
     }
 
-    /// The texts of the lines of the pack in `file`, each with its language.
-    fn lines_of(made: *Translated, file: []const u8) ![]const u8 {
+    /// The texts of the lines of the pack of `code` in `file`, each with its language.
+    fn lines_of(made: *Translated, file: []const u8, code: []const u8) ![]const u8 {
         const arena = made.arena;
         const pack_image = compiler.pack_image;
-        const pack = try made.load_pack(file);
+        const pack = try made.load_pack(file, code);
         var written: std.Io.Writer.Allocating = .init(arena);
         const tables = &pack.linked.tables;
         for (tables.messages, pack.parts.lines) |message, line| {
             const is_own = line.language == pack_image.none;
-            const code = if (is_own) "-" else pack.parts.languages[line.language].text();
+            const own = if (is_own) "-" else pack.parts.languages[line.language].text();
             const text = tables.message_pieces[message.pieces.start].text;
-            try written.writer.print("{s}: {s}\n", .{ code, pack.linked.strings.get(text) });
+            try written.writer.print("{s}: {s}\n", .{ own, pack.linked.strings.get(text) });
         }
         return written.written();
     }
 };
 
-test "§10.5: kreate build writes a pack for each language beside the story" {
+test "§10.5: a story's bundle has a pack for each language but its own" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     var temporary = testing.tmpDir(.{});
@@ -338,14 +365,14 @@ test "§10.5: kreate build writes a pack for each language beside the story" {
     try made.translate("de_AT", &.{.{ "Go", "Geh ma" }});
     try made.expect(.ok, &.{ "build", "tale", "--strict" }, "");
     const german = "de: Eine Möwe.\n-: A fox.\nde: Geh\n";
-    try testing.expectEqualStrings(german, try made.lines_of("tale.de.kreate"));
+    try testing.expectEqualStrings(german, try made.lines_of("tale.kreate.bin", "de"));
     const austrian = "de: Eine Möwe.\n-: A fox.\nde_AT: Geh ma\n";
-    try testing.expectEqualStrings(austrian, try made.lines_of("tale.de_AT.kreate"));
-    // Beside the file it is told to write, whatever that is called.
+    try testing.expectEqualStrings(austrian, try made.lines_of("tale.kreate.bin", "de_AT"));
+    // The file it is told to write, whatever that is called, and no other.
     try made.expect(.ok, &.{ "build", "tale", "-o", "game.bin" }, "");
-    _ = try made.folder.statFile(testing.io, "game.bin.de.kreate", .{});
-    try made.expect(.ok, &.{ "build", "tale", "-o", "game.kreate" }, "");
-    _ = try made.folder.statFile(testing.io, "game.de_AT.kreate", .{});
+    try testing.expectEqualStrings(austrian, try made.lines_of("game.bin", "de_AT"));
+    const pack = made.folder.statFile(testing.io, "tale.de.kreate", .{});
+    try testing.expectError(error.FileNotFound, pack);
 }
 
 test "§10.3.2: a changed line keeps its old translation, and --strict refuses it" {
@@ -371,15 +398,15 @@ test "§10.3.2: a changed line keeps its old translation, and --strict refuses i
     const refused = "l10n/de.po:17: WZPAB: 'fuchs' is not declared\n";
     try made.expect(.ok, &.{ "build", "tale" }, refused);
     const lines = "de: Eine Möwe.\n-: A fox.\nde: Geh\n";
-    try testing.expectEqualStrings(lines, try made.lines_of("tale.de.kreate"));
-    const strict = [_][]const u8{ "build", "tale", "--strict", "-o", "release.kreate" };
+    try testing.expectEqualStrings(lines, try made.lines_of("tale.kreate.bin", "de"));
+    const strict = [_][]const u8{ "build", "tale", "--strict", "-o", "release.kreate.bin" };
     try made.expect(.failed, &strict, refused ++
         "l10n/de.po:13: a strict build refuses XF6TR: the text has changed since\n");
-    const file = made.folder.statFile(testing.io, "release.kreate", .{});
+    const file = made.folder.statFile(testing.io, "release.kreate.bin", .{});
     try testing.expectError(error.FileNotFound, file);
     // A file that can't be read gives no story, in any build.
     try made.write(path, "msgid\n");
-    const release = [_][]const u8{ "build", "tale", "-o", "release.kreate" };
+    const release = [_][]const u8{ "build", "tale", "-o", "release.kreate.bin" };
     try made.expect(.failed, &release, "l10n/de.po:1:1: no string follows 'msgid'\n");
 }
 
@@ -401,11 +428,11 @@ test "§10.1.7: a language's data files go into its pack, and a broken one gives
     try made.write("tale/l10n/fr/words/nouns.ziggy", ".gull = 3,\n");
     try made.expect(.ok, &.{ "build", "tale", "--strict" }, "");
     const packs = [_][2][]const u8{
-        .{ "tale.de.kreate", ".{\n.gull = \"Möwe\",\n.fox = \"fox\",\n}\n" },
-        .{ "tale.de_AT.kreate", ".{\n.gull = \"Möwe\",\n.fox = \"Fuchs\",\n}\n" },
+        .{ "de", ".{\n.gull = \"Möwe\",\n.fox = \"fox\",\n}\n" },
+        .{ "de_AT", ".{\n.gull = \"Möwe\",\n.fox = \"Fuchs\",\n}\n" },
     };
     for (packs) |pack| {
-        const loaded = try made.load_pack(pack[0]);
+        const loaded = try made.load_pack("tale.kreate.bin", pack[0]);
         try testing.expectEqualStrings(pack[1], loaded.parts.overlay_bytes);
     }
 

@@ -61,9 +61,9 @@ const usage =
     \\                            and a pre-commit hook that runs 'kreate lines'
     \\  check [DIR] [--notes]     import and link the story, report every error and how many
     \\                            notes there are, such as externs to bind; --notes lists them
-    \\  build [DIR] [--strict] [-o FILE]
-    \\                            check, then write the linked story (DIR.kreate beside DIR)
-    \\                            and a pack for each of its languages
+    \\  build [DIR] [--strict] [--compress] [-o FILE]
+    \\                            check, then write the story with its languages in one file,
+    \\                            its bundle (DIR.kreate.bin beside DIR)
     \\  bind --zig [DIR] [--strict] [-o FILE]
     \\                            write the story's Zig bindings, to standard output by default
     \\  test [DIR] [FILES] [--cover]

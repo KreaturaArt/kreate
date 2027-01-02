@@ -7,7 +7,7 @@
 //! - `Character`, `Prop` and `Actor`, either of the two, an item per path;
 //! - `Area`, an item per path, and `AreaSettings`, its payload the area's variables;
 //! - `HappenEvent`, a field per item, its payload the settings its event carries (§3.6.5);
-//! - `Language`, the codes of the manifest, and `packs`, the bytes of each one's pack;
+//! - `Language`, the codes of the manifest;
 //! - `DataFile` and `data`, each data file with its schema's types (bind_data.zig);
 //! - `Bound(Context, Host)`, the story a core plays, with the types of its externs.
 //!
@@ -37,8 +37,8 @@ const none = std.math.maxInt(u32);
 /// The names the written file takes for itself: no story enum may have one.
 const taken = [_][]const u8{
     "std",      "kreate", "names",        "story",    "Level",     "HappenEvent",
-    "DataFile", "data",   "Bound",        "image",    "Character", "Prop",
-    "Actor",    "Area",   "AreaSettings", "Language", "packs",     "Texts",
+    "DataFile", "data",   "Bound",        "bundle",   "Character", "Prop",
+    "Actor",    "Area",   "AreaSettings", "Language", "Texts",
 };
 
 const usage = "usage: kreate bind --zig [DIR] [--strict] [-o FILE]\n";
@@ -154,9 +154,10 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\const std = @import("std");
         \\pub const kreate = @import("kreate");
         \\
-        \\/// The linked story, as `kreate.addStory` embeds it, for `kreate.load`.
-        \\pub fn image() []const u8 {
-        \\    return @embedFile("linked_story");
+        \\/// The story with its languages, as `kreate.addStory` embeds it, for
+        \\/// `kreate.Bundle.load_trusted`.
+        \\pub fn bundle() []const u8 {
+        \\    return @embedFile("story_bundle");
         \\}
         \\
         \\
@@ -195,7 +196,6 @@ fn write_file(binding: *Binding) Binding.Error!void {
         \\    .language = Language,
         \\
     );
-    if (binding.linked.languages.len > 1) try writer.writeAll("    .packs = packs,\n");
     if (binding.strict) try writer.writeAll("    .strict = true,\n");
     try write_enum_names(binding);
     try write_functions(binding);
@@ -237,8 +237,7 @@ fn write_enums(binding: *Binding) Writer.Error!void {
     }
 }
 
-/// The languages by their codes, the source language first, and the bytes of the others' packs
-/// where `kreate.addStory` puts what `kreate build` writes.
+/// The languages by their codes, the source language first.
 fn write_languages(binding: *Binding) Writer.Error!void {
     const writer = binding.writer;
     const languages = binding.linked.languages;
@@ -247,15 +246,6 @@ fn write_languages(binding: *Binding) Writer.Error!void {
     for (languages) |*language| try writer.print("    {f},\n", .{fmt_code(language)});
     if (languages.len == 0) {
         try writer.print("    {s},\n", .{kreate.languages.source_code(binding.linked)});
-    }
-    try writer.writeAll("};\n\n");
-    if (languages.len < 2) return;
-    try writer.writeAll("/// The language packs, as `kreate.addStory` embeds them.\n" ++
-        "pub const packs = struct {\n");
-    for (languages[1..]) |*language| {
-        try writer.print("    pub const {f} = @embedFile(\"packs/story.{s}.kreate\");\n", .{
-            fmt_code(language), language.text(),
-        });
     }
     try writer.writeAll("};\n\n");
 }

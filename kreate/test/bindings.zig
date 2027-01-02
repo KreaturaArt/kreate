@@ -1,5 +1,5 @@
 //! The samples as `kreate.addStory` gives them to a Zig core (spec §11.3.3, §11.4.2):
-//! build.zig makes a module of each, its bindings and its linked story, embedded. So each
+//! build.zig makes a module of each, its bindings and its bundle, embedded. So each
 //! compiles, and binds the story it was written from. `samples/story` has none: its
 //! `give(what)` has no type (src/cli/bind_test.zig).
 
@@ -8,6 +8,7 @@ const testing = std.testing;
 const kreate = @import("kreate");
 const kreate_data = @import("kreate_data");
 const cardgame = @import("cardgame-workflow");
+const embedded = @import("embedded.zig");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 
@@ -30,15 +31,6 @@ const samples = .{
     cardgame,
 };
 
-/// The linked story `story`'s module embeds, loaded.
-fn load_embedded(arena: std.mem.Allocator, comptime story: type) !*const kreate.Linked {
-    const image = story.image();
-    const bytes: usize = @intCast(try kreate.load_memory_bytes(image));
-    const linked = try arena.create(kreate.Linked);
-    linked.* = try kreate.load_trusted(image, try arena.alignedAlloc(u8, alignment, bytes));
-    return linked;
-}
-
 fn memory_of(
     comptime Bound: type,
     arena: std.mem.Allocator,
@@ -52,11 +44,12 @@ test "each sample's bindings compile and bind the story they were written from" 
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     inline for (samples) |story| {
-        const linked = try load_embedded(arena, story);
+        const bundle = try embedded.load(arena, story);
+        const linked = bundle.linked;
         var game: u32 = 0;
         const Bound = story.Bound(*u32, struct {});
         var bound: Bound = undefined;
-        try bound.init(&game, linked, try memory_of(Bound, arena, linked));
+        try bound.init(&game, bundle, try memory_of(Bound, arena, linked));
         try bound.set_level(null);
         inline for (comptime std.enums.values(story.Level)) |level| try bound.set_level(level);
         try testing.expect(bound.story.idle());
@@ -69,13 +62,14 @@ test "each sample's actors take the events, sent typed, that they take by their 
     const arena = arena_state.allocator();
     var answered: u32 = 0;
     inline for (samples) |story| {
-        const linked = try load_embedded(arena, story);
+        const bundle = try embedded.load(arena, story);
+        const linked = bundle.linked;
         var game: u32 = 0;
         const Bound = story.Bound(*u32, struct {});
         var typed: Bound = undefined;
-        try typed.init(&game, linked, try memory_of(Bound, arena, linked));
+        try typed.init(&game, bundle, try memory_of(Bound, arena, linked));
         var named: Bound = undefined;
-        try named.init(&game, linked, try memory_of(Bound, arena, linked));
+        try named.init(&game, bundle, try memory_of(Bound, arena, linked));
         inline for (comptime std.enums.values(story.Character)) |character| {
             const path = @tagName(character);
             const sent = .{
@@ -169,10 +163,11 @@ test "card-game's core sends typed moments and hears typed outcomes" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena, cardgame);
+    const bundle = try embedded.load(arena, cardgame);
+    const linked = bundle.linked;
     var game: Game = .{};
     const bound = &game.story;
-    try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+    try bound.init(&game, bundle, try memory_of(@TypeOf(game.story), arena, linked));
     const story = &bound.story;
     try testing.expectEqualSlices(
         cardgame.CardKind,
@@ -211,10 +206,11 @@ test "card-game's core starts an event of events.ziggy by the bindings' enum" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena, cardgame);
+    const bundle = try embedded.load(arena, cardgame);
+    const linked = bundle.linked;
     var game: Game = .{};
     const bound = &game.story;
-    try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+    try bound.init(&game, bundle, try memory_of(@TypeOf(game.story), arena, linked));
     try testing.expectEqual(3, bound.data(.events).len);
     try testing.expectEqual(null, try game.choose_event(.boss));
     try testing.expectEqual(.@"map.campfire", (try game.choose_event(.rest)).?);
@@ -237,11 +233,12 @@ test "card-game's core records its picks by key, and a replay plays them again" 
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena, cardgame);
+    const bundle = try embedded.load(arena, cardgame);
+    const linked = bundle.linked;
     var games: [2]Game = .{ .{}, .{} };
     for (&games) |*game| {
         const bound = &game.story;
-        try bound.init(game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+        try bound.init(game, bundle, try memory_of(@TypeOf(game.story), arena, linked));
         try bound.start(.@"map.ferry");
         _ = try bound.story.step();
     }
@@ -323,7 +320,8 @@ test "§11.3.4.2: card-game's core turns a typed item into its own id, with no l
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena, cardgame);
+    const bundle = try embedded.load(arena, cardgame);
+    const linked = bundle.linked;
     var content: Content = .{ .cards = &.{}, .outcomes = &.{} };
     try content.read(arena);
     // Every item of both enums is the entry of its name.
@@ -337,7 +335,7 @@ test "§11.3.4.2: card-game's core turns a typed item into its own id, with no l
 
     const Bound = cardgame.Bound(*Content, Content.Host);
     var bound: Bound = undefined;
-    try bound.init(&content, linked, try memory_of(Bound, arena, linked));
+    try bound.init(&content, bundle, try memory_of(Bound, arena, linked));
     try bound.start(.@"map.moth_glade");
     _ = try bound.story.step();
     try bound.story.pick(0);
@@ -358,10 +356,11 @@ test "§11.3.8: a writer types into the console of card-game's running core" {
     var temporary = testing.tmpDir(.{});
     defer temporary.cleanup();
     const io = testing.io;
-    const linked = try load_embedded(arena, cardgame);
+    const bundle = try embedded.load(arena, cardgame);
+    const linked = bundle.linked;
     var game: Game = .{};
     const bound = &game.story;
-    try bound.init(&game, linked, try memory_of(@TypeOf(game.story), arena, linked));
+    try bound.init(&game, bundle, try memory_of(@TypeOf(game.story), arena, linked));
     const story = &bound.story;
     var console: kreate.Console = try .init(testing.allocator, io, story, .{
         .directory = temporary.dir,

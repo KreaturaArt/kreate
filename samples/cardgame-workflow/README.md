@@ -131,9 +131,10 @@ pub const Host = struct {
 ```
 
 The core keeps the story as a field, `story: story.Bound(*Game, Host)`, and makes it
-in place with `game.story.init(game, linked, memory)`. A release loads `linked` from
-the embedded story, `kreate.load_trusted(story.image(), …)`, with `story.kreate` as
-`kreate`; its memory is as long as `kreate.load_memory_bytes` says.
+in place with `game.story.init(game, &bundle, memory)`. A release loads `bundle`, the
+story with its languages, from what the build embedded,
+`kreate.Bundle.load_trusted(story.bundle(), …)`, with `story.kreate` as `kreate`; its
+memory is as long as `kreate.Bundle.memory_bytes` says.
 
 The core reads data in two ways, both with kreate's own Ziggy reader, so the core
 and the story never read the same bytes differently (§11.3.4). The `Host` above reads
@@ -206,7 +207,7 @@ The core shows the text with the **texts** of the linked story (§11.1.11). They
 story, so the deck menu, a shop or a test shows cards while none runs:
 
 ```zig
-const texts: story.Texts = try .init(linked);
+const texts: story.Texts = try .init(&bundle);
 var rendered: kreate.Rendered = .{};
 try texts.render(.cards, kind, .rules, text_slots(card, fight), &rendered);
 menu.show(rendered.text(), rendered.spans()); // the spans are its emphasis and styles
@@ -626,14 +627,14 @@ release refuses it (§10.3.2).
 
 The game switches language while it runs, the menu that waits included:
 `story.set_language(.de)` for the story, whose `story.texts()` follow it, and
-`texts.set_language(.de, memory)` for texts the core made itself. The language changes
+`texts.set_language(.de)` for texts the core made itself. The language changes
 only what is printed: kreate's tests play every area in each language and compare the
 state hashes, and load a German save in the other two.
 [tests/german.krtest](tests/german.krtest) plays the attempt in German.
 
 A dev build's watcher gives the catalogs as well when it is asked to (`.catalogs = true`), so a
 saved `l10n/de.po` shows in the running game: the core makes the packs again and reloads with
-them (`reload_with`, §11.3.7).
+them (`kreate.Packs.bundle`, §11.3.7).
 
 ## 9. Release and patches
 

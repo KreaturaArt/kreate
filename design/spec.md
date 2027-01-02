@@ -2292,8 +2292,8 @@ data overlays (§10.1.7), in the story's bundle beside the linked story (§11.4.
 the manifest without a catalog has a pack too, whose lines are all
 the source's. The host loads it into its own memory and passes it: `set_language(pack)` switches
 between steps, and without a pack goes back to the source language; a pack made for another
-linked story is refused. The Zig bindings embed the packs, so a core with bindings names the
-language: `bound.set_language(.de)`. All state stays the source's. A line that fails its checks
+linked story is refused. The Zig bindings take the loaded bundle, so a core with bindings names
+the language: `bound.set_language(.de)`. All state stays the source's. A line that fails its checks
 never goes into the pack and falls back (§10.3.3), and `kreate build` names it at its line in the
 `.po` file. A pack has the text
 templates too, as text, and a linked story's texts (§11.1.11) read the same pack, at any time, as
@@ -2419,9 +2419,9 @@ diagnostic can always quote it.
    before any run (§9.4.2): in Zig, `story_tags_count()` and `write_story_tag(place, writer)`,
    its inline logic worked out on the state as it is, changing nothing.
 8. **Language.** `set_language(pack)` between steps (§10.5), or without a pack for the source
-   language; it is refused between a `pick` or `resume` and its step. In Zig the pack is loaded with
-   `kreate.load_pack(linked, bytes, memory)`, `pack_memory_bytes(linked, bytes)` long, and stays the
-   host's to keep until the language changes; `story.language()` gives its code, and `story.direction()` which way it is written.
+   language; it is refused between a `pick` or `resume` and its step. In Zig a loaded bundle has
+   the packs (`bundle.pack("de")`, §11.4.8), or `kreate.Packs` makes one of the story's files. It
+   stays the host's to keep until the language changes; `story.language()` gives its code, and `story.direction()` which way it is written.
 9. **Data.** `set_data(path, bytes)` replaces a data file between steps or while
    idle, checked against its schema (§3.6.9); it says
    whether the document was taken and, if not, where it fails and why, and it returns what it
@@ -2597,10 +2597,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    .name)` reads `get_value("cards.lantern_moth.name")`), typed renders of text templates
    (`texts.render(.cards, .owl, .rules, .{ .damage = 6, .draws = 2, .summons = null },
    &rendered)`, its slots the struct's generated type, `story.data.cards.Card.CardText`, and its
-   language a `Language` as for the story, `texts.set_language(.de, memory)`, whose pack is loaded
-   into the caller's memory, `language_memory_bytes()` long; `story.Texts.init(linked)` gives the
-   texts with no story running, a `Bound`'s `texts()` its own, and `texts.named` renders by path what is no
-   top-level entry's), and a `Host` interface with one
+   language a `Language` as for the story, `texts.set_language(.de)`;
+   `story.Texts.init(&bundle)` gives the texts with no story running, a `Bound`'s `texts()` its
+   own, and `texts.named` renders by path what is no top-level entry's), and a `Host` interface with one
    function per extern
    routine and extern function, typed by their parameters (§4.5.8): `int` is an `i32`, or with a
    range the smallest of `u8`, `i8`, `u16`, `i16` and `i32` that holds it (`int(1, 999)` is a
@@ -2639,11 +2638,15 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    type Zig can't hold (the items of several enums, a data value) has no field. A linked story
    that lacks an area the bindings name is refused; one that has more is taken, so a writer may add
    an area to a running dev build (rule 7).
+   A `Bound` is made from a **bundle** with the story and its packs: `story.init(&core, &bundle,
+   memory)`. A release build loads the embedded one (`kreate.Bundle.load_trusted(story.bundle(),
+   …)`, §11.4.2), and a dev build makes one of the story it linked itself (`kreate.Packs.bundle`,
+   §11.3.7). What the bundle borrows is the host's to keep as long as the story plays.
    `Language` is an enum of the manifest's codes, the source language first (`.de`, `.de_AT`), or
-   of `en` alone. `story.set_language(.de)` loads that language's pack and prints in it (§10.5),
+   of `en` alone. `story.set_language(.de)` prints in that language from the bundle's pack of it
+   (§10.5), which is loaded already, so it takes no memory and can't meet a damaged one.
    `story.language()` gives the current one, and `story.text` reads in it, while `story.data` has
-   the source's texts. The packs are embedded beside the linked story (§11.4.2); the memory of the
-   `Bound` has room for the largest, as one is loaded at a time.
+   the source's texts.
    Each data file's types stand under its path (`story.data.outcomes.Outcome`), nested as its
    schema nests them: `int` an `i32`, or with a `kreate: range` the smallest integer that holds
    it (rule 3), `float` an `f32`, `?T` an optional, `[]T` a slice, a field's default
@@ -2715,8 +2718,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    running. While a waiting use is pending it is refused (`UseWaiting`): the core reloads
    after the step that follows `resume`. The loaded level stays, by its name. A language pack belongs
    to the old story, so it goes, reported (`dropped_language`), and the host sets the new one's.
-   A core with bindings gives the new packs with the new story (`reload_with`, and `init_with` for
-   the first one), and goes on in its language. It
+   A core with bindings gives the new story as a bundle with its packs, `reload(&bundle, …)`, and
+   goes on in its language. It
    is refused a story whose enums, levels, actors, externs, languages or data types aren't
    those it was built with, or that lacks one of its areas, as they are compiled in. The core keeps no pointer into
    the story's data across a step (`story.data` is asked again), and a menu that waits is
@@ -2728,8 +2731,8 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    (100 ms by default), so a save of several files is one reload and a half-written file
    isn't read; a file whose bytes stay the same gives nothing. With the option `catalogs` it
    gives the languages' catalogs too, `l10n/CODE.po`, and a saved translation is a change: a core
-   that plays in another language makes that language's pack again from the same files
-   (`kreate.Packs`) after each reload, and sets it. A release build compiles
+   that plays in another language makes the packs again from the same files
+   (`kreate.Packs`), for the bundle it reloads with. A release build compiles
    reload, `kreate.link` and the watcher out.
    1. **Data reloads mid-run.** A changed data file or schema reloads with the story, during a
       run as well as while idle. `reload` returns the paths of the data files whose
@@ -2788,7 +2791,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    |---|---|
    | `kreate init DIR` | writes the tool files' schemas from the templates (§3.7) into the story's folder, but for one that is there already, and git's pre-commit hook, which runs `kreate lines` when a commit touches the story (rule 4) |
    | `kreate check [DIR] [--notes]` | imports and links the story and reports every error, and in one line how much the dock's information list has of each kind (§12.5.2), externs for a host to bind among them; `--notes` lists them, each with its place; writes nothing |
-   | `kreate build [DIR] [--strict] [-o FILE]` | checks, then writes the story's bundle, the linked story with its language packs (§10.5) and tool files (without `-o`, `NAME.kreate.bin` beside the story's folder or script, named after it, §11.4.8); `--compress` deflates its entries; `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
+   | `kreate build [DIR] [--strict] [--compress] [-o FILE]` | checks, then writes the story's bundle, the linked story with its language packs (§10.5) and tool files (without `-o`, `NAME.kreate.bin` beside the story's folder or script, named after it, §11.4.8); `--compress` deflates its entries; `--strict` also refuses event areas that no `kreate: area` field or key names, the texts a story's lock file doesn't have (§10.2.6), and, in a language's catalog, the fuzzy lines (§10.3.2) and those that break a rule |
    | `kreate bind --zig [DIR] [--strict] [-o FILE]` | writes the Zig bindings (§11.3.3), to standard output without `-o`; with `--strict`, a `Host` that lacks an extern doesn't compile |
    | `kreate test [DIR] [FILES] [--cover]` | runs story tests (§11.2); with `--cover`, names the options and cues that none of them reaches, and fails if there are any (§11.2.6) |
    | `kreate play [DIR] [--start PATH] [--language CODE]` | a stand-alone reader with the console (rule 3) |
@@ -2815,8 +2818,9 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    core a module with the story's bundle (rule 8) and the bindings, and runs again when a file of
    the story folder
    changes, comes or goes, a catalog (`l10n/de.po`) among them. The module is the bindings' file:
-   `story.bundle()` is the embedded bundle, for `kreate.Bundle.load_trusted`, whose language packs
-   `set_language` of the bindings loads (§11.3.3), and `story.kreate` is kreate. The bindings are
+   `story.bundle()` is the embedded bundle, for `kreate.Bundle.load_trusted`, and what that gives
+   is what the bindings take, its language packs for their `set_language` (§11.3.3). With
+   `.compress = true` its entries are deflated. `story.kreate` is kreate. The bindings are
    never checked in, so they can't
    go stale. The linked story it embeds is byte for byte what `kreate.link` gives for the same
    files (§11.3.7), so a release build that embeds it plays as a dev build that links at run
@@ -4484,6 +4488,11 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     Saltmarrow, a fishing village where the sea hums at night: cozy horror, melancholic and
     never grim. Where nothing was said: a lesson is checked by its story tests, so progress needs
     no file of its own; CI checks that each lesson fails as it ships and passes with its solution.
+91. Decided on 2027-01-02 by the maintainer: the Zig bindings take the loaded bundle, in a release
+    and in a dev build alike (§11.3.3): `init(&core, &bundle, memory)`, `reload(&bundle, …)` and
+    `Texts.init(&bundle)`. `Bundle.load` loads every pack, so `set_language` only switches, needs
+    no memory and can't meet a damaged pack. In exchange every language stays in memory. Before,
+    the bindings had the packs as bytes and room for one loaded pack at a time.
 
 ---
 

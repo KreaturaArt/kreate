@@ -144,6 +144,10 @@ const story = kreate.addStory(b, .{
 core.root_module.addImport("story", story);
 ```
 
+`story.bundle()` is the embedded story with its languages. The core loads it with
+`kreate.Bundle.load_trusted` and gives it to the bindings, `game.story.init(&game, &bundle,
+memory)`.
+
 The core reaches the runtime as `story.kreate`, or by name through
 `b.dependency("kreate", .{}).module("kreate")`. A core that decodes data files into types of its
 own imports `kreate_data` the same way. [kreate/test/package](kreate/test/package) is the
@@ -151,7 +155,7 @@ smallest game, and [samples/cardgame-workflow](samples/cardgame-workflow/README.
 one.
 
 A story that is translated plays in another language with `story.set_language(.de)`: `addStory`
-makes a pack of each `l10n/CODE.po` and embeds it (spec §10.5). A card's rules text, whose numbers
+makes a pack of each `l10n/CODE.po` and embeds it with the story, as one bundle (spec §10.5). A card's rules text, whose numbers
 the core works out, is rendered with no story running (spec §11.1.11).
 [docs/translation.md](docs/translation.md) is the guide to both.
 

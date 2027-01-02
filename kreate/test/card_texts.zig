@@ -7,6 +7,7 @@ const testing = std.testing;
 const kreate = @import("kreate");
 const kreate_data = @import("kreate_data");
 const cardgame = @import("cardgame-workflow");
+const embedded = @import("embedded.zig");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 const CardKind = cardgame.CardKind;
@@ -47,14 +48,6 @@ fn text_slots(card: *const Card, fight: Fight) CardText {
     return slots;
 }
 
-pub fn load_embedded(arena: std.mem.Allocator) !*const kreate.Linked {
-    const image = cardgame.image();
-    const bytes: usize = @intCast(try kreate.load_memory_bytes(image));
-    const linked = try arena.create(kreate.Linked);
-    linked.* = try kreate.load_trusted(image, try arena.alignedAlloc(u8, alignment, bytes));
-    return linked;
-}
-
 fn decode_cards(arena: std.mem.Allocator) !Cards {
     const io = testing.io;
     const cwd = std.Io.Dir.cwd();
@@ -93,9 +86,9 @@ test "§11.1.11: card-game's core shows its cards' rules texts with no story run
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena);
+    const bundle = try embedded.load(arena, cardgame);
     const cards = try decode_cards(arena);
-    const texts: cardgame.Texts = try .init(linked);
+    const texts: cardgame.Texts = try .init(bundle);
     var shown: std.Io.Writer.Allocating = .init(arena);
     try show_deck(&texts, &cards, .{}, &shown.writer);
     try testing.expectEqualStrings(
@@ -127,9 +120,8 @@ test "§11.1.11: the same core shows its cards in German, with no story running"
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     const cards = try decode_cards(arena);
-    var texts: cardgame.Texts = try .init(try load_embedded(arena));
-    const bytes: usize = @intCast(texts.language_memory_bytes());
-    try texts.set_language(.de, try arena.alignedAlloc(u8, alignment, bytes));
+    var texts: cardgame.Texts = try .init(try embedded.load(arena, cardgame));
+    try texts.set_language(.de);
     var shown: std.Io.Writer.Allocating = .init(arena);
     try show_deck(&texts, &cards, .{ .buff = 2 }, &shown.writer);
     try testing.expectEqualStrings(
@@ -141,7 +133,7 @@ test "§11.1.11: the same core shows its cards in German, with no story running"
         \\Ist sie abgebrannt, hinterlässt sie die Motte.
         \\
     , shown.written());
-    try texts.set_language(.en, &.{});
+    try texts.set_language(.en);
     shown.clearRetainingCapacity();
     try show_deck(&texts, &cards, .{ .buff = 2 }, &shown.writer);
     try testing.expect(std.mem.startsWith(u8, shown.written(), "Flies past"));
@@ -151,13 +143,13 @@ test "§10.5: card-game's core plays an event in two languages, in the same stat
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena);
+    const bundle = try embedded.load(arena, cardgame);
     const Bound = cardgame.Bound(*u32, struct {});
     var game: u32 = 0;
     var both: [2]Bound = undefined;
-    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
+    const bytes: usize = @intCast(try Bound.memory_bytes(bundle.linked));
     for (&both) |*bound| {
-        try bound.init(&game, linked, try arena.alignedAlloc(u8, alignment, bytes));
+        try bound.init(&game, bundle, try arena.alignedAlloc(u8, alignment, bytes));
         bound.story.seed(11);
     }
     try both[1].set_language(.de);
@@ -190,7 +182,7 @@ test "§11.1.11: a card's rules text is the same by its path as by the bindings'
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const texts: cardgame.Texts = try .init(try load_embedded(arena));
+    const texts: cardgame.Texts = try .init(try embedded.load(arena, cardgame));
     var typed: kreate.Rendered = .{};
     var named: kreate.Rendered = .{};
     const slots: CardText = .{

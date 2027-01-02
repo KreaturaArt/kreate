@@ -6,8 +6,8 @@ const std = @import("std");
 const testing = std.testing;
 const kreate = @import("kreate");
 const cardgame = @import("cardgame-workflow");
-const load_embedded = @import("card_texts.zig").load_embedded;
-const make_dev_of = @import("languages.zig").make_dev_of;
+const embedded = @import("embedded.zig");
+const languages = @import("languages.zig");
 
 const alignment = std.mem.Alignment.fromByteUnits(kreate.alignment_max);
 const CardKind = cardgame.CardKind;
@@ -17,10 +17,10 @@ const Game = struct {};
 const Bound = cardgame.Bound(*Game, struct {});
 
 fn bound_of(arena: std.mem.Allocator, game: *Game) !*Bound {
-    const linked = try load_embedded(arena);
+    const bundle = try embedded.load(arena, cardgame);
     const bound = try arena.create(Bound);
-    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
-    try bound.init(game, linked, try arena.alignedAlloc(u8, alignment, bytes));
+    const bytes: usize = @intCast(try Bound.memory_bytes(bundle.linked));
+    try bound.init(game, bundle, try arena.alignedAlloc(u8, alignment, bytes));
     return bound;
 }
 
@@ -243,13 +243,13 @@ test "§11.3.7: a translation saved while the game runs shows at once" {
     var desk: Desk = undefined;
     try desk.init();
     defer desk.deinit();
-    const first = try make_dev_of(Bound, arena, desk.watcher.files());
-    try testing.expectEqualSlices(u8, cardgame.packs.de_AT, first.packs.get(.de_AT).?);
+    const first = try languages.make_dev(arena, desk.watcher.files());
+    try languages.expect_same_packs(arena, try embedded.load(arena, cardgame), &first);
     var game: Game = .{};
     var bound: Bound = undefined;
-    const bytes: usize = @intCast(try Bound.memory_bytes_with(first.linked, first.packs));
+    const bytes: usize = @intCast(try Bound.memory_bytes(first.linked));
     const memory = try arena.alignedAlloc(u8, alignment, bytes);
-    try bound.init_with(&game, first.linked, first.packs, memory);
+    try bound.init(&game, &first, memory);
     try bound.set_language(.de);
     try testing.expectEqualStrings("Aufbrechen", bound.text(.ui, .menu, .walk));
 
@@ -264,12 +264,10 @@ test "§11.3.7: a translation saved while the game runs shows at once" {
     const change = try desk.settle();
     try testing.expectEqual(1, change.changed.len);
     try testing.expectEqualStrings("l10n/de.po", change.changed[0]);
-    const second = try make_dev_of(Bound, arena, change.files);
-    const again: usize = @intCast(
-        try bound.reload_memory_bytes_with(second.linked, second.packs),
-    );
+    const second = try languages.make_dev(arena, change.files);
+    const again: usize = @intCast(try bound.reload_memory_bytes(second.linked));
     const block = try arena.alignedAlloc(u8, alignment, again);
-    const reloaded = try bound.reload_with(second.linked, second.packs, block, &.{});
+    const reloaded = try bound.reload(&second, block, &.{});
     try testing.expect(!reloaded.dropped_language);
     try testing.expectEqual(.de, bound.language());
     try testing.expectEqualStrings("Losgehen", bound.text(.ui, .menu, .walk));

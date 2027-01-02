@@ -192,7 +192,7 @@ test "§10.2.5: an entry that changed has its values fuzzy, and a file with a fa
         \\de_AT: 5 texts, 0 translated, 0 fuzzy, 5 not translated
         \\
     , "");
-    try folder.expect_run(&.{ "build", "story", "--strict", "-o", "story.kreate" }, .failed, "",
+    try folder.expect_run(&.{ "build", "story", "--strict", "-o", "story.kreate.bin" }, .failed, "",
         \\l10n/de.po:14: a strict build refuses data.nouns.bell.the: the text has changed since
         \\l10n/de.po:19: a strict build refuses data.nouns.bell.weight: the text has changed since
         \\

@@ -12,9 +12,7 @@ const bindings = @import("bindings.zig");
 const bindings_data = @import("bindings_data.zig");
 const texts_module = @import("texts.zig");
 
-const memory_carver = compiler.memory_carver;
-const pack_image = compiler.pack_image;
-const Carver = memory_carver.Carver;
+const Bundle = compiler.bundle.Bundle;
 const Diagnostic = kreate_data.Diagnostic;
 const File = bindings_data.File;
 const Linked = compiler.story_linked.Linked;
@@ -34,10 +32,14 @@ pub fn Texts(comptime names: Names) type {
         /// The same texts by their paths, for a template that isn't an entry's of its file's
         /// top level.
         named: texts_module.Texts,
+        /// What the story was loaded from: its packs stay as long as the texts may switch to
+        /// them.
+        bundle: Bundle,
 
-        /// The texts of `linked`, which stays as long as they do. A story whose items, or
+        /// The texts of the story of `bundle`, as for `Bound.init`. A story whose items, or
         /// whose templates' slots, aren't the bindings' is refused.
-        pub fn init(linked: *const Linked) error{BindingsDiffer}!Self {
+        pub fn init(bundle: *const Bundle) error{BindingsDiffer}!Self {
+            const linked = bundle.linked;
             try bindings.check_items(names, linked);
             var diagnostic: Diagnostic = .{};
             inline for (names.data) |file| {
@@ -45,55 +47,23 @@ pub fn Texts(comptime names: Names) type {
                     return error.BindingsDiffer;
                 try check(names, file, linked, index, &diagnostic);
             }
-            return .{ .named = .init(linked) };
+            return .{ .named = .init(linked), .bundle = bundle.* };
         }
 
-        pub const LanguageError = pack_image.Fault || error{
-            /// The bindings embed no pack of the language: a dev build gives its own to
-            /// `named.set_language`.
+        pub const LanguageError = error{
+            /// The bundle has no pack of the language: a dev build may leave one out.
             PackMissing,
+            /// The bundle's pack was made for another story, which a dev build may mix up.
+            PackOfAnotherStory,
         };
 
-        /// The bytes of memory that `set_language` needs, for any of the embedded packs.
-        pub fn language_memory_bytes(texts: *const Self) u64 {
-            var bytes_max: u64 = 0;
-            for (comptime std.enums.values(names.language)) |language| {
-                const bytes = pack_bytes(language) orelse continue;
-                bytes_max = @max(bytes_max, memory_bytes_of(texts.named.linked, bytes));
-            }
-            return bytes_max;
-        }
-
         /// Renders in `language` from now on, at any time: these texts' alone, and no story's.
-        /// Its pack is loaded into `memory`, `language_memory_bytes()` long, which is theirs
-        /// until they get another language; the source language needs none. A pack that is
-        /// damaged leaves them in the source language.
-        pub fn set_language(
-            texts: *Self,
-            language: names.language,
-            memory: []align(memory_carver.alignment_max) u8,
-        ) LanguageError!void {
-            // The memory may hold the pack before.
-            texts.named.language = .{ .pack = null };
+        // lint: allow recursion: it calls the named texts' `set_language`, not itself.
+        pub fn set_language(texts: *Self, language: names.language) LanguageError!void {
             const source: names.language = @fromBackingInt(0);
-            if (language == source) return;
-            const bytes = pack_bytes(language) orelse return error.PackMissing;
-            const linked = texts.named.linked;
-            var carver: Carver = .init(memory);
-            const pack = &carver.take(pack_image.Pack, 1)[0];
-            const size = try pack_image.load_memory_bytes(linked, bytes);
-            pack.* = try pack_image.load(linked, bytes, carver.take_aligned_bytes(size));
-            // The load checked whose pack it is.
-            texts.named.language = .{ .pack = pack };
-        }
-
-        fn pack_bytes(language: names.language) ?[]const u8 {
-            switch (language) {
-                inline else => |own| {
-                    const code = @tagName(own);
-                    return if (@hasDecl(names.packs, code)) @field(names.packs, code) else null;
-                },
-            }
+            if (language == source) return texts.named.set_language(null);
+            const pack = texts.bundle.pack(@tagName(language)) orelse return error.PackMissing;
+            return texts.named.set_language(pack);
         }
 
         /// Renders the text template `field` of the entry `key` of a data file: a keyed map's
@@ -116,16 +86,6 @@ pub fn Texts(comptime names: Names) type {
             return texts.named.render_entry(index, entry.map, entry.key, name, &given, rendered);
         }
     };
-}
-
-/// The memory of the pack `bytes` of `linked`; none for one that a load refuses.
-fn memory_bytes_of(linked: *const Linked, bytes: []const u8) u64 {
-    const size = pack_image.load_memory_bytes(linked, bytes) catch 0;
-    var carver: Carver = .counting_only;
-    _ = carver.take(pack_image.Pack, 1);
-    _ = carver.take_aligned_bytes(size);
-    assert(carver.used > size);
-    return carver.used;
 }
 
 /// The struct of the slots of the text template `field`, in any entry of `file` that a `Key`

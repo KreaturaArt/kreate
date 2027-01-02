@@ -17,6 +17,7 @@ The first version.
 ### The `kreate` command and the Zig package
 
 - Checks, builds, plays, tests, formats and counts a story, and is a language server for editors.
+- A story builds into one file, `NAME.kreate.bin`, with every language it is translated to.
 - The runtime plays a story with memory that the game gives it, and saves a run.
 
 ### Kreate, the app
@@ -32,7 +33,7 @@ The first version.
 - The story played beside its script, in each of its languages, with its events, its variables and
   watched expressions. A session can be kept as a story test.
 - Story tests, run in the sidebar, and what none of them reaches.
-- The menu *Kreate*: new stories and scripts, pieces of script, the linked story for a game, help.
+- The menu *Kreate*: new stories and scripts, pieces of script, the story built for a game, help.
 - The word count of a story.
 
 ### For Godot

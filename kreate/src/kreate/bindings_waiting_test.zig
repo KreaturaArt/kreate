@@ -60,7 +60,7 @@ fn bind(arena: std.mem.Allocator, core: *u32) !*Bound {
     });
     const bytes: usize = @intCast(try Bound.memory_bytes(linked));
     const bound = try arena.create(Bound);
-    try bound.init(core, linked, try arena.alignedAlloc(u8, alignment, bytes));
+    try bound.init(core, &.{ .linked = linked }, try arena.alignedAlloc(u8, alignment, bytes));
     return bound;
 }
 

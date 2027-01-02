@@ -119,9 +119,10 @@ const expected =
     \\const std = @import("std");
     \\pub const kreate = @import("kreate");
     \\
-    \\/// The linked story, as `kreate.addStory` embeds it, for `kreate.load`.
-    \\pub fn image() []const u8 {
-    \\    return @embedFile("linked_story");
+    \\/// The story with its languages, as `kreate.addStory` embeds it, for
+    \\/// `kreate.Bundle.load_trusted`.
+    \\pub fn bundle() []const u8 {
+    \\    return @embedFile("story_bundle");
     \\}
     \\
     \\pub const Animal = enum {

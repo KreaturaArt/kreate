@@ -117,7 +117,7 @@ fn expect_places(arena: std.mem.Allocator, comptime Card: type, document: []cons
     const bytes: usize = @intCast(try Bound.memory_bytes(linked));
     var core: Core = .{};
     var bound: Bound = undefined;
-    try bound.init(&core, linked, try arena.alignedAlloc(u8, alignment, bytes));
+    try bound.init(&core, &.{ .linked = linked }, try arena.alignedAlloc(u8, alignment, bytes));
     try bound.start(.camp);
     var text: std.Io.Writer.Allocating = .init(arena);
     try kreate_testing.write_steps(&bound.story, &text.writer, &.{});

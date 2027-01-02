@@ -28,8 +28,8 @@ test "kreate fmt: a folder's files are formatted, and those that changed are nam
     try folder.write("story/straight.krt", straight);
     try folder.write("story/cards.ziggy", "{ }\n");
     try folder.write("story/.hidden/old.krt", crooked);
-    // What `kreate build` wrote is no script, though it ends in `.kreate` too.
-    try folder.write("story/story.kreate", compiler.linked_image.magic ++ "\x01");
+    // What `kreate build` wrote is no script: it doesn't end in `.kreate`.
+    try folder.write("story/story.kreate.bin", compiler.bundle_table.magic ++ "\x01");
 
     const would_change = "story/market/market.kreate\nstory/story.krt\n";
     try folder.expect_run(&.{ "fmt", "story", "--check" }, .failed, would_change, "");

@@ -212,7 +212,7 @@ test "a core plays a story by its bindings: typed events, functions and routines
     const linked = try link_source(arena, source);
     var core: Core = .{};
     var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
-    try bound.init(&core, linked, try memory_of(arena, linked));
+    try bound.init(&core, &.{ .linked = linked }, try memory_of(arena, linked));
     try bound.set_level(null);
 
     var text: std.Io.Writer.Allocating = .init(arena);
@@ -261,7 +261,7 @@ test "a core sends the events about an actor typed, and drops them on demand" {
     var core: Core = .{};
     const Bound = bindings.Bound(names, *Core, CoreHost);
     var bound: Bound = undefined;
-    try bound.init(&core, linked, try memory_of(arena, linked));
+    try bound.init(&core, &.{ .linked = linked }, try memory_of(arena, linked));
     var text: std.Io.Writer.Allocating = .init(arena);
     const story = &bound.story;
 
@@ -313,7 +313,7 @@ test "§11.1.1: a core starts an area typed, with its variables set or as writte
     const linked = try link_source(arena, source);
     var core: Core = .{};
     var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
-    try bound.init(&core, linked, try memory_of(arena, linked));
+    try bound.init(&core, &.{ .linked = linked }, try memory_of(arena, linked));
     var text: std.Io.Writer.Allocating = .init(arena);
     const story = &bound.story;
     for (std.enums.values(Area)) |area| {
@@ -369,7 +369,7 @@ test "§11.3.7: a story that gains an area, or an area's other variables, plays 
     );
     var core: Core = .{};
     var bound: bindings.Bound(names, *Core, CoreHost) = undefined;
-    try bound.init(&core, linked, try memory_of(arena, linked));
+    try bound.init(&core, &.{ .linked = linked }, try memory_of(arena, linked));
     // Every record after the new area's has moved.
     try testing.expectEqual(bound.story.find_area("shut").?, bound.record_of(.shut));
     try testing.expect(bound.record_of(.shut) != @backingInt(Area.shut));
@@ -388,7 +388,7 @@ test "a host that declares nothing binds nothing: every fallback runs" {
     const linked = try link_source(arena, source);
     var core: Core = .{};
     var bound: bindings.Bound(names, *Core, struct {}) = undefined;
-    try bound.init(&core, linked, try memory_of(arena, linked));
+    try bound.init(&core, &.{ .linked = linked }, try memory_of(arena, linked));
     var text: std.Io.Writer.Allocating = .init(arena);
     _ = try bound.happen(.dawn, .{});
     try kreate_testing.write_steps(&bound.story, &text.writer, &.{});
@@ -443,7 +443,8 @@ fn expect_refused(
     // More than any of the test stories takes.
     const memory = try arena.alignedAlloc(u8, alignment, 4 * 1024 * 1024);
     try testing.expect(story_module.Story.memory_bytes(linked) < memory.len / 2);
-    try testing.expectError(error.BindingsDiffer, bound.init(&core, linked, memory));
+    const made = bound.init(&core, &.{ .linked = linked }, memory);
+    try testing.expectError(error.BindingsDiffer, made);
 }
 
 test "a host's function of another name or type is a mistake, named when it compiles" {
@@ -619,7 +620,7 @@ test "a core reads the story's data in its schema's types" {
     const memory = try arena.alignedAlloc(u8, alignment, bytes);
     var core: Core = .{};
     var bound: Bound = undefined;
-    try bound.init(&core, linked, memory);
+    try bound.init(&core, &.{ .linked = linked }, memory);
     const market = bound.data(.market);
     try testing.expectEqual(3, market.days);
     try testing.expectEqual(null, market.stalls.open);
@@ -635,7 +636,8 @@ test "a core reads the story's data in its schema's types" {
     // Bindings of an older schema, which had another field.
     const Old = bindings.Bound(data_names(struct { nights: i32 }), *Core, struct {});
     var old: Old = undefined;
-    try testing.expectError(error.BindingsDiffer, old.init(&core, linked, memory));
+    const made = old.init(&core, &.{ .linked = linked }, memory);
+    try testing.expectError(error.BindingsDiffer, made);
     try testing.expectEqualStrings("market.ziggy-schema", old.diagnostic.path);
 }
 

@@ -203,7 +203,7 @@ test "a core's reload: its host reads the new data while the menu is made again"
     var game: Game = .{};
     const bound = &game.story;
     const bytes = try @TypeOf(game.story).memory_bytes(linked);
-    try bound.init(&game, linked, try memory_for(arena, bytes));
+    try bound.init(&game, &.{ .linked = linked }, try memory_for(arena, bytes));
     try bound.start(.shop);
     _ = try bound.story.step();
     try testing.expect(bound.story.offered()[0].available);
@@ -218,7 +218,7 @@ test "a core's reload: its host reads the new data while the menu is made again"
         ,
     });
     const memory = try memory_for(arena, try bound.reload_memory_bytes(dear));
-    const reloaded = try bound.reload(dear, memory, &.{});
+    const reloaded = try bound.reload(&.{ .linked = dear }, memory, &.{});
     try testing.expectEqual(1, reloaded.changed_data.len);
     try testing.expectEqual(1, bound.record_of(.shop));
     try testing.expect(try bound.would_play(.shop));
@@ -232,19 +232,20 @@ test "a core's reload: its host reads the new data while the menu is made again"
     });
     try testing.expectError(error.BindingsDiffer, bound.reload_memory_bytes(wider));
     const wider_memory = try memory_for(arena, try bound.story.reload_memory_bytes(wider));
-    try testing.expectError(error.BindingsDiffer, bound.reload(wider, wider_memory, &.{}));
+    const wider_reload = bound.reload(&.{ .linked = wider }, wider_memory, &.{});
+    try testing.expectError(error.BindingsDiffer, wider_reload);
     try testing.expectEqual(9, bound.data(.cards).get(.moth).cost);
 
     // A use that waits puts a reload off until it is over.
     try bound.story.pick(1);
     _ = try bound.story.step();
     const again = try memory_for(arena, try bound.reload_memory_bytes(linked));
-    try testing.expectError(error.UseWaiting, bound.reload(linked, again, &.{}));
+    try testing.expectError(error.UseWaiting, bound.reload(&.{ .linked = linked }, again, &.{}));
     try testing.expectEqual(9, bound.data(.cards).get(.moth).cost);
     try bound.story.@"resume"();
-    try testing.expectError(error.StepPending, bound.reload(linked, again, &.{}));
+    try testing.expectError(error.StepPending, bound.reload(&.{ .linked = linked }, again, &.{}));
     _ = try bound.story.step();
-    _ = try bound.reload(linked, again, &.{});
+    _ = try bound.reload(&.{ .linked = linked }, again, &.{});
     try testing.expectEqual(2, bound.data(.cards).get(.moth).cost);
 }
 
@@ -302,7 +303,8 @@ test "a core reads a replacement as the story does, through a reload too" {
     var game: Game = .{};
     const bound = &game.story;
     const Bound = @TypeOf(game.story);
-    try bound.init(&game, linked, try memory_for(arena, try Bound.memory_bytes(linked)));
+    const own_memory = try memory_for(arena, try Bound.memory_bytes(linked));
+    try bound.init(&game, &.{ .linked = linked }, own_memory);
     try bound.start(.shop);
     _ = try bound.story.step();
     try testing.expect(bound.story.offered()[0].available);
@@ -331,7 +333,8 @@ test "a core reads a replacement as the story does, through a reload too" {
         \\{ "moth": .{ .cost = 2 }, "owl": .{ .cost = 9 } }
         \\
     });
-    _ = try bound.reload(again, try memory_for(arena, try bound.reload_memory_bytes(again)), &.{});
+    const again_memory = try memory_for(arena, try bound.reload_memory_bytes(again));
+    _ = try bound.reload(&.{ .linked = again }, again_memory, &.{});
     try testing.expectEqual(6, bound.data(.cards).get(.moth).cost);
     try testing.expectEqual(1, bound.data(.other).n);
     try testing.expect(!bound.story.offered()[0].available);

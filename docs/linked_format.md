@@ -1,8 +1,9 @@
 # The linked story's image
 
 `kreate/src/compiler/linked_image.zig` writes a linked story (M3.1) as bytes and loads it
-back without linking again, after the unit image (`docs/unit_format.md`). This is what
-`kreate build` writes and `addStory` embeds (spec §11.3, §11.4). The image holds the story
+back without linking again, after the unit image (`docs/unit_format.md`). It is the
+first entry of the bundle that `kreate build` writes and `addStory` embeds
+([bundle_format.md](bundle_format.md), spec §11.3, §11.4). The image holds the story
 whole, with no slice of the files it was linked from. Its files' and folders' paths are bytes
 of its own. Each data file is its schema's and its document's bytes, read again on load as
 the link read them (maintainer, 2026-12-28), and so is the tag schema.

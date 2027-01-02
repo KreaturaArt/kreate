@@ -67,7 +67,7 @@ test "fa07b92: a core sums up what an option would cost, typed, before it is pic
     const bytes: usize = @intCast(try Bound.memory_bytes(linked));
     const bound = try arena.create(Bound);
     var hp: i32 = 70;
-    try bound.init(&hp, linked, try arena.alignedAlloc(u8, alignment, bytes));
+    try bound.init(&hp, &.{ .linked = linked }, try arena.alignedAlloc(u8, alignment, bytes));
     const preview_bytes: usize = @intCast(story_module.Story.preview_memory_bytes(linked));
     const memory = try arena.alignedAlloc(u8, alignment, preview_bytes);
     try bound.start(.fire);

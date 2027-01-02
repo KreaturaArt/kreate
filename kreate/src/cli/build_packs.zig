@@ -1,8 +1,8 @@
 //! The language packs of `kreate build` (spec §10.5, §11.4.1): one for each language the story
-//! is translated to, `NAME.de.kreate` beside `NAME.kreate`. What a catalog has that breaks a
-//! rule is told at its line, and the pack does without it. `--strict` refuses it, and each
-//! translation that needs another look (§10.3.2). A data file of the language's own that breaks
-//! a rule gives no pack (§10.1.7).
+//! is translated to, for its bundle. What a catalog has that breaks a rule is told at its line,
+//! and the pack does without it. `--strict` refuses it, and each translation that needs another
+//! look (§10.3.2). A data file of the language's own that breaks a rule gives no pack (§10.1.7),
+//! and then no bundle.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -16,11 +16,7 @@ const story_texts = @import("story_texts.zig");
 
 const Remark = kreate.PackRemark;
 
-pub const Pack = struct {
-    /// `de`.
-    code: []const u8,
-    bytes: []const u8,
-};
+const Parts = compiler.pack_image.Parts;
 
 /// The packs of the story at `path` that `linking` linked. Why there are none is written.
 pub fn make(
@@ -28,13 +24,13 @@ pub fn make(
     path: []const u8,
     linking: *const kreate.Linking,
     strict: bool,
-) story_texts.Error![]const Pack {
+) story_texts.Error![]const Parts {
     const languages = linking.linked.?.languages;
     if (languages.len < 2) return &.{};
     const arena = context.arena;
     const files = try read_translations(context, path, languages[1..]);
     const packs = try arena.create(kreate.Packs);
-    const made = try arena.alloc(Pack, languages.len - 1);
+    const made = try arena.alloc(Parts, languages.len - 1);
     make_all(context, packs, files, linking, made) catch |failure| {
         _ = write_remarks(context, packs.remarks.items, strict);
         return switch (failure) {
@@ -60,14 +56,12 @@ fn make_all(
     packs: *kreate.Packs,
     files: []const kreate.File,
     linking: *const kreate.Linking,
-    made: []Pack,
+    made: []Parts,
 ) kreate.PackError!void {
     const languages = linking.linked.?.languages;
     assert(made.len + 1 == languages.len);
     try packs.init(context.gpa, context.arena, files, linking);
-    for (made, languages[1..]) |*pack, *code| {
-        pack.* = .{ .code = code.text(), .bytes = try packs.pack_bytes(code.text()) };
-    }
+    for (made, languages[1..]) |*parts, *code| parts.* = try packs.parts(code.text());
 }
 
 /// The catalogs and the data files of the languages `codes` that the story at `path` has.

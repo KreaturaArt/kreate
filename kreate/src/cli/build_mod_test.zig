@@ -256,15 +256,14 @@ test "the sample mod plays in German" {
     const deep_winter = try std.fs.path.join(arena, &.{ samples, "mods/deep_winter" });
     // Its files are as the commands leave them.
     try folder.expect_run(&.{ "lines", stair, "--mod", deep_winter, "--check" }, .ok, "", "");
-    _ = try folder.run(&.{ "build", stair, "--strict", "-o", "stair.kreate" });
+    _ = try folder.run(&.{ "build", stair, "--strict", "-o", "stair.kreate.bin" });
     _ = try folder.run(&.{ "build", stair, "--mod", deep_winter, "--strict", "-o", "mod.kreate" });
 
-    const image = try folder.read("stair.kreate");
-    const linked = try arena.create(kreate.Linked);
-    linked.* = try kreate.load(image, try load_memory(arena, try kreate.load_memory_bytes(image)));
-    const german_bytes = try folder.read("stair.de.kreate");
-    const german_size = try kreate.pack_memory_bytes(linked, german_bytes);
-    const german = try kreate.load_pack(linked, german_bytes, try load_memory(arena, german_size));
+    const bytes = try folder.read("stair.kreate.bin");
+    const size = try kreate.Bundle.memory_bytes(bytes, null);
+    const bundle: kreate.Bundle = try .load(bytes, try load_memory(arena, size), null);
+    const linked = bundle.linked;
+    const german = bundle.pack("de").?;
     const own_bytes = try folder.read("mod.de.kreate");
     const own_size = try kreate.data_pack_memory_bytes(own_bytes);
     const own = try kreate.load_data_pack(own_bytes, try load_memory(arena, own_size));
@@ -272,7 +271,7 @@ test "the sample mod plays in German" {
     const playing = try arena.create(kreate.Story);
     const story_memory = try load_memory(arena, kreate.Story.memory_bytes(linked));
     playing.* = try .init(linked, story_memory, .unbound);
-    try playing.set_language(&german);
+    try playing.set_language(german);
     const relics = try std.Io.Dir.cwd().readFileAlloc(
         testing.io,
         "../samples/mods/deep_winter/relics.ziggy",

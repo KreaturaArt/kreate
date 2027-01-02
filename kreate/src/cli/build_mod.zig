@@ -14,8 +14,13 @@ const story_texts = @import("story_texts.zig");
 
 const catalog_import = compiler.catalog_import;
 const data_pack = compiler.data_pack;
-const Pack = build_packs.Pack;
 const Remark = kreate.PackRemark;
+
+pub const Pack = struct {
+    /// `de`.
+    code: []const u8,
+    bytes: []const u8,
+};
 
 /// The packs of the mod at `mod_path` of the story at `path`. That there are none is said.
 pub fn make(

@@ -161,6 +161,9 @@ pub const StoryOptions = struct {
     /// For a release build: refuses an event area no data file names (spec §11.4.1), and a
     /// `Host` that lacks an extern (§11.3.3).
     strict: bool = false,
+    /// Whether the embedded bundle's entries are deflated (§11.4.8): the game's file is
+    /// smaller, and the load takes longer and more memory.
+    compress: bool = false,
 };
 
 /// The files of a story (spec §3.1) and its catalogs (§10.3): what a change of reruns the
@@ -168,8 +171,8 @@ pub const StoryOptions = struct {
 const story_extensions = [_][]const u8{ ".krt", ".ziggy", ".ziggy-schema", ".po" };
 
 /// For the build.zig of a Zig core that depends on kreate (spec §11.4.2): a module of the
-/// story at `options.root`, its bindings with the linked story embedded (`image()`), and its
-/// language packs (`packs`), which `Bound.set_language` switches to. All are written by this
+/// story at `options.root`, its bindings with its bundle embedded (`bundle()`), the linked
+/// story with its language packs, for `kreate.Bundle.load_trusted`. Both are written by this
 /// package's `kreate` into the build cache, and again when a file of the story changes, comes
 /// or goes. The core imports kreate through it (`story.kreate`), or as
 /// `b.dependency("kreate", .{}).module("kreate")`.
@@ -184,9 +187,9 @@ pub fn add_story_from(
     package: *std.Build.Dependency,
     options: StoryOptions,
 ) *std.Build.Module {
-    const story = copy_stories(b, options.root);
-    const kreate = package.module("kreate");
-    return add_story_module(b, package.artifact("kreate"), kreate, story, options.strict);
+    var copied = options;
+    copied.root = copy_stories(b, options.root);
+    return add_story_module(b, package.artifact("kreate"), package.module("kreate"), copied);
 }
 
 /// `folder`'s story files copied to a path named by what they hold: a command that is given
@@ -197,43 +200,38 @@ fn copy_stories(b: *std.Build, folder: std.Build.LazyPath) std.Build.LazyPath {
     });
 }
 
-/// The linked story `kreate build` writes of `story`, a folder or a script in a copied folder,
-/// with its language packs beside it, `story.de.kreate`.
-fn link_story(
+/// The bundle `kreate build` writes of the story at `options.root`, a folder or a script in a
+/// copied folder.
+fn build_bundle(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
-    story: std.Build.LazyPath,
-    strict: bool,
+    options: StoryOptions,
 ) std.Build.LazyPath {
-    const link = b.addRunArtifact(exe);
-    link.addArg("build");
-    if (strict) link.addArg("--strict");
-    link.addDirectoryArg(story);
-    link.addArg("-o");
-    return link.addOutputFileArg("story.kreate");
+    const build_story = b.addRunArtifact(exe);
+    build_story.addArg("build");
+    if (options.strict) build_story.addArg("--strict");
+    if (options.compress) build_story.addArg("--compress");
+    build_story.addDirectoryArg(options.root);
+    build_story.addArg("-o");
+    return build_story.addOutputFileArg("story.kreate.bin");
 }
 
-/// The module of the story at `story`, as `link_story` takes it.
+/// The module of the story at `options.root`, as `build_bundle` takes it.
 fn add_story_module(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
     kreate: *std.Build.Module,
-    story: std.Build.LazyPath,
-    strict: bool,
+    options: StoryOptions,
 ) *std.Build.Module {
     const bind = b.addRunArtifact(exe);
     bind.addArgs(&.{ "bind", "--zig" });
-    if (strict) bind.addArg("--strict");
-    bind.addDirectoryArg(story);
+    if (options.strict) bind.addArg("--strict");
+    bind.addDirectoryArg(options.root);
     bind.addArg("-o");
-    const linked = link_story(b, exe, story, strict);
-    // The bindings name the packs, by the manifest's languages, which nothing here knows.
-    const files = b.addWriteFiles();
-    const root = files.addCopyFile(bind.addOutputFileArg("story.zig"), "story.zig");
-    _ = files.addCopyDirectory(linked.dirname(), "packs", .{ .include_extensions = &.{".kreate"} });
-    const module = b.createModule(.{ .root_source_file = root });
+    const module = b.createModule(.{ .root_source_file = bind.addOutputFileArg("story.zig") });
     module.addImport("kreate", kreate);
-    module.addAnonymousImport("linked_story", .{ .root_source_file = linked });
+    const bundle = build_bundle(b, exe, options);
+    module.addAnonymousImport("story_bundle", .{ .root_source_file = bundle });
     return module;
 }
 
@@ -250,8 +248,8 @@ const bound_samples = [_]struct { path: []const u8, name: []const u8 }{
 };
 
 /// test/bindings.zig and test/parity.zig, with a module per sample, as `addStory` makes them,
-/// not strict, as their hosts leave externs unbound (test/package's is), and the linked story
-/// of `samples/story`, which has no bindings.
+/// not strict, as their hosts leave externs unbound (test/package's is), and the bundle of
+/// `samples/story`, which has no bindings. Every other one is deflated.
 fn add_bindings_test(
     b: *std.Build,
     exe: *std.Build.Step.Compile,
@@ -270,13 +268,15 @@ fn add_bindings_test(
     }
     const samples = copy_stories(b, b.path("../samples"));
     const kreate = modules[part_index("kreate")];
-    for (bound_samples) |sample| {
-        const story = samples.path(b, sample.path);
-        module.addImport(sample.name, add_story_module(b, exe, kreate, story, false));
+    for (bound_samples, 0..) |sample, index| {
+        const options: StoryOptions = .{
+            .root = samples.path(b, sample.path),
+            .compress = index % 2 == 1,
+        };
+        module.addImport(sample.name, add_story_module(b, exe, kreate, options));
     }
-    module.addAnonymousImport("story", .{
-        .root_source_file = link_story(b, exe, samples.path(b, "story"), true),
-    });
+    const story: StoryOptions = .{ .root = samples.path(b, "story"), .strict = true };
+    module.addAnonymousImport("story", .{ .root_source_file = build_bundle(b, exe, story) });
     const tests = b.addTest(.{ .name = "bindings", .root_module = module, .filters = filters });
     const run = b.addRunArtifact(tests);
     run.setCwd(b.path("."));

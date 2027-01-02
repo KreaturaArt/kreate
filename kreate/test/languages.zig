@@ -1,12 +1,13 @@
 //! A Zig core that plays samples/cabin in English and in German by its generated bindings
-//! (spec §10.5, §11.3.3): with the packs `kreate.addStory` embeds, as a release build does,
-//! and with those a dev build makes of the story's files, through a reload.
+//! (spec §10.5, §11.3.3): with the bundle `kreate.addStory` embeds, as a release build
+//! does, and with the one a dev build makes of the story's files, through a reload.
 
 const std = @import("std");
 const testing = std.testing;
 const compiler = @import("compiler");
 const kreate = @import("kreate");
 const cabin = @import("cabin");
+const embedded = @import("embedded.zig");
 const road = @import("road");
 const stair = @import("stair");
 const cardgame = @import("cardgame-workflow");
@@ -34,18 +35,10 @@ const Core = struct {
 
 const Bound = cabin.Bound(*Core, Core.Host);
 
-fn load_embedded(arena: Allocator) !*const kreate.Linked {
-    const bytes: usize = @intCast(try kreate.load_memory_bytes(cabin.image()));
-    const linked = try arena.create(kreate.Linked);
-    const memory = try arena.alignedAlloc(u8, alignment, bytes);
-    linked.* = try kreate.load_trusted(cabin.image(), memory);
-    return linked;
-}
-
-fn bound_of(arena: Allocator, core: *Core, linked: *const kreate.Linked) !*Bound {
+fn bound_of(arena: Allocator, core: *Core, bundle: *const kreate.Bundle) !*Bound {
     const bound = try arena.create(Bound);
-    const bytes: usize = @intCast(try Bound.memory_bytes(linked));
-    try bound.init(core, linked, try arena.alignedAlloc(u8, alignment, bytes));
+    const bytes: usize = @intCast(try Bound.memory_bytes(bundle.linked));
+    try bound.init(core, bundle, try arena.alignedAlloc(u8, alignment, bytes));
     return bound;
 }
 
@@ -77,10 +70,10 @@ test "§11.3.3: a core plays the cabin in two languages, in the same states" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const linked = try load_embedded(arena);
+    const bundle = try embedded.load(arena, cabin);
     var cores = [_]Core{ .{}, .{} };
-    const english = try bound_of(arena, &cores[0], linked);
-    const german = try bound_of(arena, &cores[1], linked);
+    const english = try bound_of(arena, &cores[0], bundle);
+    const german = try bound_of(arena, &cores[1], bundle);
     try german.set_language(.de);
     try testing.expectEqual(.en, english.language());
     try testing.expectEqual(.de, german.language());
@@ -167,17 +160,14 @@ fn play_area(arena: Allocator, both: []const *kreate.Story) !bool {
 /// Plays every area of `sample` that would start, in English and in `language`, with a core of
 /// its own for each.
 fn play_areas(arena: Allocator, comptime sample: type, language: sample.Language) !void {
-    const memory = try arena.alignedAlloc(u8, alignment, @intCast(
-        try kreate.load_memory_bytes(sample.image()),
-    ));
-    const linked = try kreate.load_trusted(sample.image(), memory);
+    const bundle = try embedded.load(arena, sample);
     // No host: each extern gives its fallback.
     const Alone = sample.Bound(*u32, struct {});
-    const bytes: usize = @intCast(try Alone.memory_bytes(&linked));
+    const bytes: usize = @intCast(try Alone.memory_bytes(bundle.linked));
     var core: u32 = 0;
     var bounds: [2]Alone = undefined;
     for (&bounds) |*bound| {
-        try bound.init(&core, &linked, try arena.alignedAlloc(u8, alignment, bytes));
+        try bound.init(&core, bundle, try arena.alignedAlloc(u8, alignment, bytes));
         bound.story.seed(7);
     }
     try bounds[1].set_language(language);
@@ -224,13 +214,8 @@ fn cabin_files(arena: Allocator) ![]kreate.File {
     return files;
 }
 
-/// A story that a dev build linked, and the packs of its bindings `B`.
-pub fn DevOf(comptime B: type) type {
-    return struct { linked: *const kreate.Linked, packs: B.Packs };
-}
-
-/// Links `files` and makes the pack of each language after the source's.
-pub fn make_dev_of(comptime B: type, arena: Allocator, files: []const kreate.File) !DevOf(B) {
+/// Links `files` as a dev build does, and makes the pack of each language after the source's.
+pub fn make_dev(arena: Allocator, files: []const kreate.File) !kreate.Bundle {
     std.debug.assert(files.len > 0);
     var needed: u64 = kreate.link_memory_bytes_before_link(files);
     const linking = for (0..2) |_| {
@@ -239,23 +224,32 @@ pub fn make_dev_of(comptime B: type, arena: Allocator, files: []const kreate.Fil
     } else return error.TestUnexpectedResult;
     const maker = try arena.create(kreate.Packs);
     try maker.init(testing.allocator, arena, files, &linking);
-    var packs: B.Packs = .initFill(null);
-    for (std.enums.values(B.Packs.Key)[1..]) |language| {
-        packs.set(language, try maker.pack_bytes(@tagName(language)));
+    return maker.bundle();
+}
+
+/// The packs of both are the same, byte for byte.
+pub fn expect_same_packs(
+    arena: Allocator,
+    expected: *const kreate.Bundle,
+    found: *const kreate.Bundle,
+) !void {
+    const pack_image = compiler.pack_image;
+    try testing.expect(expected.packs.len > 0);
+    try testing.expectEqual(expected.packs.len, found.packs.len);
+    for (expected.packs, found.packs) |*own, *other| {
+        var bytes: [2][]u8 = undefined;
+        for ([_]*const pack_image.Parts{ &own.parts, &other.parts }, &bytes) |parts, *slot| {
+            slot.* = try arena.alloc(u8, @intCast(pack_image.image_bytes(parts)));
+            var writer: std.Io.Writer = .fixed(slot.*);
+            try pack_image.write(parts, &writer);
+        }
+        try testing.expectEqualSlices(u8, bytes[0], bytes[1]);
     }
-    return .{ .linked = linking.linked.?, .packs = packs };
 }
 
-const Dev = DevOf(Bound);
-
-fn make_dev(arena: Allocator, files: []const kreate.File) !Dev {
-    return make_dev_of(Bound, arena, files);
-}
-
-fn reload(arena: Allocator, bound: *Bound, dev: *const Dev) !kreate.Story.Reloaded {
-    const bytes: usize = @intCast(try bound.reload_memory_bytes_with(dev.linked, dev.packs));
-    const memory = try arena.alignedAlloc(u8, alignment, bytes);
-    return bound.reload_with(dev.linked, dev.packs, memory, &.{});
+fn reload_onto(arena: Allocator, bound: *Bound, dev: *const kreate.Bundle) !kreate.Story.Reloaded {
+    const bytes: usize = @intCast(try bound.reload_memory_bytes(dev.linked));
+    return bound.reload(dev, try arena.alignedAlloc(u8, alignment, bytes), &.{});
 }
 
 test "§11.3.7: a dev build's core keeps its language over a reload with the new packs" {
@@ -265,12 +259,13 @@ test "§11.3.7: a dev build's core keeps its language over a reload with the new
     const files = try cabin_files(arena);
     const first = try make_dev(arena, files);
     // What is made of the files is what the build embedded.
-    try testing.expectEqualSlices(u8, cabin.packs.de, first.packs.get(.de).?);
+    const shipped = try embedded.load(arena, cabin);
+    try expect_same_packs(arena, shipped, &first);
     var core: Core = .{};
     var bound: Bound = undefined;
-    const bytes: usize = @intCast(try Bound.memory_bytes_with(first.linked, first.packs));
+    const bytes: usize = @intCast(try Bound.memory_bytes(first.linked));
     const memory = try arena.alignedAlloc(u8, alignment, bytes);
-    try bound.init_with(&core, first.linked, first.packs, memory);
+    try bound.init(&core, &first, memory);
     try bound.set_language(.de);
 
     // A card's name, and a translation, are saved.
@@ -284,20 +279,18 @@ test "§11.3.7: a dev build's core keeps its language over a reload with the new
         file.bytes = try std.mem.replaceOwned(u8, arena, file.bytes, old, new);
     }
     const second = try make_dev(arena, files);
-    const kept = try reload(arena, &bound, &second);
+    const kept = try reload_onto(arena, &bound, &second);
     try testing.expect(!kept.dropped_language);
     try testing.expectEqual(.de, bound.language());
     try testing.expectEqualStrings("Feldhase", bound.text(.cards, .hare, .name));
 
-    // Without the new packs the embedded ones are another story's: the language is dropped.
-    const plain_bytes: usize = @intCast(try bound.reload_memory_bytes(second.linked));
-    const plain = try arena.alignedAlloc(u8, alignment, plain_bytes);
-    const dropped = try bound.reload(second.linked, plain, &.{});
+    // With another story's packs, or none, the language is dropped.
+    const mixed: kreate.Bundle = .{ .linked = second.linked, .packs = shipped.packs };
+    const dropped = try reload_onto(arena, &bound, &mixed);
     try testing.expect(dropped.dropped_language);
     try testing.expectEqual(.en, bound.language());
     try testing.expectError(error.PackOfAnotherStory, bound.set_language(.de));
-    const none: Dev = .{ .linked = second.linked, .packs = .initFill(null) };
-    _ = try reload(arena, &bound, &none);
+    _ = try reload_onto(arena, &bound, &.{ .linked = second.linked });
     try testing.expectError(error.PackMissing, bound.set_language(.de));
     try testing.expectEqual(null, bound.pack_source().find("de"));
 }
@@ -315,8 +308,8 @@ test "§11.3.7: a story in other languages than the bindings' is refused" {
     }
     const dev = try make_dev(arena, files);
     var core: Core = .{};
-    const bound = try bound_of(arena, &core, try load_embedded(arena));
-    try testing.expectError(error.BindingsDiffer, reload(arena, bound, &dev));
+    const bound = try bound_of(arena, &core, try embedded.load(arena, cabin));
+    try testing.expectError(error.BindingsDiffer, reload_onto(arena, bound, &dev));
     // A story that names no language has the one it is written in.
     try testing.expectEqual(1, std.enums.values(road.Language).len);
     try testing.expectEqual(.en, std.enums.values(road.Language)[0]);
