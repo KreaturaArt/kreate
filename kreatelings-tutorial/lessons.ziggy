@@ -4,27 +4,45 @@
         .title = "First light",
         .hint = "Put '| ' in front of the sentence: '| The lamp on the quay is lit.'",
         .introduces = ["area", "cue", "end"],
+        .pointer = .{
+            .text = "The player beside the script plays the lesson as you type. Press Split above it to see the script too.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/02_the_quay.krt",
         .title = "The quay",
         .hint = "Write 'end cue' on a line of its own, right above 'end area'.",
+        .pointer = .{
+            .text = "Problems lists what is wrong with the story, and a click on a row goes to its line.",
+            .view = "problems",
+        },
     },
     .{
         .path = "lessons/03_the_tide_turns.krt",
         .title = "The tide turns",
         .hint = "Cut the lines from 'cue lamp' to its 'end cue', and paste them above 'cue tide'.",
+        .pointer = .{
+            .text = "Watch the player: the cues play from the top down, so the lamp comes first once you moved it.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/04_the_keeper_speaks.krt",
         .title = "The keeper speaks",
         .hint = "Above 'area quay': 'character marrow', '| Old Marrow' and 'end character'.",
         .introduces = ["character"],
+        .pointer = .{
+            .text = "Type the first letters of a name, and completion offers the rest. Hover a name to see what it is.",
+        },
     },
     .{
         .path = "lessons/05_nine_eyes_one_voice.krt",
         .title = "Nine eyes, one voice",
         .hint = "In the gull line, write '(gruff)' where it says '(bark)'; not '(@\"bark\")'.",
+        .pointer = .{
+            .text = "Hover a word of the script, a tone or a keyword, to see what kreate knows of it.",
+        },
     },
     .{
         .path = "lessons/06_salt_in_the_margin.krt",
@@ -46,241 +64,410 @@
         .title = "Knots to tie",
         .hint = "Change '| Tie a sheet bend' to 'do ? Tie a sheet bend'.",
         .introduces = ["do"],
+        .pointer = .{
+            .text = "Pick an option in the player with a click, or with its number.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/10_words_to_say.krt",
         .title = "Words to say",
         .hint = "On the line of 'Does the humming ever stop?', write 'say' in place of 'do'.",
         .introduces = ["say"],
+        .pointer = .{
+            .text = "What the reader says out loud stands in the player as a line of its own.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/11_the_way_home.krt",
         .title = "The way home",
         .hint = "Cut ' ? Walk home' from its line, so only 'do' is left there.",
+        .pointer = .{
+            .text = "Pick every option in the player, and the way home is taken by itself.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/12_the_hum_again.krt",
         .title = "The hum again",
         .hint = "Write 'cue arrival once' and 'cue hum again': the word goes after the cue's name.",
         .introduces = ["once", "again"],
+        .pointer = .{
+            .text = "The arrow at a divider in the player goes back to before that turn: pick again, and listen for the hum.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/13_the_last_net.krt",
         .title = "The last net",
         .hint = "The word comes after the name: 'do last_knot once ?', and 'do again ? Listen'.",
+        .pointer = .{
+            .text = "Play from the Start, in the player's bar, begins anew: see which options come back.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/14_down_the_quay.krt",
         .title = "Down the quay",
         .hint = "Write 'go quay' on its own line, right under 'You count the steps', lined up.",
         .introduces = ["go"],
+        .pointer = .{
+            .text = "Go back a turn in the player with the arrow at a divider, and take the other way.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/15_lights_out.krt",
         .title = "Lights out",
         .hint = "Write 'finish' on its own line, right under 'You blow out the candle', lined up.",
         .introduces = ["finish"],
+        .pointer = .{
+            .text = "Play from the Start begins the evening anew, as often as you like.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/16_a_question_of_nets.krt",
         .title = "A question of nets",
         .hint = "Write 'end ask' above 'Either way, it lets go at dawn.', in line with 'ask'.",
         .introduces = ["ask"],
+        .pointer = .{
+            .text = "In the player, the question's options come right after the option that asks it.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/17_the_nets.krt",
         .title = "Quiz: the nets",
         .hint = "The hum wants 'again', Isolde 'say', the knot 'once', and going home 'finish'.",
+        .pointer = .{
+            .text = "Play the evening through in the player, and Problems names what doesn't link.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/18_a_tab_at_the_hook.krt",
         .title = "A tab at the Hook",
         .hint = "A 'var' line stands at the top of the file, outside the area: 'var courage = 0'.",
         .introduces = ["var"],
+        .pointer = .{
+            .text = "Variables lists what the story remembers, and what the last turn changed stands out.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/19_counting_coins.krt",
         .title = "Counting coins",
         .hint = "The slate's line should read '... beside your name: {coins} coins.'",
+        .pointer = .{
+            .text = "Click a value in Variables to set another, and read what the slate says then.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/20_if_the_tide_is_high.krt",
         .title = "If the tide is high",
         .hint = "First 'if tide >= 8:' with the door and its 'also:', then 'else if tide >= 5:'.",
         .introduces = ["if", "else", "also"],
+        .pointer = .{
+            .text = "Set coins in Variables to 0, 3 and 6, and see which line the purse shows each time.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/21_only_the_brave.krt",
         .title = "Only the brave",
         .hint = "Put 'needs courage >= 1' right under the cellar's title, one step further in.",
         .introduces = ["needs"],
+        .pointer = .{
+            .text = "Set a value in Variables so that the way down shows, without playing it all again.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/22_not_yet.krt",
         .title = "Not yet",
         .hint = "Change one word only: 'wants coins >= 10', and keep the 'else:' line below it.",
         .introduces = ["wants"],
+        .pointer = .{
+            .text = "Watch an expression in Variables, such as coins >= 10: its value stands at the top as you play.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/23_a_word_that_bends.krt",
         .title = "A word that bends",
         .hint = "The line reads '| Brine fills your mug {if coins >= 5: to the brim / halfway}.'",
+        .pointer = .{
+            .text = "Watch coins >= 5 in Variables, and pick until it changes.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/24_the_village_remembers.krt",
         .title = "The village remembers",
         .hint = "The option's line becomes 'do shared_mug ? Pass a mug to Pell, who has none'.",
+        .pointer = .{
+            .text = "Plays, in Variables, says how often each cue and named option played.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/25_one_eel_two_eels.krt",
         .title = "One eel, two eels",
         .hint = "Keep '{eels}' before it: '{eels} {@plural(eels): eel / eels} in a crust'.",
+        .pointer = .{
+            .text = "Set eels in Variables to 1 and to 2, and read the line each time.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/26_the_tavern.krt",
         .title = "Quiz: the tavern",
         .hint = "Lessons 18, 25 and 20 mend them: a 'var', an '@plural', the order of an 'if'.",
+        .pointer = .{
+            .text = "Variables shows how brave the reader was and what is left in the purse as the night goes on.",
+            .view = "variables",
+        },
     },
     .{
         .path = "lessons/27_bells_in_turn.krt",
         .title = "Bells in turn",
         .hint = "Change '@stopping' to '@cycle' in the bells' line; the knees' line is right.",
+        .pointer = .{
+            .text = "Pick the same option again in the player: the bell rings lower each time.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/28_bells_at_random.krt",
         .title = "Bells at random",
         .hint = "Write ' / bell with no tongue' right after 'cracked bell', before the '}'.",
+        .pointer = .{
+            .text = "The dice in the player's bar plays the evening again with other random numbers: the bells answer in another order.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/29_a_bell_rings_once.krt",
         .title = "A bell rings once",
         .hint = "After the '| ', write '{@once: ' before the sentence and '}' after its full stop.",
+        .pointer = .{
+            .text = "Come back to the bell in the player until it has nothing left to say.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/30_the_sermon_varies.krt",
         .title = "The sermon varies",
         .hint = "Write '@stopping: ' before the first 'cray:' line, 'else: ' before the others.",
+        .pointer = .{
+            .text = "Come back into the chapel in the player, and read how the sermon goes on each time.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/31_a_whispered_pause.krt",
         .title = "A whispered pause",
         .hint = "The seconds go in brackets, with no colon: '{@pause(0.5)}'.",
+        .pointer = .{
+            .text = "The player marks the emphasis and the pause, as the game is told them.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/32_the_chapel.krt",
         .title = "Quiz: the chapel",
         .hint = "Round and round is '@cycle', only the first time is '@once', and '@em' takes ':'.",
+        .pointer = .{
+            .text = "The dice in the player's bar plays the evenings again with other random numbers: each reads its own way.",
+            .view = "player",
+        },
     },
     .{
         .path = "lessons/33_knock_knock.krt",
         .title = "Knock knock",
         .hint = "Right below 'actor \"Isolde\"', indented as it is, write 'on talk: isolde_door'.",
         .introduces = ["actor", "on"],
+        .pointer = .{
+            .text = "Events, in the sidebar, lists what a game can send. Play plays one from a fresh story.",
+            .view = "events",
+        },
     },
     .{
         .path = "lessons/34_who_answers_first.krt",
         .title = "Who answers first",
         .hint = "Swap the two names in Isolde's line: 'on talk: first_knock or isolde_door'.",
         .introduces = ["or"],
+        .pointer = .{
+            .text = "In Events, play talk to Isolde twice: the first area with something to show plays.",
+            .view = "events",
+        },
     },
     .{
         .path = "lessons/35_voices_in_the_fog.krt",
         .title = "Voices in the fog",
         .hint = "Write ' bark' after 'area pell_shouts', on the same line.",
         .introduces = ["bark"],
+        .pointer = .{
+            .text = "Send, in Events, sends near to the story that plays, as the game would when the player walks by.",
+            .view = "events",
+        },
     },
     .{
         .path = "lessons/36_the_drowned_bell.krt",
         .title = "The drowned bell",
         .hint = "Above the 'on' line, on a line of its own: 'actor bell \"DrownedBell\"'.",
+        .pointer = .{
+            .text = "Outline lists the areas, cues and options of the file, and a click goes there.",
+            .view = "outline",
+        },
     },
     .{
         .path = "lessons/37_a_gift_of_herring.krt",
         .title = "A gift of herring",
         .hint = "Right below Isolde's actor line, write 'on use(.herring): isolde_herring'.",
         .introduces = ["enum"],
+        .pointer = .{
+            .text = "Events lists give, with the items that the story takes.",
+            .view = "events",
+        },
     },
     .{
         .path = "lessons/38_when_the_sea_sighs.krt",
         .title = "When the sea sighs",
         .hint = "Move the 'on happen' line out of Isolde, unindented, to below 'end character'.",
+        .pointer = .{
+            .text = "Go to Anything finds files, declarations and lines by what you type.",
+            .view = "go_to_anything",
+        },
     },
     .{
         .path = "lessons/39_the_village_map",
         .title = "The village map",
         .hint = "In quay/quay.krt, write 'go lanes.steps': the level, a dot, then the area.",
+        .pointer = .{
+            .text = "Go to Definition on the name after go opens the file where that area is written.",
+        },
     },
     .{
         .path = "lessons/40_the_lanes",
         .title = "Quiz: the lanes",
         .hint = "One each of lessons 39, 34, 35 and 36: a path, an 'or' order, 'bark', a prop.",
+        .pointer = .{
+            .text = "Go to Anything finds where Old Marrow sends you, whatever file it is in.",
+            .view = "go_to_anything",
+        },
     },
     .{
         .path = "lessons/41_things_in_the_nets",
         .title = "Things in the nets",
         .hint = "Write 'catch + .pearl' as a row of its own, under 'do ? Reach into the weed'.",
         .introduces = ["has"],
+        .pointer = .{
+            .text = "The menu Kreate puts pieces of script at the caret, an enum among them.",
+        },
     },
     .{
         .path = "lessons/42_reckoning_the_tide",
         .title = "Reckoning the tide",
         .hint = "Above 'character marrow', write 'function high_water(low) = low + 6'.",
         .introduces = ["function"],
+        .pointer = .{
+            .text = "Hover a function's name where a line asks it, to see how it works the number out.",
+        },
     },
     .{
         .path = "lessons/43_the_mending_routine",
         .title = "The mending routine",
         .hint = "Write 'routine mend', the two rows moved in under it, and 'end routine'.",
         .introduces = ["routine"],
+        .pointer = .{
+            .text = "Find References, in the right-click menu, lists every line that runs the routine.",
+        },
     },
     .{
         .path = "lessons/44_the_tide_table",
         .title = "The tide table",
         .hint = "Write '{tides.high}' in Marrow's line where the 9 stands.",
+        .pointer = .{
+            .text = "Hover a value that the script reads from tides.ziggy, to see what the data file holds.",
+        },
     },
     .{
         .path = "lessons/45_names_of_the_catch",
         .title = "Names of the catch",
         .hint = "In the routine's line, write '{name_of(thing)}' in place of '{thing}'.",
+        .pointer = .{
+            .text = "Rename, in the right-click menu, renames an item in every file of the story at once.",
+        },
     },
     .{
         .path = "lessons/46_the_keepers_notice",
         .title = "The keeper's notice",
         .hint = "For 'Three boats are', write '{@plural(boats): One boat is / {boats} boats are}'.",
+        .pointer = .{
+            .text = "Problems says what a text template in the data file lacks.",
+            .view = "problems",
+        },
     },
     .{
         .path = "lessons/47_signals_to_the_shore",
         .title = "Signals to the shore",
         .hint = "Write 'extern ' in front of 'routine flash_lamp', and leave its row as it is.",
         .introduces = ["extern"],
+        .pointer = .{
+            .text = "Find References on the routine's name lists every line that asks the game for it.",
+        },
     },
     .{
         .path = "lessons/48_the_boathouse",
         .title = "Quiz: the boathouse",
         .hint = "Lessons 41, 42, 45 and 47 each show how to mend one of the four.",
+        .pointer = .{
+            .text = "Problems leads you to each of the four, one after the other.",
+            .view = "problems",
+        },
     },
     .{
         .path = "lessons/49_the_keepers_log",
         .title = "The keeper's log",
         .hint = "After 'expect ' goes each line as the story prints it; after 'pick ', the title.",
         .cover = true,
+        .pointer = .{
+            .text = "Tests, in the sidebar, runs your tests. Save as a Test, in the player, writes one from what you played.",
+            .view = "tests",
+        },
     },
     .{
         .path = "lessons/50_every_corner_lit",
         .title = "Every corner lit",
         .hint = "The new test starts with 'start lighthouse' too, then picks \"Polish the lens\".",
         .cover = true,
+        .pointer = .{
+            .text = "Below the tests, Tests says what they leave out, and the Outline marks it with a crossed-out eye.",
+            .view = "tests",
+        },
     },
     .{
         .path = "lessons/51_for_other_tongues",
         .title = "For other tongues",
         .hint = "The files need no edit: the lock file that 'kreate lines' writes is missing.",
         .cover = true,
+        .pointer = .{
+            .text = "Word Count counts the story's texts, and how much of each language is translated.",
+            .view = "word_count",
+        },
     },
     .{
         .path = "lessons/52_the_last_lamp",
         .title = "The last lamp",
         .hint = "Begin with 'area lamp_room'; one test for each answer to the One Below.",
         .cover = true,
+        .pointer = .{
+            .text = "Play to Here, in a test's right-click menu, plays it up to the caret. Build Story writes the story as a game takes it.",
+            .view = "build",
+        },
     },
 ],
