@@ -12,17 +12,23 @@ version, checks and fuzz targets. The bundle adds a header, a table of the entri
 optional deflate of each.
 
 ```text
+bundle.fits_limits(&parts)                            // whether write may write them
 bundle.write(&parts, options, writer)                 // deterministic
 bundle.image_bytes(&parts, options)                   // the size write produces
-kreate.Bundle.memory_bytes(bytes) !u64                // to size the memory before a load
-kreate.Bundle.load(bytes, memory) !Bundle             // everything checked
+kreate.Bundle.memory_bytes(bytes, diagnostic) !u64    // to size the memory before a load
+kreate.Bundle.load(bytes, memory, diagnostic) !Bundle // everything checked
 kreate.Bundle.load_trusted(bytes, memory) !Bundle     // header, table and layout checked
 bundle.linked                                          // *const Linked
-bundle.pack(language) ?*const Pack                     // null for the source language
+bundle.pack(language) ?*const Pack                     // null for the source language, and
+                                                       // for one the story doesn't have
 bundle.files                                           // []const kreate.File: the tool files
 kreate.ModBundle.load(bytes, memory) !ModBundle       // a mod's
 mod.packs                                              // the data packs, for translate_data
 ```
+
+Until `--compress` comes (M12.2), `write` and `image_bytes` take no options, and a load refuses a
+deflated entry (`InvalidEntry`). A mod's bundle has its table already, and its load comes with
+M12.4.
 
 The same story and options always give the same bytes. Writing a loaded bundle with the same
 options gives its bytes back.
@@ -105,11 +111,15 @@ never a crash. It checks, in order:
    are `InvalidDeflate`;
 5. each entry, by the load of its kind: the linked image's (`linked_image.load`), then each pack's
    with the linked story (`pack_image.load`, which checks that the pack is this story's), then the
-   tool files, read again as the link reads them (`InvalidToolFile`). A mod's data packs load as
+   tool files: the cast and its schema, both or neither, parsed again and the cast checked against
+   its schema, as the link does (`InvalidToolFile`). The packs are those of the linked story's
+   languages but the first, in order, and each is in the language that its entry says
+   (`InvalidEntry`). A mod's data packs load as
    `kreate.load_data_pack` loads them, one language each.
 
-A fault of an entry names the entry and keeps the image's own fault:
-`error.InvalidEntry` at entry 2, `InvalidStrings`.
+A fault of an entry keeps the image's own name, and the diagnostic has the entry's place in the
+table: `error.InvalidStrings`, `diagnostic.entry` 2. It is null for a fault of the bundle as a
+whole. A host that doesn't tell the two apart gives null for the diagnostic.
 
 `load_trusted` is for the bundle this build embeds. It checks the header, the table and the
 layout as `load` does, and each entry with its own `load_trusted`. Safe builds still check it all.
@@ -122,8 +132,9 @@ A bundle that loads must write its bytes back.
 ## Memory
 
 `memory_bytes(bytes)` is exact: the unpacked bytes of each deflated entry, the deflate window
-while one unpacks (`flate.max_window_len`), and each image's own load memory, which its
-`load_memory_bytes` gives. A stored entry is read in place, so a host keeps the bundle's bytes for
+while one unpacks (`flate.max_window_len`), each image's own load memory, which its
+`load_memory_bytes` gives, and what reads the tool files again. A pack's is counted from the
+counts of the linked image (`linked_image.PackedCounts`), before the story is loaded. A stored entry is read in place, so a host keeps the bundle's bytes for
 as long as the story plays. A load allocates nothing else.
 
 ## Changing the format

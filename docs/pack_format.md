@@ -18,6 +18,7 @@ pack_image.write(&parts, writer)                      // its image, deterministi
 pack_image.image_bytes(&parts)                        // the size write produces
 pack_image.load_memory_bytes(&linked, bytes) !u64     // to size the memory before a load
 pack_image.load(&linked, bytes, memory) !Pack         // everything checked
+pack_image.load_trusted(&linked, bytes, memory) !Pack // layout and data checked: a bundle's
 ```
 
 ## What a line is
