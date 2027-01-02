@@ -1,8 +1,9 @@
 // Where Kreate's places start, before a person moves them: the sidebar as narrow as Files is
-// without scrolling sideways, and no Panel. Measured in issue e93ca25.
+// without scrolling sideways, in fizzy's newer SDK too (199 there, 189 in 0.2.32), and no Panel.
+// Measured in issue e93ca25.
 .{
     .regions = .{
-        .{ .name = "Sidebar", .extent = 190 },
+        .{ .name = "Sidebar", .extent = 200 },
         .{ .name = "Panel", .extent = 0 },
     },
 }
