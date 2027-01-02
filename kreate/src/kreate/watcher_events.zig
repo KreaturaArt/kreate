@@ -6,9 +6,10 @@
 //!
 //! What wakes it is what `story_walk` lists: a story file, a folder that may hold one, and the
 //! lock file `l10n/lines.ziggy`, which the link reads although `l10n/` is skipped; and the
-//! catalogs and the languages' data files there, for a watcher that gives them. A swap file,
-//! `tests/` and the rest of `l10n/` wake nothing, and folders that hold no story file aren't
-//! watched. For a script on its own, only the files beside it and those of `l10n/` count.
+//! catalogs and the languages' data files there, and the tests of `tests/`, for a watcher that
+//! gives them. A swap file, the rest of `tests/` and of `l10n/` wake nothing, and folders that
+//! hold no story file aren't watched. For a script on its own, only the files beside it and
+//! those of `l10n/` and `tests/` count.
 //!
 //! nightwatch calls the handler on a thread of its own, which touches only an atomic flag and
 //! the folder's path, both fixed until `destroy`. The state is allocated once, so its address
@@ -24,6 +25,7 @@ const limits = @import("core").limits;
 const story_files = compiler.story_files;
 const Allocator = std.mem.Allocator;
 const ObjectType = nightwatch.ObjectType;
+const Extras = @import("watcher.zig").Extras;
 
 /// inotify on Linux, `ReadDirectoryChangesW` on Windows, and kqueue with a watch per file
 /// elsewhere: the directory-only variant misses a save that writes in place.
@@ -40,6 +42,9 @@ comptime {
     assert(std.mem.eql(u8, lock_folder, "l10n"));
 }
 
+/// The folder of a story's tests (spec §11.2.1).
+const tests_folder = std.fs.path.dirnamePosix("tests/x" ++ story_files.test_extension).?;
+
 pub const Events = struct {
     allocator: Allocator,
     handler: Backend.Handler,
@@ -50,6 +55,8 @@ pub const Events = struct {
     script: bool,
     /// Whether a catalog of `l10n/` counts.
     catalogs: bool,
+    /// Whether a test of `tests/` counts.
+    tests: bool,
     /// Set by an event that may change the story, taken by the watcher's next poll.
     pending: std.atomic.Value(bool) = .init(false),
 
@@ -67,7 +74,7 @@ pub const Events = struct {
         io: std.Io,
         directory: std.Io.Dir,
         path: []const u8,
-        catalogs: bool,
+        extras: Extras,
     ) Allocator.Error!?*Events {
         assert(path.len > 0);
         const stat = directory.statFile(io, path, .{}) catch return null;
@@ -93,7 +100,8 @@ pub const Events = struct {
             .backend = undefined,
             .folder = folder,
             .script = script,
-            .catalogs = catalogs,
+            .catalogs = extras.catalogs,
+            .tests = extras.tests,
         };
         if (!events.start(io)) {
             allocator.free(folder);
@@ -146,6 +154,7 @@ pub const Events = struct {
     /// language's folder of data files too.
     fn is_watched(events: *const Events, relative: []const u8) bool {
         if (events.catalogs and is_language_folder(relative)) return true;
+        if (events.tests and std.mem.eql(u8, relative, tests_folder)) return true;
         return is_watched_folder(relative, events.script);
     }
 
@@ -153,6 +162,8 @@ pub const Events = struct {
         if (events.catalogs) {
             if (story_files.is_catalog(relative) or story_files.is_overlay(relative)) return true;
         }
+        // Beside a script, a test of another script too: the listing decides.
+        if (events.tests and story_files.is_test(relative)) return true;
         return is_story_file(relative, events.script);
     }
 

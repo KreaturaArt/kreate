@@ -12,7 +12,7 @@ pub const Events = struct {
         _: std.Io,
         _: std.Io.Dir,
         path: []const u8,
-        _: bool,
+        _: @import("watcher.zig").Extras,
     ) Allocator.Error!?*Events {
         assert(path.len > 0);
         return null;
@@ -28,6 +28,6 @@ pub const Events = struct {
 };
 
 test "there are none" {
-    const none = try Events.create(std.testing.allocator, std.testing.io, .cwd(), ".", false);
+    const none = try Events.create(std.testing.allocator, std.testing.io, .cwd(), ".", .{});
     try std.testing.expectEqual(null, none);
 }

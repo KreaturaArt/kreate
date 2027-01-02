@@ -19,6 +19,8 @@ const Dir = std.Io.Dir;
 
 /// How many folders a walk visits: a story holds at most as many files.
 pub const folders_max = limits.files_per_story_max;
+/// The most tests a listing holds, as many as `kreate test` runs.
+pub const tests_max = 1024;
 
 pub const Error = error{ FoldersTooDeep, TooManyFolders, NotAStory } ||
     std.mem.Allocator.Error || Dir.OpenError || Dir.StatFileError || Dir.ReadFileError ||
@@ -136,6 +138,35 @@ pub const Source = struct {
         return files.items;
     }
 
+    /// The story's tests, in path order: `tests/*.krtest` in its folder, or beside a script
+    /// those whose names begin with the script's, as an editor has them (spec §11.6.7). At most
+    /// `tests_max`: those past it are left out.
+    pub fn list_tests(source: Source, io: std.Io, arena: std.mem.Allocator) Error![]const Listed {
+        const name = "tests";
+        var folder = source.folder.openDir(io, name, .{ .iterate = true }) catch |failure| {
+            return switch (failure) {
+                error.FileNotFound, error.NotDir => &.{},
+                else => failure,
+            };
+        };
+        defer folder.close(io);
+        const stem = if (source.script) |script| std.fs.path.stem(script) else "";
+        var files: std.ArrayList(Listed) = .empty;
+        var iterator = folder.iterate();
+        while (try iterator.next(io)) |child| {
+            if (child.kind == .directory) continue;
+            if (!std.mem.startsWith(u8, child.name, stem)) continue;
+            const path = try join(arena, name, child.name);
+            if (!story_files.is_test(path)) continue;
+            if (files.items.len == tests_max) break;
+            const stamp = try stamp_of(io, folder, child.name);
+            try files.append(arena, .{ .path = path, .stamp = stamp });
+        }
+        std.mem.sort(Listed, files.items, {}, path_less);
+        assert(files.items.len <= tests_max);
+        return files.items;
+    }
+
     /// The bytes of the file listed at `path`, at most one past the limit of its kind.
     pub fn read(
         source: Source,
@@ -150,7 +181,7 @@ pub const Source = struct {
         else
             limits.file_bytes_max;
         assert(bytes_max != limits.file_bytes_max or story_files.kind_of(path) != null or
-            story_files.is_overlay(path));
+            story_files.is_overlay(path) or story_files.is_test(path));
         const stat = try source.folder.statFile(io, path, .{});
         const length: usize = @intCast(@min(stat.size, bytes_max + 1));
         const buffer = try arena.alloc(u8, length);

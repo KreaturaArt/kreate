@@ -2732,7 +2732,10 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
    isn't read; a file whose bytes stay the same gives nothing. With the option `catalogs` it
    gives the languages' catalogs too, `l10n/CODE.po`, and a saved translation is a change: a core
    that plays in another language makes the packs again from the same files
-   (`kreate.Packs`), for the bundle it reloads with. A release build compiles
+   (`kreate.Packs`), for the bundle it reloads with. With the option `tests` it gives the
+   story's tests (§11.2.1), which the link passes over: `tests/*.krtest` of a folder, or beside
+   a script those whose names begin with the script's, as `kreate learn` runs them (§11.4.9).
+   A release build compiles
    reload, `kreate.link` and the watcher out.
    1. **Data reloads mid-run.** A changed data file or schema reloads with the story, during a
       run as well as while idle. `reload` returns the paths of the data files whose

@@ -119,6 +119,20 @@ pub fn is_catalog(path: []const u8) bool {
     return std.mem.endsWith(u8, name, ".po") and std.mem.indexOfScalar(u8, name, '/') == null;
 }
 
+/// Whether the file at `path` is one of the story's tests, `tests/NAME.krtest` (spec §11.2.1),
+/// which the link doesn't read.
+pub fn is_test(path: []const u8) bool {
+    const folder = "tests/";
+    if (!std.mem.startsWith(u8, path, folder)) return false;
+    const name = path[folder.len..];
+    if (name.len <= test_extension.len or is_skipped(name)) return false;
+    if (std.mem.indexOfScalar(u8, name, '/') != null) return false;
+    return std.mem.endsWith(u8, name, test_extension);
+}
+
+/// The ending of a story test's file.
+pub const test_extension = ".krtest";
+
 /// The path of the data file that the file at `path` stands over for the language `code`
 /// (spec §10.1.7): `table/nouns.ziggy` for `l10n/de/table/nouns.ziggy`. Null for another file.
 pub fn overlaid_by(path: []const u8, code: []const u8) ?[]const u8 {
@@ -300,6 +314,18 @@ fn check_single_file(files: []const File, sink: *Sink) void {
             "data they are";
         sink.add(file.path, .layout, null, message);
     }
+}
+
+test "a story's test is a .krtest file in its tests folder" {
+    const testing = std.testing;
+    try testing.expect(is_test("tests/fair.krtest"));
+    try testing.expect(is_test("tests/01_first_light.again.krtest"));
+    const others = [_][]const u8{
+        "tests/.krtest",         "tests/.fair.krtest", "tests/fair/a.krtest",
+        "fair.krtest",           "tests/fair.krt",     "fair/tests/a.krtest",
+        "tests/fair.krtest.bak",
+    };
+    for (others) |path| try testing.expect(!is_test(path));
 }
 
 /// Whether a root file is a tool file that is a document (spec §3.7), not a data file.

@@ -225,6 +225,35 @@ test "a watcher on a script takes the Ziggy files beside it, and no story is an 
     try testing.expectError(error.FileNotFound, nothing);
 }
 
+test "a watcher that gives the tests: a folder's tests/, and beside a script those it names" {
+    var desk: Desk = undefined;
+    try desk.init_with(.{ .events = false, .tests = true });
+    defer desk.deinit();
+    try testing.expectEqual(3, desk.watcher.files().len);
+    try desk.save("tests/stall.krtest", "start shop\n");
+    try desk.save("tests/notes.txt", "to do\n");
+    const added = (try desk.settle()).?;
+    try expect_paths(added.added, &.{"tests/stall.krtest"});
+    try testing.expectEqualStrings("start shop\n", desk.watcher.bytes_of("tests/stall.krtest").?);
+    try desk.save("tests/stall.krtest", "start shop\nexpect ended\n");
+    try expect_paths((try desk.settle()).?.changed, &.{"tests/stall.krtest"});
+
+    const folder = desk.temporary.dir;
+    try desk.save("lessons/01_light.krt", "area quay\nend area\n");
+    try desk.save("lessons/02_quay.krt", "area quay\nend area\n");
+    try desk.save("lessons/tests/01_light.krtest", "start quay\n");
+    try desk.save("lessons/tests/02_quay.krtest", "start quay\n");
+    var alone: Watcher = try .init(testing.allocator, io, folder, "story/lessons/01_light.krt", .{
+        .events = false,
+        .tests = true,
+    });
+    defer alone.deinit();
+    const files = alone.files();
+    try testing.expectEqual(2, files.len);
+    try testing.expectEqualStrings("01_light.krt", files[0].path);
+    try testing.expectEqualStrings("tests/01_light.krtest", files[1].path);
+}
+
 /// The link of `files` in memory of `arena`, as a host does it.
 fn link(
     arena: std.mem.Allocator,
@@ -365,6 +394,24 @@ test "with file events, a watcher that gives the catalogs wakes when one is save
     try desk.save("l10n/de.po", "msgid \"\"\nmsgstr \"\"\n");
     try desk.wait_for_event();
     try expect_paths((try desk.settle()).?.changed, &.{"l10n/de.po"});
+}
+
+test "with file events, a watcher that gives the tests wakes when one is saved" {
+    var desk: Desk = undefined;
+    try desk.init_with(.{ .tests = true });
+    defer desk.deinit();
+    const events = try desk.events_of();
+    try desk.save("tests/stall.krtest", "start shop\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.added, &.{"tests/stall.krtest"});
+    try desk.let_events_come();
+    _ = events.take();
+    try desk.save("tests/notes.txt", "to do\n");
+    try desk.let_events_come();
+    try testing.expect(!events.take());
+    try desk.save("tests/stall.krtest", "start shop\nexpect ended\n");
+    try desk.wait_for_event();
+    try expect_paths((try desk.settle()).?.changed, &.{"tests/stall.krtest"});
 }
 
 test "with file events, a folder that is gone and made again is watched again" {

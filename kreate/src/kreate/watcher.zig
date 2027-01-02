@@ -51,13 +51,23 @@ pub const Options = struct {
     /// `l10n/CODE/PATH.ziggy`, are among the files, for a game that makes its language packs
     /// from them (`kreate.Packs`): a saved translation is a change then.
     catalogs: bool = false,
+    /// Whether the story's tests are among the files (`story_walk.Source.list_tests`), for a
+    /// host that runs them on each save: a saved test is a change then.
+    tests: bool = false,
+};
+
+/// The files that a watcher's events wake it for besides the story's own, as `Options` asks.
+pub const Extras = struct {
+    catalogs: bool = false,
+    tests: bool = false,
 };
 
 /// The story after a save. Its slices and bytes hold until the next change is given; its
 /// paths until `deinit`, as a linked story keeps those of its files.
 pub const Change = struct {
-    /// Every file of the story, in path order, for `kreate.link`, and its translations if
-    /// they were asked for (`Options.catalogs`), which the link passes over.
+    /// Every file of the story, in path order, for `kreate.link`, and its translations and its
+    /// tests if they were asked for (`Options.catalogs`, `Options.tests`), which the link
+    /// passes over.
     files: []const File,
     /// The paths whose bytes differ from the change before, in path order.
     changed: []const []const u8,
@@ -76,6 +86,8 @@ pub const Watcher = struct {
     events_wanted: bool,
     /// Whether to give the translations, as `Options.catalogs` said.
     catalogs: bool,
+    /// Whether to give the tests, as `Options.tests` said.
+    tests: bool,
     /// The file events of the story's folder; null where the system can't watch it.
     events: ?*Events = null,
     /// How many times the files were listed, for the tests.
@@ -113,6 +125,7 @@ pub const Watcher = struct {
             .rescan = .fromMilliseconds(@max(options.rescan_ms, options.quiet_ms)),
             .events_wanted = options.events,
             .catalogs = options.catalogs,
+            .tests = options.tests,
             .given = .{ .arena = .init(allocator) },
             .seen = .{ .arena = .init(allocator) },
         };
@@ -266,7 +279,7 @@ pub const Watcher = struct {
             watcher.io,
             watcher.directory,
             watcher.path,
-            watcher.catalogs,
+            .{ .catalogs = watcher.catalogs, .tests = watcher.tests },
         );
     }
 
@@ -297,9 +310,13 @@ pub const Watcher = struct {
         const source: story_walk.Source = try .open(watcher.io, watcher.directory, watcher.path);
         defer source.close(watcher.io);
         const listed = try source.list(watcher.io, arena);
-        if (!watcher.catalogs) return listed;
-        const catalogs = try source.list_translations(watcher.io, arena);
-        const all = try std.mem.concat(arena, Listed, &.{ listed, catalogs });
+        if (!watcher.catalogs and !watcher.tests) return listed;
+        const catalogs = if (watcher.catalogs)
+            try source.list_translations(watcher.io, arena)
+        else
+            &.{};
+        const tests = if (watcher.tests) try source.list_tests(watcher.io, arena) else &.{};
+        const all = try std.mem.concat(arena, Listed, &.{ listed, catalogs, tests });
         std.mem.sort(Listed, all, {}, path_less);
         return all;
     }
