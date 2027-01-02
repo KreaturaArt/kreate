@@ -4,6 +4,7 @@
 const std = @import("std");
 const testing = std.testing;
 const linked_image = @import("linked_image.zig");
+const memory_carver = @import("memory_carver.zig");
 const pack_image = @import("pack_image.zig");
 const pack_testing = @import("pack_testing.zig");
 
@@ -255,4 +256,28 @@ test "the same files give the same pack, whose parts load as they were" {
     try linked_image.write(fixture.linked, &image.writer);
     try testing.expect(linked_image.hash_of(fixture.linked) != linked_image.hash_of(&pack.linked));
     try testing.expectEqual(std.hash.Wyhash.hash(0, image.written()), pack.parts.story[0]);
+}
+
+test "a trusted pack loads as a checked one, its memory counted from the story's image" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var fixture: Fixture = try .init(arena);
+    try fixture.translate("de", &pack_testing.german);
+    try fixture.add_catalog(pack_testing.words_path, pack_testing.german_words);
+    const bytes = try fixture.pack_bytes("de");
+    var image: std.Io.Writer.Allocating = .init(arena);
+    try linked_image.write(fixture.linked, &image.writer);
+    const counts: linked_image.PackedCounts = try .of_image(image.written());
+    try testing.expectEqual(linked_image.PackedCounts.of(fixture.linked), counts);
+    const size = try pack_image.load_memory_bytes_by(&counts, bytes);
+    const alignment = comptime std.mem.Alignment.fromByteUnits(memory_carver.alignment_max);
+    const memory = try arena.alignedAlloc(u8, alignment, @intCast(size));
+    const pack = try pack_image.load_trusted(fixture.linked, bytes, memory);
+    var written: std.Io.Writer.Allocating = .init(arena);
+    try pack_image.write(&pack.parts, &written.writer);
+    try testing.expectEqualSlices(u8, bytes, written.written());
+    var overlays: u32 = 0;
+    for (pack.data) |data| overlays += @intFromBool(data != null);
+    try testing.expectEqual(1, overlays);
 }

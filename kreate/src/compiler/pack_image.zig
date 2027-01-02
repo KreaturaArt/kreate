@@ -35,6 +35,7 @@ const Linked = story_linked.Linked;
 const Message = unit_tables.Message;
 const MessagePiece = unit_tables.MessagePiece;
 const Node = kreate_data.document.Node;
+const PackedCounts = linked_image.PackedCounts;
 const Path = story_linked.Path;
 const Range = unit_tables.Range;
 const Read = @import("story_data.zig").Read;
@@ -286,30 +287,29 @@ const Buffers = struct {
     /// For the checks.
     declarations: []unit_module.Declaration,
 
-    fn carve(carver: *Carver, linked: *const Linked, layout: *const Layout, pieces: u32) Buffers {
+    fn carve(carver: *Carver, story: *const PackedCounts, layout: *const Layout) Buffers {
         var buffers: Buffers = undefined;
         inline for (names, 0..) |name, position| {
             const count = layout.count_at(position);
             @field(buffers.parts, name) = carver.take(ElementOf(name), count);
         }
-        const tables = &linked.tables;
-        buffers.string_bytes =
-            carver.take(u8, linked.strings.bytes.len + count_in(layout, "string_bytes"));
-        buffers.string_ends =
-            carver.take(u32, linked.strings.ends.len + count_in(layout, "string_ends"));
-        buffers.messages = carver.take(Message, tables.messages.len);
-        buffers.pieces = carver.take(MessagePiece, pieces);
-        const code = tables.code_opcodes.len + count_in(layout, "code_opcodes");
+        const string_bytes = story.string_bytes + count_in(layout, "string_bytes");
+        buffers.string_bytes = carver.take(u8, string_bytes);
+        buffers.string_ends = carver.take(u32, story.strings + count_in(layout, "string_ends"));
+        buffers.messages = carver.take(Message, story.messages);
+        // At most all of the story's own, and all of the pack's.
+        buffers.pieces = carver.take(MessagePiece, story.pieces + count_in(layout, "pieces"));
+        const code = story.code + count_in(layout, "code_opcodes");
         buffers.code_opcodes = carver.take(u8, code);
         buffers.code_operands = carver.take(u32, code);
-        buffers.paths = carver.take(Path, linked.paths.len + count_in(layout, "paths"));
-        buffers.path_steps =
-            carver.take(StringId, linked.path_steps.len + count_in(layout, "path_steps"));
-        buffers.data = carver.take(?Read, linked.documents.reads.len);
+        buffers.paths = carver.take(Path, story.paths + count_in(layout, "paths"));
+        const path_steps = story.path_steps + count_in(layout, "path_steps");
+        buffers.path_steps = carver.take(StringId, path_steps);
+        buffers.data = carver.take(?Read, story.data_files);
         const nodes = count_in(layout, "overlay_bytes") + count_in(layout, "overlays");
         buffers.nodes = carver.take(Node, nodes);
         buffers.names = carver.take(StoryName, nodes);
-        buffers.declarations = carver.take(unit_module.Declaration, linked.declarations.len);
+        buffers.declarations = carver.take(unit_module.Declaration, story.declarations);
         return buffers;
     }
 };
@@ -332,40 +332,40 @@ fn layout_of(bytes: []const u8) Fault!Layout {
 /// The bytes of memory `load` needs for the pack `bytes` of the story `linked`, once its form
 /// and its counts are checked.
 pub fn load_memory_bytes(linked: *const Linked, bytes: []const u8) Fault!u64 {
+    return load_memory_bytes_by(&.of(linked), bytes);
+}
+
+/// As `load_memory_bytes`, for a story that isn't loaded yet: by its counts.
+pub fn load_memory_bytes_by(story: *const PackedCounts, bytes: []const u8) Fault!u64 {
     const layout = try layout_of(bytes);
-    try check_counts(linked, &layout);
+    try check_counts(story, &layout);
     var carver: Carver = .counting_only;
-    _ = Buffers.carve(&carver, linked, &layout, pieces_max(linked, &layout));
+    _ = Buffers.carve(&carver, story, &layout);
     assert(carver.used > 0);
     return carver.used;
 }
 
-/// The most pieces the story has with the pack's lines: all of its own, and all of the pack's.
-fn pieces_max(linked: *const Linked, layout: *const Layout) u32 {
-    return @intCast(linked.tables.message_pieces.len + count_in(layout, "pieces"));
-}
-
 /// A pack of a story has a line for each message, and leaves every index of the two together
 /// a u32.
-fn check_counts(linked: *const Linked, layout: *const Layout) Fault!void {
+fn check_counts(story: *const PackedCounts, layout: *const Layout) Fault!void {
     if (count_in(layout, "story") != 1) return error.InvalidCount;
     const languages = count_in(layout, "languages");
     if (languages == 0 or languages > limits.languages_max) return error.InvalidCount;
-    if (count_in(layout, "lines") != linked.tables.messages.len) return error.InvalidCount;
+    if (count_in(layout, "lines") != story.messages) return error.InvalidCount;
     if (count_in(layout, "code_opcodes") != count_in(layout, "code_operands")) {
         return error.InvalidCount;
     }
-    if (count_in(layout, "overlays") > linked.documents.reads.len) return error.InvalidCount;
+    if (count_in(layout, "overlays") > story.data_files) return error.InvalidCount;
     const sums = [_]u64{
-        linked.strings.bytes.len + count_in(layout, "string_bytes"),
-        linked.strings.ends.len + count_in(layout, "string_ends"),
-        linked.tables.message_pieces.len + count_in(layout, "pieces"),
-        linked.tables.code_opcodes.len + count_in(layout, "code_opcodes"),
-        linked.path_steps.len + count_in(layout, "path_steps"),
+        story.string_bytes + count_in(layout, "string_bytes"),
+        story.strings + count_in(layout, "string_ends"),
+        story.pieces + count_in(layout, "pieces"),
+        story.code + count_in(layout, "code_opcodes"),
+        story.path_steps + count_in(layout, "path_steps"),
         count_in(layout, "overlay_bytes") + count_in(layout, "overlays"),
     };
     for (sums) |sum| if (sum >= none) return error.InvalidCount;
-    if (linked.paths.len + count_in(layout, "paths") > core.code.Target.index_max) {
+    if (story.paths + count_in(layout, "paths") > core.code.Target.index_max) {
         return error.InvalidCount;
     }
 }
@@ -379,34 +379,80 @@ pub fn load(
     bytes: []const u8,
     memory: []align(memory_carver.alignment_max) u8,
 ) Fault!Pack {
+    return load_as(linked, bytes, memory, .checked);
+}
+
+/// Loads a pack that this build wrote of the story `linked`, as `load` does: the header, the
+/// counts and the data files are checked, the rest is trusted. Safe builds check it as `load`
+/// does, and panic on a bad one.
+pub fn load_trusted(
+    linked: *const Linked,
+    bytes: []const u8,
+    memory: []align(memory_carver.alignment_max) u8,
+) Fault!Pack {
+    return load_as(linked, bytes, memory, .trusted);
+}
+
+const Trust = enum { checked, trusted };
+
+/// A check's fault: `load`'s to return, a trusted load's to panic on.
+fn expect(comptime trust: Trust, result: Fault!void) Fault!void {
+    result catch |fault| {
+        if (trust == .trusted) @panic("a trusted language pack is bad");
+        return fault;
+    };
+}
+
+fn load_as(
+    linked: *const Linked,
+    bytes: []const u8,
+    memory: []align(memory_carver.alignment_max) u8,
+    comptime trust: Trust,
+) Fault!Pack {
     const layout = try layout_of(bytes);
     assert(memory.len >= try load_memory_bytes(linked, bytes));
-    var story: [1]u64 = undefined;
-    comptime assert(std.mem.eql(u8, names[0], "story"));
-    layout.copy_at(0, u64, &story);
-    if (story[0] != linked_image.hash_of(linked)) return error.PackOfAnotherStory;
+    const checks = trust == .checked or std.debug.runtime_safety;
+    if (checks) try expect(trust, check_story_hash(linked, &layout));
     var carver: Carver = .init(memory);
-    const buffers: Buffers = .carve(&carver, linked, &layout, pieces_max(linked, &layout));
+    const buffers: Buffers = .carve(&carver, &.of(linked), &layout);
     var parts: Parts = undefined;
     inline for (names, 0..) |name, position| {
         const buffer = @field(buffers.parts, name);
         layout.copy_at(position, ElementOf(name), buffer);
         @field(parts, name) = buffer;
     }
-    try check_languages(&parts);
-    try check_strings(&parts);
-    try check_lines(&parts);
-    try check_paths(linked, &parts);
+    if (checks) try expect(trust, check_parts(linked, &parts));
     const pack: Pack = .{
         .linked = add_to(linked, &parts, &buffers),
         .parts = parts,
         .data = buffers.data,
     };
-    try linked_image_checks.check_story(&pack.linked, buffers.declarations);
+    if (checks) {
+        const story = linked_image_checks.check_story(&pack.linked, buffers.declarations);
+        try expect(trust, story);
+    }
     try read_overlays(linked, &parts, &buffers);
-    try check_data_texts(&pack);
-    try check_item_names(&pack);
+    if (checks) {
+        try expect(trust, check_data_texts(&pack));
+        try expect(trust, check_item_names(&pack));
+    }
     return pack;
+}
+
+fn check_story_hash(linked: *const Linked, layout: *const Layout) Fault!void {
+    var story: [1]u64 = undefined;
+    comptime assert(std.mem.eql(u8, names[0], "story"));
+    layout.copy_at(0, u64, &story);
+    if (story[0] != linked_image.hash_of(linked)) return error.PackOfAnotherStory;
+}
+
+/// What the records need before the pack's are added to the story's.
+fn check_parts(linked: *const Linked, parts: *const Parts) Fault!void {
+    assert(parts.lines.len == linked.tables.messages.len);
+    try check_languages(parts);
+    try check_strings(parts);
+    try check_lines(parts);
+    try check_paths(linked, parts);
 }
 
 /// Reads each overlay as a document in the place of its data file's, and checks it as one that

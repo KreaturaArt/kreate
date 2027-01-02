@@ -677,6 +677,54 @@ pub fn load_memory_bytes(bytes: []const u8) Fault!u64 {
     return carver.used;
 }
 
+/// What sizes the load of a language pack (pack_image.zig) of a story: the counts of what the
+/// pack adds to. A bundle sizes its memory with them before its story is loaded.
+pub const PackedCounts = struct {
+    string_bytes: u32,
+    strings: u32,
+    messages: u32,
+    pieces: u32,
+    code: u32,
+    paths: u32,
+    path_steps: u32,
+    data_files: u32,
+    declarations: u32,
+
+    pub fn of(linked: *const Linked) PackedCounts {
+        const tables = &linked.tables;
+        assert(tables.code_opcodes.len == tables.code_operands.len);
+        assert(linked.documents.reads.len == linked.tree.data_files.len);
+        return .{
+            .string_bytes = @intCast(linked.strings.bytes.len),
+            .strings = @intCast(linked.strings.ends.len),
+            .messages = @intCast(tables.messages.len),
+            .pieces = @intCast(tables.message_pieces.len),
+            .code = @intCast(tables.code_opcodes.len),
+            .paths = @intCast(linked.paths.len),
+            .path_steps = @intCast(linked.path_steps.len),
+            .data_files = @intCast(linked.documents.reads.len),
+            .declarations = @intCast(linked.declarations.len),
+        };
+    }
+
+    /// Those of the story whose image is `bytes`, once its form and its counts are checked.
+    pub fn of_image(bytes: []const u8) Fault!PackedCounts {
+        const layout = try Layout.of(bytes);
+        try check_counts(&layout);
+        return .{
+            .string_bytes = layout.count(.string_bytes),
+            .strings = layout.count(.string_ends),
+            .messages = layout.table_count(.messages),
+            .pieces = layout.table_count(.message_pieces),
+            .code = layout.table_count(.code_opcodes),
+            .paths = layout.count(.paths),
+            .path_steps = layout.count(.path_steps),
+            .data_files = layout.count(.data_files),
+            .declarations = layout.count(.declarations),
+        };
+    }
+};
+
 fn check_data_range(range: Range, data_bytes: u32) Fault!void {
     if (!range.fits(data_bytes)) return error.InvalidData;
     if (range.count > core.limits.data_file_bytes_max) return error.InvalidData;

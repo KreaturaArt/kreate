@@ -9,6 +9,7 @@ const catalog = @import("catalog.zig");
 const language_packs = @import("language_packs.zig");
 const line_lock = @import("line_lock.zig");
 const line_testing = @import("line_testing.zig");
+const linked_image = @import("linked_image.zig");
 const memory_carver = @import("memory_carver.zig");
 const pack_image = @import("pack_image.zig");
 const po = @import("po.zig");
@@ -204,6 +205,8 @@ pub const Fixture = struct {
     /// The pack `bytes` of the fixture's story, in memory of its own.
     pub fn load(fixture: *Fixture, bytes: []const u8) !pack_image.Pack {
         const size = try pack_image.load_memory_bytes(fixture.linked, bytes);
+        const counts: linked_image.PackedCounts = .of(fixture.linked);
+        assert(size == try pack_image.load_memory_bytes_by(&counts, bytes));
         const memory = try fixture.arena.alignedAlloc(u8, alignment, @intCast(size));
         return pack_image.load(fixture.linked, bytes, memory);
     }
