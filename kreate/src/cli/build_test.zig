@@ -208,7 +208,12 @@ test "kreate build --strict refuses an event area no data names, and writes noth
     );
     try testing.expectError(error.FileNotFound, folder.statFile(io, "tale.kreate.bin", .{}));
     try run_build(arena, folder, &.{ "build", "tale" });
-    _ = try folder.statFile(io, "tale.kreate.bin", .{});
+    const written = try folder.readFileAlloc(io, "tale.kreate.bin", arena, .unlimited);
+    // The same for a program that keeps the bytes, which also hears what is refused.
+    err = .fixed(&err_buffer);
+    try testing.expectEqual(null, cli.story_bundle(&context, "tale", true));
+    try testing.expectStringStartsWith(err.buffered(), "story.krt:7:6: a strict build refuses");
+    try testing.expectEqualSlices(u8, written, cli.story_bundle(&context, "tale", false).?);
 }
 
 test "§10.2.6: kreate build --strict refuses a text the lock file doesn't have" {

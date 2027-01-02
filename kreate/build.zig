@@ -36,11 +36,10 @@ const Part = struct {
 
     /// Whether only the other parts and the command import it, not a package that depends on
     /// kreate. The language server is for one that asked for it (`-Dlsp`), as an editor's plugin
-    /// that has the server in its own process does (fizzy-kreate).
+    /// that has the server in its own process does (fizzy-kreate). The command's own module is
+    /// for one that runs a command in its process, as Godot's export plugin does (godot-kreate).
     fn is_internal(part: Part, serves_editors: bool) bool {
-        for ([_][]const u8{ "lsp_server", "cli" }) |name| {
-            if (std.mem.eql(u8, part.name, name)) return !serves_editors;
-        }
+        if (std.mem.eql(u8, part.name, "lsp_server")) return !serves_editors;
         return std.mem.eql(u8, part.name, "core");
     }
 };

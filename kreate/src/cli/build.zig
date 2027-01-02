@@ -45,16 +45,14 @@ pub fn build(context: *const Context, arguments: []const []const u8) Status {
         return .usage;
     };
     return write_files(context, &options) catch |failure| {
-        if (failure == error.OutOfMemory) {
-            context.err.writeAll("kreate: no memory for the linked story\n") catch {};
-        }
+        if (failure == error.OutOfMemory) report_no_memory(context);
         return .failed;
     };
 }
 
 /// What `build_story` wrote.
 pub const Built = struct {
-    /// The bundle.
+    /// The bundle's file.
     file: []const u8,
     /// The languages that it has a pack of.
     codes: []const []const u8,
@@ -65,11 +63,24 @@ pub const Built = struct {
 pub fn build_story(context: *const Context, path: []const u8, strict: bool) ?Built {
     assert(path.len > 0);
     return write_built(context, &.{ .path = path, .strict = strict }) catch |failure| {
-        if (failure == error.OutOfMemory) {
-            context.err.writeAll("kreate: no memory for the linked story\n") catch {};
-        }
+        if (failure == error.OutOfMemory) report_no_memory(context);
         return null;
     };
+}
+
+/// The bytes that `kreate build PATH` writes, of the arena, for a program that puts them
+/// somewhere itself (godot-kreate), or null where `context.err` says why there are none.
+pub fn story_bundle(context: *const Context, path: []const u8, strict: bool) ?[]const u8 {
+    assert(path.len > 0);
+    const made = make_story(context, &.{ .path = path, .strict = strict }) catch |failure| {
+        if (failure == error.OutOfMemory) report_no_memory(context);
+        return null;
+    };
+    return (made orelse return null).bytes;
+}
+
+fn report_no_memory(context: *const Context) void {
+    context.err.writeAll("kreate: no memory for the linked story\n") catch {};
 }
 
 fn read_options(arguments: []const []const u8) ?Options {
@@ -115,12 +126,21 @@ fn write_files(context: *const Context, options: *const Options) story_texts.Err
 }
 
 fn write_built(context: *const Context, options: *const Options) story_texts.Error!?Built {
-    assert(options.mod == null);
-    const linking = story.read_and_link(context, options.path) orelse return null;
-    if (options.strict and !build_strict.passes(context, &linking)) return null;
+    const made = try make_story(context, options) orelse return null;
     const file = options.output orelse
         (default_output(context, options.path) orelse return null);
     assert(file.len > 0);
+    try write_file(context, file, made.bytes);
+    return .{ .file = file, .codes = made.codes };
+}
+
+/// A story's bundle, and the languages that it has a pack of.
+const Made = struct { bytes: []const u8, codes: []const []const u8 };
+
+fn make_story(context: *const Context, options: *const Options) story_texts.Error!?Made {
+    assert(options.mod == null);
+    const linking = story.read_and_link(context, options.path) orelse return null;
+    if (options.strict and !build_strict.passes(context, &linking)) return null;
     const arena = context.arena;
     const linked = linking.linked.?;
     var parts: bundle.Parts = .{
@@ -129,12 +149,12 @@ fn write_built(context: *const Context, options: *const Options) story_texts.Err
         .files = try bundle.tool_files(arena, linking.imported.listing.files),
     };
     if (options.compress) parts.deflated = try bundle.deflate(arena, &parts);
-    try write_file(context, file, try bytes_of(context, bundle, &parts));
+    const bytes = try bytes_of(context, bundle, &parts);
     const codes = try arena.alloc([]const u8, parts.packs.len);
     for (codes, linked.languages[linked.languages.len - codes.len ..]) |*code, *language| {
         code.* = language.text();
     }
-    return .{ .file = file, .codes = codes };
+    return .{ .bytes = bytes, .codes = codes };
 }
 
 /// The bundle of `parts`, which `format` writes, or said why there is none.
