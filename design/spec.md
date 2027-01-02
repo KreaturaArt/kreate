@@ -2928,7 +2928,7 @@ kreate owns the story and its copy of the data. The Godot plugin (§12) is built
 9. **kreatelings**, the tutorial, teaches a writer the language one idea at a time, as ziglings
    and rustlings teach theirs ([kreatelings-tutorial/](../kreatelings-tutorial/README.md)). Its
    lessons are stories with something missing or wrong, in the order of `lessons.ziggy`, which
-   gives each its path, its hint and how it is checked. A lesson is **solved** when it links
+   gives each its path, its hint, how it is checked and the keywords it is the first to use. A lesson is **solved** when it links
    without an error and its story tests (§11.2) pass; a lesson that has the writer write tests is
    checked with `--cover` too. Nothing else records progress: the first lesson that isn't solved
    is the one to do. A lesson's tests are where an editor finds them (§11.6.7): a folder lesson's
@@ -4498,7 +4498,8 @@ Decided on 2026-12-14 in the final review before the merge (issue b3ef0f2):
     solved. A hint shows from a lesson's second failure on. Its lessons are one running world,
     Saltmarrow, a fishing village where the sea hums at night: cozy horror, melancholic and
     never grim. Where nothing was said: a lesson is checked by its story tests, so progress needs
-    no file of its own; CI checks that each lesson fails as it ships and passes with its solution.
+    no file of its own; CI checks that each lesson fails as it ships and passes with its solution,
+    in a test of `zig build ci` over the lessons kreate embeds.
     Later the same day: the check is in the `cli` module, beside the test bench that an editor
     already takes from it; `kreate.Watcher` gives a story's tests with the option `tests`, so a
     saved test is checked again; and a row that reads as a sentence without its `|` is told "a

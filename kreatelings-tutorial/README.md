@@ -118,7 +118,11 @@ its tests must reach every cue and option.
 - A lesson as shipped **fails**, with an error or an expectation a writer can read, and its
   solution passes. CI checks both for every lesson, and that every solution is laid out as
   `kreate fmt` lays it out.
-- Keep a lesson short: what fits on one screen.
+- A lesson's entry names the keywords it is the first to use, `.introduces = ["area", "cue",
+  "end"]`, and no solution uses a keyword before the lesson that introduces it. CI checks that too,
+  and that the lessons are numbered from 01 without a gap and every file is one lesson's
+  (`kreate/src/cli/kreatelings_test.zig`, part of `zig build ci`).
+- Keep a lesson short: what fits on one screen, at most 60 lines.
 - Stay in Saltmarrow and in its tone.
 
 kreatelings is part of kreate and under its [licence](../LICENSE).

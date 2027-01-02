@@ -194,6 +194,7 @@ test {
     _ = @import("learn_test.zig");
     _ = @import("learn_init.zig");
     _ = @import("learn_init_test.zig");
+    _ = @import("kreatelings_test.zig");
     if (serves_editors) _ = @import("lsp_test.zig");
 }
 
