@@ -42,9 +42,17 @@ pub const schema =
     \\    /// Whether its tests must also play every cue and pick every option, as
     \\    /// `kreate test --cover` has them: for a lesson where the writer writes the tests.
     \\    cover: bool = false,
-    \\    /// What the editor's tour points to while this lesson is the one to do: a view of
-    \\    /// Kreate, such as "outline". `kreate learn` doesn't read it.
-    \\    pointer: ?bytes,
+    \\    /// What the editor's tour points to while this lesson is the one to do.
+    \\    /// `kreate learn` doesn't read it.
+    \\    pointer: ?Pointer,
+    \\}
+    \\
+    \\/// A sentence in the tour's view, and a button beside it that opens a view of Kreate.
+    \\struct Pointer {
+    \\    /// "Open Variables and watch `coins` change as you pick."
+    \\    text: bytes,
+    \\    /// The view the button opens: "player", "problems", "variables", "tests", ...
+    \\    view: bytes,
     \\}
     \\
 ;
@@ -54,7 +62,9 @@ pub const Lesson = struct {
     title: []const u8,
     hint: []const u8,
     cover: bool,
-    pointer: ?[]const u8,
+    pointer: ?Pointer,
+
+    pub const Pointer = struct { text: []const u8, view: []const u8 };
 
     /// The path of its solution: the same in `solutions/`.
     pub fn solution_path(lesson: *const Lesson, arena: std.mem.Allocator) ![]const u8 {
@@ -211,7 +221,7 @@ const example =
     \\        .title = "The keeper's log",
     \\        .hint = "Each `expect` is one line the story prints.",
     \\        .cover = true,
-    \\        .pointer = "tests",
+    \\        .pointer = .{ .text = "Open Tests and run yours.", .view = "tests" },
     \\    },
     \\],
     \\
@@ -229,7 +239,7 @@ test "a manifest's lessons, in order, with their places and their solutions" {
     try testing.expect(!first.cover);
     try testing.expectEqual(null, first.pointer);
     try testing.expect(manifest.lessons[1].cover);
-    try testing.expectEqualStrings("tests", manifest.lessons[1].pointer.?);
+    try testing.expectEqualStrings("tests", manifest.lessons[1].pointer.?.view);
     const solution = try first.solution_path(arena);
     try testing.expectEqualStrings("solutions/01_first_light.krt", solution);
     manifest.fail_at_path(1, &diagnostic, "no lesson at '{s}'", .{manifest.lessons[1].path});

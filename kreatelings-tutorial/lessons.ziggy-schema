@@ -18,8 +18,16 @@ struct Lesson {
     /// Whether its tests must also play every cue and pick every option, as
     /// `kreate test --cover` has them: for a lesson where the writer writes the tests.
     cover: bool = false,
-    /// What the editor's tour points to while this lesson is the one to do: a view of
-    /// Kreate, such as "outline". `kreate learn` doesn't read it.
-    pointer: ?bytes,
+    /// What the editor's tour points to while this lesson is the one to do.
+    /// `kreate learn` doesn't read it.
+    pointer: ?Pointer,
+}
+
+/// A sentence in the tour's view, and a button beside it that opens a view of Kreate.
+struct Pointer {
+    /// "Open Variables and watch `coins` change as you pick."
+    text: bytes,
+    /// The view the button opens: "player", "problems", "variables", "tests", ...
+    view: bytes,
 }
 
