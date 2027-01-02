@@ -20,6 +20,18 @@ const Session = tutorial_module.Session;
 const Step = tutorial_module.Step;
 const Watcher = kreate.Watcher;
 
+/// After the last lesson: where a writer goes on.
+pub const last_words =
+    \\
+    \\Saltmarrow's book of evenings is yours now. Where to go on:
+    \\  - a story of your own: a folder with a story.krt, then 'kreate init' in it, and
+    \\    'kreate watch' while you write;
+    \\  - the writer's guide, section 19 of kreate's spec:
+    \\    https://github.com/KreaturaArt/kreate/blob/main/design/spec.md#19-writers-guide
+    \\  - stories to read, the samples: https://github.com/KreaturaArt/kreate/tree/main/samples
+    \\
+;
+
 /// How often the files are looked at, as `kreate watch` does.
 const poll_interval_ms = 50;
 
@@ -125,6 +137,7 @@ pub const Learning = struct {
         const unsolved = step.unsolved orelse {
             const format = "kreate: all {d} lessons are solved: the tutorial is done\n";
             try context.out.print(format, .{tutorial.count()});
+            try context.out.writeAll(last_words);
             try context.out.flush();
             return true;
         };

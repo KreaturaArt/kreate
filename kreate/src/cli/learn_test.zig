@@ -6,7 +6,8 @@ const std = @import("std");
 const testing = std.testing;
 const cli = @import("root.zig");
 const Folder = @import("folder_testing.zig").Folder;
-const Learning = @import("learn.zig").Learning;
+const learn = @import("learn.zig");
+const Learning = learn.Learning;
 const Tutorial = @import("tutorial.zig").Tutorial;
 
 const manifest =
@@ -178,7 +179,7 @@ test "a mended lesson, once saved, is solved with its solution, and the next one
     try testing.expect(ended);
     try testing.expectEqualStrings("kreate: lesson 02, The quay, is solved: compare yours " ++
         "with solutions/02_the_quay.krt\n" ++
-        "kreate: all 2 lessons are solved: the tutorial is done\n", last);
+        "kreate: all 2 lessons are solved: the tutorial is done\n" ++ learn.last_words, last);
 }
 
 test "a lesson that comes undone is the one to do again" {
@@ -213,10 +214,8 @@ test "a tutorial whose lessons are all solved is done at once" {
     try write_tutorial(&folder);
     try folder.write("lessons/01_first_light.krt", first_mended);
     try folder.write("lessons/02_the_quay.krt", second_mended);
-    try folder.expect_run(&.{ "learn", "." }, .ok,
-        \\kreate: all 2 lessons are solved: the tutorial is done
-        \\
-    , "");
+    const done = "kreate: all 2 lessons are solved: the tutorial is done\n";
+    try folder.expect_run(&.{ "learn", "." }, .ok, done ++ learn.last_words, "");
 }
 
 test "a manifest that names a missing lesson is an error at its place" {
