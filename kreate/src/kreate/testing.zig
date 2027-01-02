@@ -60,7 +60,7 @@ pub fn link_translated(arena: std.mem.Allocator, path: []const u8) ![]const Tran
 }
 
 /// The catalogs and the languages' data files of the sample at `path`.
-fn translations_of(
+pub fn translations_of(
     arena: std.mem.Allocator,
     samples: std.Io.Dir,
     path: []const u8,

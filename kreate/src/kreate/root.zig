@@ -44,6 +44,13 @@ pub const load_pack = compiler.pack_image.load;
 pub const pack_memory_bytes = compiler.pack_image.load_memory_bytes;
 pub const Pack = compiler.pack_image.Pack;
 pub const PackFault = compiler.pack_image.Fault;
+/// A story with its packs and its cast in one file (§11.4.8), from bytes that `kreate build`
+/// wrote: `Bundle.load`, or `Bundle.load_trusted` for the bundle that this build embeds, in
+/// `Bundle.memory_bytes` bytes of memory.
+pub const Bundle = compiler.bundle.Bundle;
+pub const BundleFault = compiler.bundle.Fault;
+/// Which entry of a bundle a fault is of.
+pub const BundleDiagnostic = compiler.bundle.Diagnostic;
 /// Loads the translations of a mod's data files in one language (§3.6.9), from bytes `kreate
 /// build --mod` made, in `data_pack_memory_bytes` bytes of memory, for `Story.translate_data`.
 pub const load_data_pack = compiler.data_pack.load;
@@ -150,6 +157,7 @@ test {
     _ = @import("link_test.zig");
     _ = packs_module;
     _ = @import("packs_test.zig");
+    _ = @import("bundle_test.zig");
     _ = @import("story.zig");
     _ = observer;
     _ = @import("observer_test.zig");
