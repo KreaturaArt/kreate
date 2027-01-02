@@ -3358,6 +3358,7 @@ error, at compile or link time where it can be known.
 | Translation units per story (§10.2.1), checked by the translation tools | 262 144 |
 | Lines, and declarations, of the lock file, retired ones too (§10.2); its size | 1 048 576; 256 MiB |
 | Size of a language's catalog (§10.3) | 256 MiB |
+| Entries of a bundle (§11.4.8); an entry, unpacked; a bundle | 66; 64 MiB; 256 MiB |
 | Cast members; tones per member; tag keys | 256; 16; 256 |
 | Entries per data map or array | 4096 |
 | Slots per text template; rendered text template | 32; 1024 bytes |

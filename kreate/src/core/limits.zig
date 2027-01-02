@@ -94,6 +94,15 @@ pub const lock_owners_per_text_max: u32 = 1024;
 pub const lock_file_bytes_max: u32 = 256 * 1024 * 1024;
 /// A language's catalog's size, in bytes (§10.3).
 pub const catalog_file_bytes_max: u32 = 256 * 1024 * 1024;
+/// The cast's files in a story's bundle (§11.4.8): its document and its schema.
+pub const bundle_tool_files_max: u32 = 2;
+/// Entries of a bundle (§11.4.8): the linked story, a pack for each language but the source,
+/// and the cast's files.
+pub const bundle_entries_max: u32 = 1 + (languages_max - 1) + bundle_tool_files_max;
+/// An entry of a bundle, in bytes, once it is unpacked (§11.4.8).
+pub const bundle_entry_bytes_max: u32 = 64 * 1024 * 1024;
+/// A bundle's size, in bytes (§11.4.8).
+pub const bundle_bytes_max: u32 = 256 * 1024 * 1024;
 /// Cast members (§3.7.2).
 pub const cast_members_max: u32 = 256;
 /// Tones per cast member (§3.7.2).
@@ -121,5 +130,6 @@ comptime {
     // A set's bitmap holds every item of its enum in at most 16 64-bit words.
     if (items_per_enum_max > 16 * 64) @compileError("items_per_enum_max exceeds a set's bitmap");
     if (data_file_bytes_max > file_bytes_max) @compileError("a data file is a file");
+    if (bundle_entry_bytes_max > bundle_bytes_max) @compileError("an entry is in its bundle");
     if (data_nesting_max > parser_nesting_max) @compileError("data nesting exceeds the parser's");
 }
