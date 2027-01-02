@@ -74,7 +74,7 @@ pub fn tree_sitter_highlight(_: *anyopaque, extension: []const u8) ?sdk.TreeSitt
 
 const Kind = enum { script, story_test, data, schema };
 
-/// `.kreate` is also the extension of a linked story, which isn't text.
+/// What `kreate build` writes ends in `.kreate.bin`, and is no text.
 const extensions = [_]struct { []const u8, Kind }{
     .{ ".krt", .script },
     .{ ".kreate", .script },

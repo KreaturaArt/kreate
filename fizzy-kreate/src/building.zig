@@ -1,4 +1,4 @@
-//! Writes the linked story for a game to load, as `kreate build` does (spec §11.6.9). The
+//! Writes the story's bundle for a game to load, as `kreate build` does (spec §11.6.9). The
 //! service builds it (service/builder.zig) while fizzy goes on.
 
 const std = @import("std");

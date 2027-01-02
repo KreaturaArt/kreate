@@ -29,8 +29,8 @@ writer works on a [kreate](../README.md) story. It is at its beginning. So far i
   the open folder or in one that you choose. It is in the *File* menu too, and in the file list while
   no folder is open. A new script begins with an area named after it. Its name is seen from the
   story's folder: `harbour/pier` makes `harbour/pier.krt`.
-- **Build Story**, in the same menu, writes the linked story for a game to load, and a pack for each
-  of its languages, beside the story's folder, as `kreate build` does. *Build Story for a Release*
+- **Build Story**, in the same menu, writes the story for a game to load, with each of its languages in
+  one file, `NAME.kreate.bin`, beside the story's folder, as `kreate build` does. *Build Story for a Release*
   refuses more, as `--strict` does. Save first: it takes the files as they are on the disk.
 - **The menu *Kreate*** also has pieces of script to begin from: an area, a cue, a line with a tone,
   an option, a condition and others. One goes in where the caret is, or below its line if that has
@@ -97,7 +97,7 @@ They are in fizzy's command palette:
 | `kreate.nextProblem`, `kreate.previousProblem` | go to an error, or to information if there is none |
 | `kreate.newStory`, `kreate.newScript` | make one, with the name given |
 | `kreate.addSchemas` | writes the schemas of `story.ziggy`, `cast.ziggy` and `snippets.ziggy`, as `kreate init` does |
-| `kreate.buildStory`, `kreate.buildStoryStrictly` | write the linked story and its packs |
+| `kreate.buildStory`, `kreate.buildStoryStrictly` | write the story and its languages as one file, its bundle |
 | `kreate.insert.area`, and others | put a piece of script at the caret |
 | `kreate.insertSnippet` | puts one of the story's own snippets there, by its title |
 | `kreate.help`, `kreate.showGuide`, `kreate.showConcepts` | open a page in the browser |

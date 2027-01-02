@@ -1,4 +1,4 @@
-//! Writes the linked story for a game to load, as `kreate build` does (spec §11.4.1), by the same
+//! Writes the story's bundle for a game to load, as `kreate build` does (spec §11.4.1), by the same
 //! code: from the files on the disk, to the place beside the story's folder or script.
 
 const std = @import("std");

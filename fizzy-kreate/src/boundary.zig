@@ -199,8 +199,8 @@ pub const Errand = enum(u8) {
     fix,
     /// The snippets of the story that a file is of.
     snippets,
-    /// Writes the linked story that a file is of, and its packs, as `kreate build` does, and as
-    /// its `--strict` does if there are words.
+    /// Writes the bundle of the story that a file is of, as `kreate build` does, and as its
+    /// `--strict` does if there are words.
     build,
 };
 

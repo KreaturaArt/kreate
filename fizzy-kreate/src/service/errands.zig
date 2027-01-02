@@ -269,7 +269,7 @@ fn slot_of(clerk: *Clerk, job: *const Job) Failure!u32 {
         refuse(clerk, "the file isn't one of a story's");
 }
 
-/// Writes the linked story.
+/// Writes the story's bundle.
 fn build(clerk: *Clerk, job: *const Job, memory: []align(8) u8) Failure!Found {
     const slot = try slot_of(clerk, job);
     const story = clerk.server.stories.find(&clerk.server.documents, slot) orelse

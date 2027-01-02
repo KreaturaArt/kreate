@@ -29,7 +29,7 @@ mise //fizzy-kreate:targets   # the plugin for Linux, macOS and Windows
   `src/own_snippets.zig` the rows of a story's own. `src/new_files.zig` asks
   `src/service/maker.zig` for new files, and `src/help_topics.zig` knows which heading of the
   spec a place in a script is about.
-- `src/building.zig` has `src/service/builder.zig` write the linked story.
+- `src/building.zig` has `src/service/builder.zig` write the story's bundle.
 - `src/story_numbers.zig` shows what `src/service/census.zig` counts.
 
 ## Trying it

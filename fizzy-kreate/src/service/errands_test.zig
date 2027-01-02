@@ -270,13 +270,13 @@ test "a build writes the story beside its folder, from the saved files" {
     const strict, const reason = try build_of(&bench, &place, folder, "strict");
     try testing.expect(!strict);
     try testing.expect(std.mem.startsWith(u8, reason, "Not built: "));
-    const missing = temporary.dir.statFile(io, "tale.kreate", .{});
+    const missing = temporary.dir.statFile(io, "tale.kreate.bin", .{});
     try testing.expectError(error.FileNotFound, missing);
 
     const made, const said = try build_of(&bench, &place, folder, "");
-    try testing.expectEqualStrings("Built DIR/tale.kreate.\n", said);
+    try testing.expectEqualStrings("Built DIR/tale.kreate.bin.\n", said);
     try testing.expect(made);
-    try testing.expect((try temporary.dir.statFile(io, "tale.kreate", .{})).size > 0);
+    try testing.expect((try temporary.dir.statFile(io, "tale.kreate.bin", .{})).size > 0);
 
     const changed = "area pier\n    cue hail again\n        | Hi.\n    end cue\nend area\n";
     bench.service.desk.put(path, changed);
