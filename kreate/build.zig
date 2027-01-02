@@ -94,9 +94,20 @@ pub fn build(b: *std.Build) void {
         "lsp",
         "Build the language server, for 'kreate lsp' and as a module (default: in kreate's build)",
     ) orelse b.isRoot();
+    // The tutorial's lessons, for `kreate learn --init`, are kreate's own build's too, and an
+    // editor's plugin that offers the tutorial asks for them (fizzy-kreate): a game needs none.
+    const has_tutorial = b.option(
+        bool,
+        "tutorial",
+        "Embed the tutorial kreatelings, for 'kreate learn --init' (default: in kreate's build)",
+    ) orelse b.isRoot();
+    const features: Features = .{
+        .reads_xliff = reads_xliff,
+        .serves_editors = serves_editors,
+        .has_tutorial = has_tutorial,
+    };
     // Null while a lazy dependency is being fetched: the build runs again once it is.
-    const external = external_modules(b, target, optimize, reads_xliff, serves_editors) orelse
-        return;
+    const external = external_modules(b, target, optimize, features) orelse return;
     var modules: [parts.len]*std.Build.Module = undefined;
     const test_step = b.step("test", "Run every module's tests");
     // Debug fills undefined memory with 0xaa, which can hide a read of it; ReleaseSafe keeps
@@ -487,7 +498,12 @@ fn add_wasm_steps(
 /// lsp-kit's is made for a target. Null while a lazy dependency is being fetched.
 fn add_wasm_server(b: *std.Build, optimize: std.builtin.OptimizeMode) ?*std.Build.Step.Compile {
     const target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .wasi });
-    const external = external_modules(b, target, optimize, false, true) orelse return null;
+    const features: Features = .{
+        .reads_xliff = false,
+        .serves_editors = true,
+        .has_tutorial = false,
+    };
+    const external = external_modules(b, target, optimize, features) orelse return null;
     var modules: [parts.len]*std.Build.Module = undefined;
     const count = part_index("lsp_server") + 1;
     for (parts[0..count], modules[0..count]) |part, *module| {
@@ -556,8 +572,17 @@ const External = struct {
     lsp: ?*std.Build.Module,
     /// Ziggy's module, for the language server too.
     ziggy: ?*std.Build.Module,
+    /// The tutorial's files, if the command embeds them.
+    kreatelings: ?*std.Build.Module,
     /// Says whether it does, and is.
     cli_options: *std.Build.Module,
+};
+
+/// What the command has that a game's doesn't need.
+const Features = struct {
+    reads_xliff: bool,
+    serves_editors: bool,
+    has_tutorial: bool,
 };
 
 /// Null while a lazy dependency is being fetched.
@@ -565,19 +590,32 @@ fn external_modules(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
-    reads_xliff: bool,
-    serves_editors: bool,
+    features: Features,
 ) ?External {
     const options = b.addOptions();
-    options.addOption(bool, "reads_xliff", reads_xliff);
-    options.addOption(bool, "serves_editors", serves_editors);
+    options.addOption(bool, "reads_xliff", features.reads_xliff);
+    options.addOption(bool, "serves_editors", features.serves_editors);
+    options.addOption(bool, "has_tutorial", features.has_tutorial);
+    const serves_editors = features.serves_editors;
+    const kreatelings = if (features.has_tutorial)
+        kreatelings_module(b) orelse return null
+    else
+        null;
     return .{
         .nightwatch = nightwatch_module(b),
-        .xml = if (reads_xliff) xml_module(b) orelse return null else null,
+        .xml = if (features.reads_xliff) xml_module(b) orelse return null else null,
         .lsp = if (serves_editors) lsp_module(b, target, optimize) orelse return null else null,
         .ziggy = if (serves_editors) ziggy_module(b, optimize) orelse return null else null,
+        .kreatelings = kreatelings,
         .cli_options = options.createModule(),
     };
+}
+
+/// The tutorial's files (../kreatelings-tutorial, build.zig.zon), a path dependency that the
+/// repository's package leaves out: a game never asks for it.
+fn kreatelings_module(b: *std.Build) ?*std.Build.Module {
+    const dependency = b.lazyDependency("kreatelings", .{}) orelse return null;
+    return dependency.module("kreatelings");
 }
 
 /// lsp-kit (build.zig.zon). Its build makes the protocol's types from their specification.
@@ -632,6 +670,7 @@ fn add_external_imports(part: Part, module: *std.Build.Module, external: *const 
     if (std.mem.eql(u8, part.name, "cli")) {
         module.addImport("cli_options", external.cli_options);
         if (external.xml) |xml| module.addImport("xml", xml);
+        if (external.kreatelings) |lessons| module.addImport("kreatelings", lessons);
     }
 }
 

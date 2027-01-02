@@ -11,6 +11,12 @@
             .path = "../tree-sitter-kreate",
             .lazy = true,
         },
+        // The tutorial's lessons, which `kreate learn --init` writes (src/cli/learn_init.zig):
+        // only kreate's own build and an editor's plugin that asks embed them.
+        .kreatelings = .{
+            .path = "../kreatelings-tutorial",
+            .lazy = true,
+        },
         .tree_sitter = .{
             .url = "git+https://github.com/Yinameah/tree-sitter#67d4d7e3a9c2c0b155b13642b9d6b3ed177325e1",
             .hash = "tree_sitter-0.28.0-Tw2sRznODQDCEzlat-s1Bb2lQeOuggNKJT_TLNaXDRZs",

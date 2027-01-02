@@ -1,0 +1,17 @@
+.{
+    .name = .kreatelings,
+    .fingerprint = 0x1b70e223df46ffb6,
+    .minimum_zig_version = "0.17.1",
+    .version = "0.1.0",
+    .dependencies = .{},
+    // What `kreate learn --init` writes, and the build that embeds it; not the design README.
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "README.learner.md",
+        "lessons.ziggy",
+        "lessons.ziggy-schema",
+        "lessons",
+        "solutions",
+    },
+}
